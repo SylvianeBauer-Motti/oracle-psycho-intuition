@@ -113,8 +113,8 @@ function ficheEmailBlock({ e, kind }) {
 function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, firstName }) {
   const today = formatDate();
   const greeting = firstName
-    ? `Salut ${escapeHtml(firstName)}&#160;!<br>Voici ton rendez-vous métacognitif, pour celles et ceux qui aiment explorer leur monde intérieur… et en prendre soin&#160;! 😊💭`
-    : `Salut à toi&#160;!<br>Voici ton rendez-vous métacognitif, pour celles et ceux qui aiment explorer leur monde intérieur… et en prendre soin&#160;! 😊💭`;
+    ? `Salut ${escapeHtml(firstName)}&#160;!<br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`
+    : `Salut à toi&#160;!<br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`;
   return `
     <div style="font-family: -apple-system, sans-serif; max-width: 520px; margin: 0 auto; color: #2c2c2c;">
       <p style="font-size: 16px; text-align:left; margin:0 0 24px;">
