@@ -657,7 +657,7 @@ function normalizeForSearch(s){
 
 function showDeckLocked(message){
   // Le jeu ne s'affiche pas : on masque aussi le lien d'accès au jeu (on y est déjà).
-  const entry = document.getElementById('deckEntry'); if (entry) entry.remove();
+  document.querySelectorAll('#deckEntry, .cta-deck').forEach(function(el){ el.remove(); }); // on est déjà dans le jeu
   const row = document.querySelector('.oracles-row');
   row.innerHTML = '<div class="deck-locked"><h2>Mon jeu de l’Oracle</h2><p>' + escapeHtml(message) + '</p>' +
     '<p>Ce jeu complet, où tu choisis toi-même tes cartes, est inclus dans l’abonnement à Psycho-Assistant.</p>' +
@@ -667,7 +667,7 @@ function showDeckLocked(message){
 }
 
 function setupDeckHeader(){
-  const entry = document.getElementById('deckEntry'); if (entry) entry.remove();
+  document.querySelectorAll('#deckEntry, .cta-deck').forEach(function(el){ el.remove(); }); // on est déjà dans le jeu
   document.title = 'Mon jeu de l’Oracle — Psycho-Intuition';
   const sub = document.querySelector('.page-heading p');
   if (sub) sub.textContent = 'Ton jeu complet, cartes en main : choisis toi-même ton biais et ton outil.';
