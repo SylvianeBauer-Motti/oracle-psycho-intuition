@@ -30,7 +30,7 @@
       var(--ink);
     font-family:'Manrope',sans-serif;
     color:#eef0f5;
-    padding:48px 16px 80px;
+    padding:76px 16px 80px;
   }
   .home-link{
     position:absolute; top:12px; left:16px;
@@ -250,7 +250,7 @@
 
   .oracles-row{ display:flex; flex-direction:column; align-items:center; }
   @media (max-width:600px){
-    body{ padding-top:28px; padding-bottom:40px; }
+    body{ padding-top:72px; padding-bottom:40px; }
     .page-header{
       grid-template-columns:repeat(2, minmax(0, 1fr));
       grid-template-areas:"titre titre" "pensif serein" "consigne consigne";
@@ -346,6 +346,34 @@
   @media (max-width:600px){ .deck-entry{ margin:-10px auto 36px; } }
   .deck-locked .deck-cta{ display:inline-block; margin:6px 0 4px; padding:12px 20px; border-radius:999px; background:var(--saumon); color:#0d1220; font-weight:700; text-decoration:none; }
   .deck-locked .deck-cta:hover{ opacity:.88; color:#0d1220; }
+  /* Onglets « Tirage du jour » / « Mon jeu », façon onglets de classeur, à côté de la maison. */
+  .oracle-tabs{
+    position:absolute; top:12px; left:68px; right:16px; height:44px;
+    display:flex; align-items:flex-end; gap:6px;
+    border-bottom:1px solid rgba(255,255,255,.14);
+  }
+  .oracle-tab{
+    padding:9px 15px 8px; margin-bottom:-1px; white-space:nowrap;
+    border:1px solid rgba(255,255,255,.14); border-bottom-color:transparent; border-radius:12px 12px 0 0;
+    background:rgba(255,255,255,.03); color:#c3cadd; text-decoration:none; font-size:14px; font-weight:600;
+  }
+  .oracle-tab:hover{ color:#eef0f5; }
+  .oracle-tab:focus-visible{ outline:2px solid var(--turquoise); outline-offset:2px; }
+  .oracle-tab[aria-current="page"]{ background:#141b2d; color:#eef0f5; border-bottom-color:#141b2d; }
+  .oracle-tab--tirage[aria-current="page"]{ border-top:2px solid var(--turquoise); }
+  .oracle-tab--jeu[aria-current="page"]{ border-top:2px solid var(--saumon); }
+  @media (min-width:601px){ .page-header{ margin-top:22px; } }
+  @media (max-width:380px){ .oracle-tab{ padding:8px 10px 7px; font-size:13px; } }
+  .deck-unlock{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 6px; }
+  .deck-unlock input{
+    flex:1 1 200px; max-width:260px; padding:11px 14px; border-radius:999px; font:inherit; font-size:15px;
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.05); color:#eef0f5; text-align:center;
+  }
+  .deck-unlock button{
+    padding:11px 20px; border-radius:999px; border:0; background:var(--saumon); color:#0d1220; font:inherit; font-weight:700; cursor:pointer;
+  }
+  .deck-unlock button:disabled{ opacity:.6; cursor:wait; }
+  .deck-unlock-status{ min-height:1.2em; font-size:13.5px; color:#f2b3a8; }
 </style>
 </head>
 <body>
@@ -355,6 +383,11 @@
     <path d="M3 10.5 12 3l9 7.5M5.5 9v11h4.25v-6h4.5v6h4.25V9"/>
   </svg>
 </a>
+
+<nav class="oracle-tabs" aria-label="Les deux façons d’utiliser l’Oracle">
+  <a class="oracle-tab oracle-tab--tirage" href="/" id="tabTirage">🎴 Tirage du jour</a>
+  <a class="oracle-tab oracle-tab--jeu" href="/jeu" id="tabJeu">🃏 Mon jeu</a>
+</nav>
 
 <header class="page-header">
   <img class="page-illustration page-illustration--pensif" src="assets/personnage-pensif.png"
@@ -631,6 +664,7 @@ const DECK_MODE = /^\/jeu(?:\.html)?\/?$/.test(location.pathname);
 // Un nouveau lien ouvert dans un onglet déjà sur /jeu ne change que le fragment (#) : on recharge
 // pour repartir du nouveau jeton et de la carte demandée.
 if (DECK_MODE) window.addEventListener('hashchange', function(){ if (/(?:^|[#&])t=/.test(location.hash)) location.reload(); });
+document.getElementById(DECK_MODE ? 'tabJeu' : 'tabTirage').setAttribute('aria-current', 'page');
 if (DECK_MODE) initDeck(); else Promise.all([initOracle('oracle-biais'), initOracle('oracle-techniques')]).then(syncCardHeights);
 document.fonts.ready.then(syncCardHeights);
 
@@ -644,9 +678,29 @@ function deckToken(){
   try { return localStorage.getItem(DECK_TOKEN_KEY); } catch (e) { return null; }
 }
 
-async function deckFetch(query){
+// Code d'accès Psycho-Assistant gardé sur cet appareil quand la personne l'a saisi ici : il permet
+// de renouveler le jeton sans rien redemander quand il expire (Psycho-Assistant revérifie
+// l'abonnement à chaque renouvellement).
+const DECK_CODE_KEY = 'oracle_pa_code';
+function deckCode(){ try { return localStorage.getItem(DECK_CODE_KEY); } catch (e) { return null; } }
+
+async function unlockDeck(code){
+  const res = await fetch('/api/deck?action=unlock', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code })
+  });
+  const data = await res.json().catch(function(){ return {}; });
+  if (!res.ok || !data.token) { const err = new Error(data.error || 'Déverrouillage impossible'); err.status = res.status; throw err; }
+  try { localStorage.setItem(DECK_TOKEN_KEY, data.token); localStorage.setItem(DECK_CODE_KEY, code); } catch (e) {}
+  return data.token;
+}
+
+async function deckFetch(query, retried){
   const res = await fetch('/api/deck?' + query, { headers: { Authorization: 'Bearer ' + (deckToken() || '') } });
   const data = await res.json().catch(function(){ return {}; });
+  if (res.status === 401 && !retried && deckCode()) {
+    try { await unlockDeck(deckCode()); return deckFetch(query, true); }
+    catch (e) { if (e.status === 401) { try { localStorage.removeItem(DECK_CODE_KEY); } catch (x) {} } }
+  }
   if (!res.ok) { const err = new Error(data.error || 'Indisponible'); err.status = res.status; throw err; }
   return data;
 }
@@ -661,9 +715,22 @@ function showDeckLocked(message){
   const row = document.querySelector('.oracles-row');
   row.innerHTML = '<div class="deck-locked"><h2>Mon jeu de l’Oracle</h2><p>' + escapeHtml(message) + '</p>' +
     '<p>Ce jeu complet, où tu choisis toi-même tes cartes, est inclus dans l’abonnement à Psycho-Assistant.</p>' +
-    '<p><a class="deck-cta" href="' + PSYCHO_ASSISTANT_APP + '?oracle=1">Ouvrir mon jeu avec mon compte Psycho-Assistant</a></p>' +
-    '<p style="font-size:12.5px;color:#8892a8;">Tu passes un instant par Psycho-Assistant (si tu y es déjà connecté·e, c’est immédiat), puis tu reviens ici automatiquement.</p>' +
-    '<p>Pas encore abonné·e&#160;? <a href="' + PSYCHO_ASSISTANT_URL + '">Découvrir Psycho-Assistant</a> · <a href="/">Revenir au tirage du jour</a></p></div>';
+    '<form class="deck-unlock" id="deckUnlock"><input id="deckCode" type="text" placeholder="Ton code d’accès" aria-label="Ton code d’accès Psycho-Assistant" autocomplete="off" autocapitalize="characters" spellcheck="false" required>' +
+    '<button type="submit">Ouvrir mon jeu</button></form><p class="deck-unlock-status" id="deckUnlockStatus" aria-live="polite"></p>' +
+    '<p style="font-size:12.5px;color:#8892a8;">C’est le code reçu par e-mail lors de ton abonnement à Psycho-Assistant. Il reste mémorisé sur cet appareil.</p>' +
+    '<p style="font-size:13.5px;">Tu te connectes avec Google&#160;? <a href="' + PSYCHO_ASSISTANT_APP + '?oracle=1">Ouvrir mon jeu depuis Psycho-Assistant</a></p>' +
+    '<p>Pas encore abonné·e&#160;? <a href="' + PSYCHO_ASSISTANT_URL + '">Découvrir Psycho-Assistant</a></p></div>';
+  const form = document.getElementById('deckUnlock');
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    const status = document.getElementById('deckUnlockStatus');
+    const code = document.getElementById('deckCode').value.trim();
+    if (!code) return;
+    btn.disabled = true; status.textContent = '';
+    try { await unlockDeck(code); location.reload(); }
+    catch (err) { status.textContent = err.message; btn.disabled = false; }
+  });
 }
 
 function setupDeckHeader(){
@@ -750,7 +817,7 @@ async function initDeck(){
   ['oracle-biais', 'oracle-techniques'].forEach(function(id){
     document.getElementById(id + '-date').textContent = formatDate();
   });
-  if (!deckToken()) return showDeckLocked('Cet espace est réservé aux abonné·es de Psycho-Assistant.');
+  if (!deckToken() && !deckCode()) return showDeckLocked('Cet espace est réservé aux abonné·es de Psycho-Assistant.');
   let data;
   try { data = await deckFetch('action=list'); }
   catch (err) { return showDeckLocked(err.status === 401 ? err.message : 'Le jeu est momentanément indisponible. Réessaie dans un instant.'); }

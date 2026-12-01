@@ -50,7 +50,7 @@ export default {
 
     const response = adaptResponse();
     let body;
-    if (handler === subscribe && request.method === 'POST') {
+    if ((handler === subscribe || handler === deck) && request.method === 'POST') {
       try {
         body = await parseBody(request);
       } catch {

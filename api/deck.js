@@ -3,6 +3,9 @@
 // tirage (/api/draw) : aucune copie des textes, une correction apparaît partout.
 //   GET /api/deck?action=list                      → titres, numéros et catégories des 528 cartes
 //   GET /api/deck?action=card&kind=biais&num=4     → contenu d'une carte (mêmes champs que /api/draw)
+//   POST /api/deck?action=unlock {code}             → jeton du jeu, contre le code d'accès Psycho-Assistant
+//     (vérifié par Psycho-Assistant lui-même ; sert surtout dans l'appli installée sur l'écran
+//     d'accueil, qui ne partage pas la connexion du navigateur).
 
 const biais = require('./_oracle_biais.json');
 const techniques = require('./_oracle_techniques.json');
@@ -11,8 +14,8 @@ const { verifyDeckToken } = require('./_deck_token');
 const MESSAGES = {
   disabled: 'Le jeu de l’Oracle n’est pas encore activé.',
   missing: 'Cet espace est réservé aux abonné·es de Psycho-Assistant.',
-  invalid: 'Ce lien n’est pas valide. Ouvre ton jeu depuis Psycho-Assistant.',
-  expired: 'Ce lien a expiré. Rouvre ton jeu depuis Psycho-Assistant.',
+  invalid: 'Ton accès n’est pas valide. Ouvre de nouveau ton jeu avec ton compte Psycho-Assistant.',
+  expired: 'Ton accès a expiré. Ouvre de nouveau ton jeu avec ton compte Psycho-Assistant.',
 };
 
 function cardEntry(kind, card) {
@@ -28,7 +31,35 @@ function cardEntry(kind, card) {
   return entry;
 }
 
+const PSYCHO_ASSISTANT_API = 'https://assistant.psycho-intuition.fr';
+
+async function unlock(req, res) {
+  const code = req.body && typeof req.body.code === 'string' ? req.body.code.trim() : '';
+  if (!code) return res.status(400).json({ error: 'Indique ton code d’accès Psycho-Assistant.' });
+  const base = (process.env.PSYCHO_ASSISTANT_API_URL || PSYCHO_ASSISTANT_API).replace(/\/$/, '');
+  let upstream;
+  try {
+    upstream = await fetch(base + '/api/oracle-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code.slice(0, 200) }),
+    });
+  } catch (err) {
+    console.error('[deck/unlock] Psycho-Assistant injoignable', err && err.message);
+    return res.status(502).json({ error: 'Psycho-Assistant ne répond pas. Réessaie dans un instant.' });
+  }
+  const data = await upstream.json().catch(() => ({}));
+  if (upstream.ok && data.token && verifyDeckToken(data.token).ok) {
+    return res.status(200).json({ token: data.token });
+  }
+  if (upstream.status === 401) {
+    return res.status(401).json({ error: data.error || 'Code d’accès invalide ou abonnement inactif.' });
+  }
+  return res.status(502).json({ error: data.error || 'Le déverrouillage est momentanément indisponible.' });
+}
+
 module.exports = async function handler(req, res) {
+  if (req.method === 'POST' && req.query && req.query.action === 'unlock') return unlock(req, res);
   if (req.method !== 'GET') return res.status(405).json({ error: 'Méthode non autorisée' });
 
   const auth = (req.headers && req.headers.authorization) || '';
