@@ -316,6 +316,20 @@
     color:#eef0f5; font-family:'Manrope',sans-serif; font-size:14px;
   }
   .deck-picker select{ flex:1 1 0; min-width:0; }
+  .deck-toggle{
+    display:flex; align-items:center; justify-content:space-between; width:100%; min-height:44px; padding:10px 14px;
+    border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.18);
+    color:#c3cadd; font-family:'Manrope',sans-serif; font-size:14px; cursor:pointer; text-align:left;
+  }
+  .deck-toggle:hover{ color:#eef0f5; }
+  .deck-toggle:focus-visible{ outline:2px solid var(--turquoise); outline-offset:2px; }
+  .deck-toggle .chev{ transition:transform .2s; }
+  .deck-toggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
+  .deck-browse{ display:flex; flex-direction:column; gap:8px; }
+  .deck-browse[hidden], .deck-toggle[hidden]{ display:none; }
+  .deck-foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .deck-fold{ background:none; border:0; padding:4px 0; color:#8892a8; font-family:'Manrope',sans-serif; font-size:12.5px; cursor:pointer; }
+  .deck-fold:hover{ color:#eef0f5; }
   .deck-picker select option{ background:#131a2b; color:#eef0f5; }
   .deck-picker input::placeholder{ color:#6c7488; }
   .deck-picker input:focus-visible, .deck-picker select:focus-visible{ outline:2px solid var(--turquoise); outline-offset:2px; }
@@ -753,14 +767,30 @@ function buildPicker(oracleId, kind, cards){
   cards.forEach(function(c){ if (c.category && cats.indexOf(c.category) === -1) cats.push(c.category); });
   picker.innerHTML =
     '<input type="search" placeholder="Chercher un ' + label + ' (mot ou numéro)" aria-label="Chercher un ' + label + '" autocomplete="off" spellcheck="false">' +
+    '<button type="button" class="deck-toggle" aria-expanded="false" aria-controls="browse-' + oracleId + '">Toutes les catégories<span class="chev" aria-hidden="true">▾</span></button>' +
+    '<div class="deck-browse" id="browse-' + oracleId + '" hidden>' +
     '<div class="deck-row"><select aria-label="Catégorie"><option value="">Toutes les catégories</option>' +
     cats.map(function(c){ return '<option>' + escapeHtml(c) + '</option>'; }).join('') + '</select></div>' +
-    '<ul class="deck-list" role="list"></ul><div class="deck-count" aria-live="polite"></div>';
+    '<ul class="deck-list" role="list"></ul><div class="deck-foot"><button type="button" class="deck-fold">Replier la liste ▴</button><span class="deck-count" aria-live="polite"></span></div></div>';
   section.insertBefore(picker, section.querySelector('.card-wrap'));
   const input = picker.querySelector('input');
   const select = picker.querySelector('select');
   const list = picker.querySelector('.deck-list');
   const count = picker.querySelector('.deck-count');
+  const toggle = picker.querySelector('.deck-toggle');
+  const browse = picker.querySelector('.deck-browse');
+  // La liste est repliée par défaut pour laisser la place à la carte : elle s'ouvre avec le
+  // bouton « Toutes les catégories » ou dès qu'on tape une recherche, et se replie après un choix.
+  // Ouverte, la liste remplace le bouton par le menu des catégories ; repliée, le bouton
+  // rappelle la catégorie choisie.
+  function setOpen(open){
+    browse.hidden = !open;
+    toggle.hidden = open;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.firstChild.textContent = select.value || 'Toutes les catégories';
+  }
+  toggle.addEventListener('click', function(){ setOpen(true); select.focus(); });
+  picker.querySelector('.deck-fold').addEventListener('click', function(){ setOpen(false); toggle.focus(); });
   const prefix = kind === 'biais' ? 'BFC' : 'OPP';
 
   function refresh(){
@@ -778,12 +808,13 @@ function buildPicker(oracleId, kind, cards){
     }).join('') : '<li class="deck-empty">Aucune carte ne correspond.</li>';
     count.textContent = found.length + (found.length > 1 ? ' cartes' : ' carte');
   }
-  input.addEventListener('input', refresh);
+  input.addEventListener('input', function(){ if (input.value.trim()) setOpen(true); refresh(); });
   select.addEventListener('change', refresh);
   list.addEventListener('click', function(e){
     const btn = e.target.closest('button[data-num]');
     if (btn) chooseDeckCard(oracleId, kind, parseInt(btn.dataset.num, 10)).then(function(){
       refresh();
+      setOpen(false);
       // Sur téléphone, la carte est sous la liste : on l'amène à l'écran.
       if (!cardsSideBySide.matches) document.getElementById('card-' + oracleId).scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
