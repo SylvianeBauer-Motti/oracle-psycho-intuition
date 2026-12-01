@@ -10,6 +10,7 @@
 const biais = require('./_oracle_biais.json');
 const techniques = require('./_oracle_techniques.json');
 const { verifyDeckToken } = require('./_deck_token');
+const familles = require('./_familles.json');
 
 const MESSAGES = {
   disabled: 'Le jeu de l’Oracle n’est pas encore activé.',
@@ -26,6 +27,7 @@ function cardEntry(kind, card) {
     if (!oracle_version) entry.definition = card.definition;
   } else {
     entry.category = card.category;
+    entry.famille = card.famille || [];
     if (!oracle_version) entry.principe = card.principe;
   }
   return entry;
@@ -74,7 +76,8 @@ module.exports = async function handler(req, res) {
   if (action === 'list') {
     return res.status(200).json({
       biais: biais.map((c) => ({ num: c.num, title: c.title, category: c.type })),
-      techniques: techniques.map((c) => ({ num: c.num, title: c.title, category: c.category })),
+      techniques: techniques.map((c) => ({ num: c.num, title: c.title, category: c.category, famille: c.famille || [] })),
+      familles,
     });
   }
 

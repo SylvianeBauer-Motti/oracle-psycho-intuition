@@ -23,6 +23,7 @@ module.exports = async function handler(req, res) {
     if (!oracle_version) entry.definition = card.definition;
   } else {
     entry.category = card.category;
+    entry.famille = card.famille || [];
     if (!oracle_version) entry.principe = card.principe;
   }
 

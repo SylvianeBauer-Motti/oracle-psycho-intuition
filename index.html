@@ -184,6 +184,7 @@
   .mantra{ margin-top:18px; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:23px; color:#8a3b32; padding:14px 10px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb; }
   #oracle-biais .mantra{ color:#0057a3; }
   .oracle-illustration{ display:block; width:clamp(96px, 28vw, 128px); max-width:100%; height:auto; margin:10px auto 0; }
+  .fiche-famille{ margin-left:8px; padding-left:8px; border-left:1px solid #d9d0bc; }
   .fiche-signature{ margin:6px 0 0; text-align:center; font-family:'Cormorant Garamond',serif; font-size:16px; letter-spacing:.08em; color:#a8862f; }
   .outro-message .oracle-illustration{ clear:both; width:clamp(64px, 18vw, 86px); }
 
@@ -331,7 +332,7 @@
   .deck-toggle .chev{ transition:transform .2s; }
   .deck-toggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
   .deck-browse{ display:flex; flex-direction:column; gap:8px; }
-  .deck-browse[hidden], .deck-toggle[hidden]{ display:none; }
+  .deck-browse[hidden]{ display:none; }
   .deck-foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .deck-fold{ background:none; border:0; padding:4px 0; color:#8892a8; font-family:'Manrope',sans-serif; font-size:12.5px; cursor:pointer; }
   .deck-fold:hover{ color:#eef0f5; }
@@ -558,7 +559,7 @@ function renderFiche(oracleId, e){
     el.innerHTML = `
       ${e.category ? `<div class="fiche-tag">${escapeHtml(e.category)}</div>` : ''}
       <div class="fiche-title">${escapeHtml(e.title)}</div>
-      ${e.num ? `<div class="fiche-num">Fiche #OPP${e.num}#</div>` : ''}
+      ${e.num ? `<div class="fiche-num">Fiche #OPP${e.num}#${e.famille && e.famille.length ? `<span class="fiche-famille">${escapeHtml(e.famille.join(' · '))}</span>` : ''}</div>` : ''}
       <p class="fiche-def">${escapeHtml(ov.short || e.principe)}</p>
       ${ov.prompt ? `<div class="oracle-prompt">${escapeHtml(ov.prompt)}</div>` : ''}
       ${e.mantra ? `<div class="mantra">« ${escapeHtml(e.mantra)} »</div>` : ''}
@@ -767,7 +768,7 @@ function setupDeckHeader(){
   document.querySelectorAll('.face-back .hint').forEach(function(el){ el.textContent = 'Choisis une carte ci-dessus'; });
 }
 
-function buildPicker(oracleId, kind, cards){
+function buildPicker(oracleId, kind, cards, familles){
   const section = document.getElementById(oracleId);
   const label = kind === 'biais' ? 'biais' : 'outil';
   const picker = document.createElement('div');
@@ -780,35 +781,42 @@ function buildPicker(oracleId, kind, cards){
     '<div class="deck-browse" id="browse-' + oracleId + '" hidden>' +
     '<div class="deck-row"><select aria-label="Catégorie"><option value="">Toutes les catégories</option>' +
     cats.map(function(c){ return '<option>' + escapeHtml(c) + '</option>'; }).join('') + '</select></div>' +
+    (familles ? '<div class="deck-row"><select class="deck-famille" aria-label="Famille de techniques"><option value="">Toutes les familles</option>' +
+      Object.keys(familles).sort(function(a, b){ return a.localeCompare(b, 'fr'); }).map(function(f){
+        return '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + ' – ' + escapeHtml(familles[f]) + '</option>';
+      }).join('') + '</select></div>' : '') +
     '<ul class="deck-list" role="list"></ul><div class="deck-foot"><button type="button" class="deck-fold">Replier la liste ▴</button><span class="deck-count" aria-live="polite"></span></div></div>';
   section.insertBefore(picker, section.querySelector('.card-wrap'));
   const input = picker.querySelector('input');
   const select = picker.querySelector('select');
+  const famSelect = picker.querySelector('.deck-famille');
   const list = picker.querySelector('.deck-list');
   const count = picker.querySelector('.deck-count');
   const toggle = picker.querySelector('.deck-toggle');
   const browse = picker.querySelector('.deck-browse');
   // La liste est repliée par défaut pour laisser la place à la carte : elle s'ouvre avec le
   // bouton « Toutes les fiches » ou dès qu'on tape une recherche, et se replie après un choix.
-  // Ouverte, la liste remplace le bouton par le menu des catégories ; repliée, le bouton
-  // rappelle la catégorie choisie.
+  // Le bouton ouvre et referme la liste ; refermé, il rappelle le filtre choisi.
   function setOpen(open){
     browse.hidden = !open;
-    toggle.hidden = open;
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    toggle.firstChild.textContent = select.value || 'Toutes les fiches';
+    const filters = [select.value, famSelect && famSelect.value].filter(Boolean);
+    toggle.firstChild.textContent = filters.length ? filters.join(' · ') : 'Toutes les fiches';
   }
-  toggle.addEventListener('click', function(){ setOpen(true); select.focus(); });
+  toggle.addEventListener('click', function(){ setOpen(browse.hidden); });
   picker.querySelector('.deck-fold').addEventListener('click', function(){ setOpen(false); toggle.focus(); });
   const prefix = kind === 'biais' ? 'BFC' : 'OPP';
 
   function refresh(){
     const q = normalizeForSearch(input.value.trim()).replace(/^(bfc|opp)\s*/, '');
     const cat = select.value;
+    const fam = famSelect ? famSelect.value : '';
     const found = cards.filter(function(c){
       if (cat && c.category !== cat) return false;
+      if (fam && (c.famille || []).indexOf(fam) === -1) return false;
       if (!q) return true;
-      return String(c.num) === q || normalizeForSearch(c.title).indexOf(q) !== -1;
+      return String(c.num) === q || normalizeForSearch(c.title).indexOf(q) !== -1 ||
+        normalizeForSearch((c.famille || []).join(' ')).indexOf(q) !== -1;
     });
     list.innerHTML = found.length ? found.map(function(c){
       const current = state[oracleId] && state[oracleId].num === c.num;
@@ -819,6 +827,7 @@ function buildPicker(oracleId, kind, cards){
   }
   input.addEventListener('input', function(){ if (input.value.trim()) setOpen(true); refresh(); });
   select.addEventListener('change', refresh);
+  if (famSelect) famSelect.addEventListener('change', refresh);
   list.addEventListener('click', function(e){
     const btn = e.target.closest('button[data-num]');
     if (btn) chooseDeckCard(oracleId, kind, parseInt(btn.dataset.num, 10)).then(function(){
@@ -862,7 +871,7 @@ async function initDeck(){
   try { data = await deckFetch('action=list'); }
   catch (err) { return showDeckLocked(err.status === 401 ? err.message : 'Le jeu est momentanément indisponible. Réessaie dans un instant.'); }
   const refreshBiais = buildPicker('oracle-biais', 'biais', data.biais);
-  const refreshTech = buildPicker('oracle-techniques', 'techniques', data.techniques);
+  const refreshTech = buildPicker('oracle-techniques', 'techniques', data.techniques, data.familles);
   const m = wanted && /^(BFC|OPP)(\d+)$/.exec(wanted);
   if (m) {
     const kind = m[1] === 'BFC' ? 'biais' : 'techniques';
