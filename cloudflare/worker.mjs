@@ -1,11 +1,13 @@
 import { parse } from 'node:querystring';
 import draw from '../api/draw.js';
+import deck from '../api/deck.js';
 import subscribe from '../api/subscribe.js';
 import unsubscribe from '../api/unsubscribe.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 
 const routes = new Map([
   ['/api/draw', draw],
+  ['/api/deck', deck],
   ['/api/subscribe', subscribe],
   ['/api/unsubscribe', unsubscribe],
   ['/api/send-daily-oracle', sendDailyOracle],

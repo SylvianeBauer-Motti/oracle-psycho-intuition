@@ -303,6 +303,39 @@
   .install-btn:hover{ color:#eef0f5; }
   .install-btn:focus-visible{ outline:2px solid var(--turquoise); outline-offset:3px; }
   .install-done{ margin-top:8px; font-size:12.5px; line-height:1.6; color:#c6ccdb; }
+  /* --- « Mon jeu de l'Oracle » (page /jeu, réservée aux abonné·es de Psycho-Assistant) --- */
+  .deck-picker{ width:100%; max-width:400px; display:flex; flex-direction:column; gap:8px; }
+  .deck-row{ display:flex; gap:8px; }
+  .deck-picker input, .deck-picker select{
+    width:100%; min-height:44px; padding:10px 14px; border-radius:12px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.18);
+    color:#eef0f5; font-family:'Manrope',sans-serif; font-size:14px;
+  }
+  .deck-picker select{ flex:1 1 0; min-width:0; }
+  .deck-picker select option{ background:#131a2b; color:#eef0f5; }
+  .deck-picker input::placeholder{ color:#6c7488; }
+  .deck-picker input:focus-visible, .deck-picker select:focus-visible{ outline:2px solid var(--turquoise); outline-offset:2px; }
+  .deck-list{
+    list-style:none; margin:0; padding:4px; max-height:236px; overflow-y:auto;
+    border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.1);
+  }
+  .deck-list li{ margin:0; }
+  .deck-list button{
+    width:100%; text-align:left; background:none; border:none; border-radius:8px; cursor:pointer;
+    padding:9px 10px; min-height:40px; color:#d6dbe7; font-family:'Manrope',sans-serif; font-size:13px; line-height:1.35;
+  }
+  .deck-list button:hover, .deck-list button:focus-visible{ background:rgba(255,255,255,.08); outline:none; }
+  .deck-list button[aria-current="true"]{ background:rgba(64,170,190,.18); color:#fff; }
+  #oracle-techniques .deck-list button[aria-current="true"]{ background:rgba(240,155,145,.18); }
+  .deck-list .deck-num{ color:#6c7488; font-size:11px; margin-left:6px; white-space:nowrap; }
+  .deck-empty{ padding:10px; font-size:12.5px; color:#8892a8; }
+  .deck-count{ font-size:11.5px; color:#6c7488; text-align:right; }
+  .deck-locked{
+    max-width:560px; margin:0 auto 60px; padding:28px 24px; text-align:center; border-radius:18px;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); color:#d6dbe7; line-height:1.65;
+  }
+  .deck-locked h2{ font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--turquoise); margin:0 0 10px; }
+  .deck-locked a{ color:var(--turquoise); text-underline-offset:3px; }
 </style>
 </head>
 <body>
@@ -517,6 +550,7 @@ function syncCardHeights(){
   const techContent = document.getElementById('content-oracle-techniques');
   const biaisCard = document.getElementById('card-oracle-biais');
   const techCard = document.getElementById('card-oracle-techniques');
+  if(!biaisContent || !techContent || !biaisCard || !techCard) return; // jeu verrouillé : plus de cartes affichées
   const biaisHeight = biaisContent.scrollHeight;
   const techHeight = techContent.scrollHeight;
   if(cardsSideBySide.matches){
@@ -574,8 +608,143 @@ window.addEventListener('resize', function(){
   resizeTimer = setTimeout(syncCardHeights, 150);
 });
 
-Promise.all([initOracle('oracle-biais'), initOracle('oracle-techniques')]).then(syncCardHeights);
+// Page /jeu : « Mon jeu de l'Oracle » (choix libre des cartes) au lieu du tirage au hasard.
+const DECK_TOKEN_KEY = 'oracle_deck_token';
+const PSYCHO_ASSISTANT_URL = 'https://psycho-intuition.fr/psycho-assistant/';
+const DECK_MODE = /^\/jeu(?:\.html)?\/?$/.test(location.pathname);
+// Un nouveau lien ouvert dans un onglet déjà sur /jeu ne change que le fragment (#) : on recharge
+// pour repartir du nouveau jeton et de la carte demandée.
+if (DECK_MODE) window.addEventListener('hashchange', function(){ if (/(?:^|[#&])t=/.test(location.hash)) location.reload(); });
+if (DECK_MODE) initDeck(); else Promise.all([initOracle('oracle-biais'), initOracle('oracle-techniques')]).then(syncCardHeights);
 document.fonts.ready.then(syncCardHeights);
+
+// --- « Mon jeu de l'Oracle » ---
+// Réservé aux abonné·es de Psycho-Assistant : on y arrive par un lien signé fabriqué par
+// Psycho-Assistant (/jeu#t=…&card=BFC4). Le jeton est gardé dans ce navigateur jusqu'à son
+// expiration, puis il suffit de rouvrir le jeu depuis Psycho-Assistant. Aucune IA : la liste et
+// les cartes viennent de /api/deck, qui lit les mêmes fichiers que le tirage.
+
+function deckToken(){
+  try { return localStorage.getItem(DECK_TOKEN_KEY); } catch (e) { return null; }
+}
+
+async function deckFetch(query){
+  const res = await fetch('/api/deck?' + query, { headers: { Authorization: 'Bearer ' + (deckToken() || '') } });
+  const data = await res.json().catch(function(){ return {}; });
+  if (!res.ok) { const err = new Error(data.error || 'Indisponible'); err.status = res.status; throw err; }
+  return data;
+}
+
+function normalizeForSearch(s){
+  return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function showDeckLocked(message){
+  const row = document.querySelector('.oracles-row');
+  row.innerHTML = '<div class="deck-locked"><h2>Mon jeu de l’Oracle</h2><p>' + escapeHtml(message) +
+    '</p><p>Ce jeu complet, où tu choisis toi-même tes cartes, fait partie de l’abonnement à <a href="' + PSYCHO_ASSISTANT_URL +
+    '">Psycho-Assistant</a>. Si tu es abonné·e, ouvre-le depuis Psycho-Assistant avec le bouton «&#160;🃏 Mon jeu de l’Oracle&#160;».</p>' +
+    '<p><a href="/">Revenir au tirage du jour</a></p></div>';
+}
+
+function setupDeckHeader(){
+  document.title = 'Mon jeu de l’Oracle — Psycho-Intuition';
+  const sub = document.querySelector('.page-heading p');
+  if (sub) sub.textContent = 'Ton jeu complet, cartes en main : choisis toi-même ton biais et ton outil.';
+  const intro = document.querySelector('.page-header .intro p');
+  if (intro) intro.innerHTML = 'Pense à une situation, une question ou une tension qui t’occupe en ce moment, puis <strong class="c-turquoise">choisis le biais</strong> qui te semble jouer un rôle et <strong class="c-saumon">l’outil</strong> qui pourrait t’aider. Cherche par mot, par numéro ou par catégorie.';
+  document.querySelectorAll('.oracle-section .footnote, .oracle-section .actions').forEach(function(el){ el.remove(); });
+  document.querySelectorAll('.face-back .hint').forEach(function(el){ el.textContent = 'Choisis une carte ci-dessus'; });
+}
+
+function buildPicker(oracleId, kind, cards){
+  const section = document.getElementById(oracleId);
+  const label = kind === 'biais' ? 'biais' : 'outil';
+  const picker = document.createElement('div');
+  picker.className = 'deck-picker';
+  const cats = [];
+  cards.forEach(function(c){ if (c.category && cats.indexOf(c.category) === -1) cats.push(c.category); });
+  picker.innerHTML =
+    '<input type="search" placeholder="Chercher un ' + label + ' (mot ou numéro)" aria-label="Chercher un ' + label + '" autocomplete="off" spellcheck="false">' +
+    '<div class="deck-row"><select aria-label="Catégorie"><option value="">Toutes les catégories</option>' +
+    cats.map(function(c){ return '<option>' + escapeHtml(c) + '</option>'; }).join('') + '</select></div>' +
+    '<ul class="deck-list" role="list"></ul><div class="deck-count" aria-live="polite"></div>';
+  section.insertBefore(picker, section.querySelector('.card-wrap'));
+  const input = picker.querySelector('input');
+  const select = picker.querySelector('select');
+  const list = picker.querySelector('.deck-list');
+  const count = picker.querySelector('.deck-count');
+  const prefix = kind === 'biais' ? 'BFC' : 'OPP';
+
+  function refresh(){
+    const q = normalizeForSearch(input.value.trim()).replace(/^(bfc|opp)\s*/, '');
+    const cat = select.value;
+    const found = cards.filter(function(c){
+      if (cat && c.category !== cat) return false;
+      if (!q) return true;
+      return String(c.num) === q || normalizeForSearch(c.title).indexOf(q) !== -1;
+    });
+    list.innerHTML = found.length ? found.map(function(c){
+      const current = state[oracleId] && state[oracleId].num === c.num;
+      return '<li><button type="button" data-num="' + c.num + '"' + (current ? ' aria-current="true"' : '') + '>' +
+        escapeHtml(c.title) + '<span class="deck-num">' + prefix + c.num + '</span></button></li>';
+    }).join('') : '<li class="deck-empty">Aucune carte ne correspond.</li>';
+    count.textContent = found.length + (found.length > 1 ? ' cartes' : ' carte');
+  }
+  input.addEventListener('input', refresh);
+  select.addEventListener('change', refresh);
+  list.addEventListener('click', function(e){
+    const btn = e.target.closest('button[data-num]');
+    if (btn) chooseDeckCard(oracleId, kind, parseInt(btn.dataset.num, 10)).then(function(){
+      refresh();
+      // Sur téléphone, la carte est sous la liste : on l'amène à l'écran.
+      if (!cardsSideBySide.matches) document.getElementById('card-' + oracleId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  refresh();
+  return refresh;
+}
+
+async function chooseDeckCard(oracleId, kind, num){
+  const card = document.getElementById('card-' + oracleId);
+  try {
+    const data = await deckFetch('action=card&kind=' + kind + '&num=' + num);
+    state[oracleId] = data.entry;
+    renderFiche(oracleId, data.entry);
+    card.classList.add('flipped');
+    syncCardHeights();
+  } catch (err) {
+    if (err.status === 401) return showDeckLocked(err.message);
+    document.getElementById('content-' + oracleId).innerHTML = '<p class="fiche-def">Cette carte est momentanément indisponible. Réessaie dans un instant.</p>';
+    card.classList.add('flipped');
+  }
+}
+
+async function initDeck(){
+  const params = new URLSearchParams(location.hash.slice(1));
+  const t = params.get('t');
+  const wanted = params.get('card');
+  if (t) { try { localStorage.setItem(DECK_TOKEN_KEY, t); } catch (e) {} }
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  setupDeckHeader();
+  ['oracle-biais', 'oracle-techniques'].forEach(function(id){
+    document.getElementById(id + '-date').textContent = formatDate();
+  });
+  if (!deckToken()) return showDeckLocked('Cet espace est réservé aux abonné·es de Psycho-Assistant.');
+  let data;
+  try { data = await deckFetch('action=list'); }
+  catch (err) { return showDeckLocked(err.status === 401 ? err.message : 'Le jeu est momentanément indisponible. Réessaie dans un instant.'); }
+  const refreshBiais = buildPicker('oracle-biais', 'biais', data.biais);
+  const refreshTech = buildPicker('oracle-techniques', 'techniques', data.techniques);
+  const m = wanted && /^(BFC|OPP)(\d+)$/.exec(wanted);
+  if (m) {
+    const kind = m[1] === 'BFC' ? 'biais' : 'techniques';
+    const oracleId = m[1] === 'BFC' ? 'oracle-biais' : 'oracle-techniques';
+    await chooseDeckCard(oracleId, kind, parseInt(m[2], 10));
+    (kind === 'biais' ? refreshBiais : refreshTech)();
+    document.getElementById(oracleId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
 
 // --- Inscription à l'oracle quotidien par email ---
 const subscribeForm = document.getElementById('subscribeForm');
