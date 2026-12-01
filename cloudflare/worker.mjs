@@ -48,6 +48,8 @@ export default {
     const handler = routes.get(url.pathname.replace(/\/$/, ''));
     if (!handler) return env.ASSETS.fetch(request);
 
+    // Lien interne vers Psycho-Assistant (voir wrangler.jsonc), utilisé par /api/deck?action=unlock.
+    if (env.PSYCHO_ASSISTANT) globalThis.__PSYCHO_ASSISTANT_SERVICE = env.PSYCHO_ASSISTANT;
     const response = adaptResponse();
     let body;
     if ((handler === subscribe || handler === deck) && request.method === 'POST') {

@@ -39,7 +39,10 @@ async function unlock(req, res) {
   const base = (process.env.PSYCHO_ASSISTANT_API_URL || PSYCHO_ASSISTANT_API).replace(/\/$/, '');
   let upstream;
   try {
-    upstream = await fetch(base + '/api/oracle-link', {
+    // En production, on passe par le lien interne entre les deux workers ; sinon (tests), par Internet.
+    const service = globalThis.__PSYCHO_ASSISTANT_SERVICE;
+    const send = service ? service.fetch.bind(service) : fetch;
+    upstream = await send(base + '/api/oracle-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: code.slice(0, 200) }),

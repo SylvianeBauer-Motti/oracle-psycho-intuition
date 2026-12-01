@@ -8,6 +8,10 @@
   "routes": [
     { "pattern": "oracle.psycho-intuition.fr", "custom_domain": true }
   ],
+  // Lien interne vers Psycho-Assistant : vérifie le code d'accès pour « Mon jeu de l'Oracle ».
+  "services": [
+    { "binding": "PSYCHO_ASSISTANT", "service": "biais-cognitifs-db" }
+  ],
   "build": {
     "command": "node scripts/build-cloudflare-assets.mjs"
   },
