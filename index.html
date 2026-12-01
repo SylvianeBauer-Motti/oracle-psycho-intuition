@@ -144,9 +144,13 @@
   .face-back{
     background: radial-gradient(circle at 50% 42%, var(--glow, rgba(64,170,190,.35)), transparent 60%),
                 linear-gradient(160deg,#131a2b,#0a0e18 70%);
-    display:flex; align-items:center; justify-content:center;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
   }
   .sigil{ width:56%; opacity:.9; }
+  .card-signature{
+    font-family:'Cormorant Garamond',serif; font-size:17px; letter-spacing:.08em; color:#c9a24b; opacity:.85;
+    margin-bottom:22px;
+  }
   .face-back .hint{
     position:absolute; bottom:22px; left:0; right:0; text-align:center; font-size:12px;
     letter-spacing:.18em; text-transform:uppercase; color:#8fb9c2;
@@ -354,10 +358,10 @@
   }
   .deck-locked h2{ font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--turquoise); margin:0 0 10px; }
   .deck-locked a{ color:var(--turquoise); text-underline-offset:3px; }
-  .deck-entry{ text-align:center; margin:-40px auto 50px; font-size:13.5px; }
+  .deck-entry{ text-align:center; margin:4px auto 44px; font-size:13.5px; }
   .deck-entry a{ color:var(--saumon); text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px; padding:0 8px; }
   .deck-entry a:hover{ color:#eef0f5; }
-  @media (max-width:600px){ .deck-entry{ margin:-10px auto 36px; } }
+  @media (max-width:600px){ .deck-entry{ margin:6px auto 32px; } }
   .deck-locked .deck-cta{ display:inline-block; margin:6px 0 4px; padding:12px 20px; border-radius:999px; background:var(--saumon); color:#0d1220; font-weight:700; text-decoration:none; }
   .deck-locked .deck-cta:hover{ opacity:.88; color:#0d1220; }
   /* Onglets « Tirage du jour » / « Mon jeu », façon onglets de classeur, à côté de la maison. */
@@ -433,6 +437,7 @@
           <circle cx="100" cy="100" r="8" fill="#0070C0" opacity="0.85"/>
           <path d="M100 20 L100 40 M100 160 L100 180 M20 100 L40 100 M160 100 L180 100" stroke="#c9a24b" stroke-width="1" opacity="0.5"/>
         </svg>
+        <div class="card-signature">· Psycho-Intuition ·</div>
         <div class="hint">Toucher pour tirer une carte</div>
       </div>
       <div class="face face-front"><div class="scroll-inner" id="content-oracle-biais"></div></div>
@@ -459,6 +464,7 @@
           <path d="M60 100 Q100 40 140 100 Q100 160 60 100 Z" stroke="#00B050" stroke-width="1.2" opacity="0.75"/>
           <circle cx="100" cy="100" r="8" fill="#0070C0" opacity="0.85"/>
         </svg>
+        <div class="card-signature">· Psycho-Intuition ·</div>
         <div class="hint">Toucher pour tirer une carte</div>
       </div>
       <div class="face face-front"><div class="scroll-inner" id="content-oracle-techniques"></div></div>
