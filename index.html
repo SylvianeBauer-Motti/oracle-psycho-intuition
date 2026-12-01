@@ -290,7 +290,7 @@
     }
   }
   .install-hint{ margin:16px auto 0; max-width:520px; text-align:center; }
-  .install-box{
+  .install-box{ margin-top:6px; text-align:left;
     background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:12px;
     padding:12px 16px; font-size:12.5px; line-height:1.7; color:#c6ccdb;
   }
@@ -336,6 +336,12 @@
   }
   .deck-locked h2{ font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--turquoise); margin:0 0 10px; }
   .deck-locked a{ color:var(--turquoise); text-underline-offset:3px; }
+  .deck-entry{ text-align:center; margin:-40px auto 50px; font-size:13.5px; }
+  .deck-entry a{ color:var(--turquoise); text-underline-offset:3px; display:inline-flex; align-items:center; min-height:44px; padding:0 8px; }
+  .deck-entry a:hover{ color:#eef0f5; }
+  @media (max-width:600px){ .deck-entry{ margin:-10px auto 36px; } }
+  .deck-locked .deck-cta{ display:inline-block; margin:6px 0 4px; padding:12px 20px; border-radius:999px; background:var(--turquoise); color:#0d1220; font-weight:700; text-decoration:none; }
+  .deck-locked .deck-cta:hover{ opacity:.88; color:#0d1220; }
 </style>
 </head>
 <body>
@@ -414,6 +420,8 @@
 </div>
 </div>
 
+<p class="deck-entry" id="deckEntry"><a href="/jeu">🃏 Abonné·e à Psycho-Assistant&#160;? Choisis toi-même tes cartes</a></p>
+
 <div class="intro intro-outro">
   <div class="outro-message">
     <img class="outro-illustration" src="assets/personnage-clin-doeil.png"
@@ -430,7 +438,7 @@
 
 <div class="footer-columns">
   <div class="footer-col">
-    <p class="cta-psycho">Envie d'aller plus loin ? Retrouve les fiches complètes — avec leurs nuances scientifiques, leurs exemples, leurs références et leurs pistes de régulation — dans <a href="https://psycho-intuition.fr/psycho-assistant/">Psycho‑Assistant</a>.</p>
+    <p class="cta-psycho">Envie d'aller plus loin ? Retrouve les fiches complètes — avec leurs nuances scientifiques, leurs exemples, leurs références et leurs pistes de régulation — dans <a href="https://psycho-intuition.fr/psycho-assistant/">Psycho‑Assistant</a>.<br><br>Déjà abonné·e&#160;? <a href="/jeu">Ouvre ton jeu complet de l’Oracle</a> et choisis toi-même tes cartes.</p>
   </div>
   <div class="footer-col subscribe-block">
     <h3>Reçois l'oracle du jour par email</h3>
@@ -448,13 +456,13 @@
   <p class="creation-credit">Oracles imaginés par Sylviane Bauer-Motti et réalisés sous sa direction, avec l’appui de l’IA.</p>
   <a class="footer-home-link" href="https://psycho-intuition.fr/">Revenir à Psycho-Intuition</a>
   <div class="install-hint" id="installHint">
-    <div class="install-box">
-      📲 <b>Installer les Oracles</b> sur ton écran d’accueil —
-      iPhone&#160;: <span class="install-step">menu de la barre d’adresse (icône ≡ ou •••) → Partager → «&#160;Sur l’écran d’accueil&#160;» ou «&#160;Ajouter à l’écran d’accueil&#160;»</span> ·
-      Android&#160;: <span class="install-step">Menu → «&#160;Ajouter à l’écran d’accueil&#160;»</span> ·
+    <button type="button" class="install-btn" id="installToggle" aria-expanded="false" aria-controls="installBox" onclick="toggleInstallHelp()">📲 Installer les Oracles sur ton écran d’accueil</button>
+    <div class="install-box" id="installBox" hidden>
+      iPhone&#160;: <span class="install-step">menu de la barre d’adresse (icône ≡ ou •••) → Partager → «&#160;Sur l’écran d’accueil&#160;» ou «&#160;Ajouter à l’écran d’accueil&#160;»</span><br>
+      Android&#160;: <span class="install-step">Menu → «&#160;Ajouter à l’écran d’accueil&#160;»</span><br>
       Ordinateur&#160;: <span class="install-step">icône Chrome 🖥️↓ / Safari ⊕ dans la barre d’adresse</span>
+      <div id="installOneClick"></div>
     </div>
-    <div id="installOneClick"></div>
   </div>
 </footer>
 
@@ -611,6 +619,9 @@ window.addEventListener('resize', function(){
 // Page /jeu : « Mon jeu de l'Oracle » (choix libre des cartes) au lieu du tirage au hasard.
 const DECK_TOKEN_KEY = 'oracle_deck_token';
 const PSYCHO_ASSISTANT_URL = 'https://psycho-intuition.fr/psycho-assistant/';
+// Adresse de l'application Psycho-Assistant (où se fait la connexion : code d'accès ou Google).
+// ?oracle=1 lui demande de renvoyer ici, avec un lien signé, dès que la personne est connectée.
+const PSYCHO_ASSISTANT_APP = 'https://assistant.psycho-intuition.fr/';
 const DECK_MODE = /^\/jeu(?:\.html)?\/?$/.test(location.pathname);
 // Un nouveau lien ouvert dans un onglet déjà sur /jeu ne change que le fragment (#) : on recharge
 // pour repartir du nouveau jeton et de la carte demandée.
@@ -640,14 +651,18 @@ function normalizeForSearch(s){
 }
 
 function showDeckLocked(message){
+  // Le jeu ne s'affiche pas : on masque aussi le lien d'accès au jeu (on y est déjà).
+  const entry = document.getElementById('deckEntry'); if (entry) entry.remove();
   const row = document.querySelector('.oracles-row');
-  row.innerHTML = '<div class="deck-locked"><h2>Mon jeu de l’Oracle</h2><p>' + escapeHtml(message) +
-    '</p><p>Ce jeu complet, où tu choisis toi-même tes cartes, fait partie de l’abonnement à <a href="' + PSYCHO_ASSISTANT_URL +
-    '">Psycho-Assistant</a>. Si tu es abonné·e, ouvre-le depuis Psycho-Assistant avec le bouton «&#160;🃏 Mon jeu de l’Oracle&#160;».</p>' +
-    '<p><a href="/">Revenir au tirage du jour</a></p></div>';
+  row.innerHTML = '<div class="deck-locked"><h2>Mon jeu de l’Oracle</h2><p>' + escapeHtml(message) + '</p>' +
+    '<p>Ce jeu complet, où tu choisis toi-même tes cartes, est inclus dans l’abonnement à Psycho-Assistant.</p>' +
+    '<p><a class="deck-cta" href="' + PSYCHO_ASSISTANT_APP + '?oracle=1">Ouvrir mon jeu avec mon compte Psycho-Assistant</a></p>' +
+    '<p style="font-size:12.5px;color:#8892a8;">Tu passes un instant par Psycho-Assistant (si tu y es déjà connecté·e, c’est immédiat), puis tu reviens ici automatiquement.</p>' +
+    '<p>Pas encore abonné·e&#160;? <a href="' + PSYCHO_ASSISTANT_URL + '">Découvrir Psycho-Assistant</a> · <a href="/">Revenir au tirage du jour</a></p></div>';
 }
 
 function setupDeckHeader(){
+  const entry = document.getElementById('deckEntry'); if (entry) entry.remove();
   document.title = 'Mon jeu de l’Oracle — Psycho-Intuition';
   const sub = document.querySelector('.page-heading p');
   if (sub) sub.textContent = 'Ton jeu complet, cartes en main : choisis toi-même ton biais et ton outil.';
@@ -795,10 +810,17 @@ function triggerInstallPrompt(){
     }
   }).finally(function () { deferredInstallPrompt = null; });
 }
+function toggleInstallHelp(){
+  const box = document.getElementById('installBox');
+  const btn = document.getElementById('installToggle');
+  if (!box || !btn) return;
+  box.hidden = !box.hidden;
+  btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
+}
 window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault(); deferredInstallPrompt = e;
   const el = document.getElementById('installOneClick');
-  if (el) el.innerHTML = '<button type="button" class="install-btn" onclick="triggerInstallPrompt()">Ou installer en un clic</button>';
+  if (el) el.innerHTML = '<button type="button" class="install-btn" onclick="triggerInstallPrompt()">Installer en un clic</button>';
 });
 document.addEventListener('DOMContentLoaded', function () {
   if (isAlreadyInstalled()) { const el = document.getElementById('installHint'); if (el) el.style.display = 'none'; }
