@@ -9,6 +9,8 @@
     { "pattern": "oracle.psycho-intuition.fr", "custom_domain": true }
   ],
   // Lien interne vers Psycho-Assistant : vérifie le code d'accès pour « Mon jeu de l'Oracle ».
+  // Identifiant du déploiement, pour la bulle « Une nouvelle version est disponible ».
+  "version_metadata": { "binding": "CF_VERSION" },
   "services": [
     { "binding": "PSYCHO_ASSISTANT", "service": "biais-cognitifs-db" }
   ],

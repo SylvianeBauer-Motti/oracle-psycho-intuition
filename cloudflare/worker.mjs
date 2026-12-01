@@ -46,6 +46,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const handler = routes.get(url.pathname.replace(/\/$/, ''));
+    // Identifiant du déploiement en cours : la page le compare pour proposer de rafraîchir.
+    if (url.pathname === '/api/version') {
+      return Response.json({ version: env.CF_VERSION?.id || null }, { headers: { 'Cache-Control': 'no-store' } });
+    }
     if (!handler) return env.ASSETS.fetch(request);
 
     // Lien interne vers Psycho-Assistant (voir wrangler.jsonc), utilisé par /api/deck?action=unlock.
