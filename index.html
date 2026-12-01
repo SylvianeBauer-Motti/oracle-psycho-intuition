@@ -287,20 +287,20 @@
       width:1px; height:auto; background:linear-gradient(180deg,transparent,#3a4258,transparent);
     }
   }
-  .install-hint{ margin:16px auto 0; text-align:center; }
+  .install-hint{ margin:16px auto 0; max-width:520px; text-align:center; }
+  .install-box{
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:12px;
+    padding:12px 16px; font-size:12.5px; line-height:1.7; color:#c6ccdb;
+  }
+  .install-step{ color:#f0c27b; white-space:normal; }
   .install-btn{
-    background:none; border:none; padding:8px; min-height:44px; cursor:pointer;
+    background:none; border:none; padding:8px; min-height:44px; cursor:pointer; margin-top:6px;
     font-family:'Manrope',sans-serif; font-size:13.5px; font-weight:600;
     color:var(--turquoise); text-decoration:underline; text-underline-offset:3px;
   }
   .install-btn:hover{ color:#eef0f5; }
   .install-btn:focus-visible{ outline:2px solid var(--turquoise); outline-offset:3px; }
-  .install-help{
-    margin:10px auto 0; max-width:380px; text-align:left;
-    background:rgba(255,255,255,.04); border-left:3px solid var(--turquoise);
-    border-radius:4px 14px 14px 4px; padding:12px 18px;
-    font-size:12.5px; line-height:1.6; color:#c6ccdb;
-  }
+  .install-done{ margin-top:8px; font-size:12.5px; line-height:1.6; color:#c6ccdb; }
 </style>
 </head>
 <body>
@@ -412,7 +412,15 @@
 <footer class="footer-home">
   <p class="creation-credit">Oracles imaginés par Sylviane Bauer-Motti et réalisés sous sa direction, avec l’appui de l’IA.</p>
   <a class="footer-home-link" href="https://psycho-intuition.fr/">Revenir à Psycho-Intuition</a>
-  <div class="install-hint" id="installHint" style="display:none;"></div>
+  <div class="install-hint" id="installHint">
+    <div class="install-box">
+      📲 <b>Installer les Oracles</b> sur ton écran d’accueil —
+      iPhone&#160;: <span class="install-step">Partager → «&#160;Sur l’écran d’accueil&#160;»</span> ·
+      Android&#160;: <span class="install-step">Menu → «&#160;Ajouter à l’écran d’accueil&#160;»</span> ·
+      Ordinateur&#160;: <span class="install-step">icône Chrome 🖥️↓ / Safari ⊕ dans la barre d’adresse</span>
+    </div>
+    <div id="installOneClick"></div>
+  </div>
 </footer>
 
 <script>
@@ -600,44 +608,30 @@ subscribeForm.addEventListener('submit', async function(e){
   }
 });
 
-// --- Installation sur l'écran d'accueil (même principe que Psycho-Assistant) ---
-// Chrome/Edge proposent l'installation en un clic via "beforeinstallprompt" ; Safari
-// (iPhone/iPad) ne le permet pas : on affiche alors la marche à suivre (Partager →
-// « Sur l'écran d'accueil »).
+// --- Installation sur l'écran d'accueil ---
+// L'encadré donne la marche à suivre pour chaque appareil (même texte qu'Intuition Master).
+// Sur Chrome/Edge, on ajoute en plus un bouton d'installation en un clic quand le navigateur
+// le propose ("beforeinstallprompt"). Une fois l'appli installée, l'encadré est masqué.
 let deferredInstallPrompt = null;
-function isIosDevice(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 function isAlreadyInstalled(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
-function showInstallHint(kind){
-  const el = document.getElementById('installHint');
-  if (!el || isAlreadyInstalled()) return;
-  if (kind === 'prompt') {
-    el.innerHTML = '<button type="button" class="install-btn" onclick="triggerInstallPrompt()">📲 Installer les Oracles sur cet appareil</button>';
-  } else {
-    el.innerHTML = '<button type="button" class="install-btn" onclick="toggleInstallHelp()" aria-expanded="false" aria-controls="installHelp">📲 Ajouter les Oracles à l\'écran d\'accueil</button>' +
-      '<div class="install-help" id="installHelp" style="display:none;">Appuie sur le bouton <b>Partager</b> de ton navigateur (le carré avec une flèche vers le haut), puis choisis <b>« Sur l\'écran d\'accueil »</b>.</div>';
-  }
-  el.style.display = 'block';
-}
 function triggerInstallPrompt(){
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
   deferredInstallPrompt.userChoice.then(function (choice) {
-    if (choice.outcome === 'accepted') {
-      const el = document.getElementById('installHint');
-      if (el) el.innerHTML = '<div class="install-help">Installés ! Pour que l\'icône reste durablement accessible : sur Mac, clique sur l\'icône dans le Dock puis <b>« Options » → « Garder dans le Dock »</b> ; sur Windows, clic droit sur l\'icône puis <b>« Épingler à la barre des tâches »</b>.</div>';
+    const el = document.getElementById('installOneClick');
+    if (choice.outcome === 'accepted' && el) {
+      el.innerHTML = '<p class="install-done">Installés ! Pour garder l\'icône à portée de main : sur Mac, clique sur l\'icône dans le Dock puis <b>« Options » → « Garder dans le Dock »</b> ; sur Windows, clic droit sur l\'icône puis <b>« Épingler à la barre des tâches »</b>.</p>';
     }
   }).finally(function () { deferredInstallPrompt = null; });
 }
-function toggleInstallHelp(){
-  const help = document.getElementById('installHelp');
-  if (!help) return;
-  const open = help.style.display === 'none';
-  help.style.display = open ? 'block' : 'none';
-  const btn = document.querySelector('#installHint .install-btn');
-  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstallPrompt = e; showInstallHint('prompt'); });
-document.addEventListener('DOMContentLoaded', function () { if (isIosDevice() && !isAlreadyInstalled()) showInstallHint('ios'); });
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault(); deferredInstallPrompt = e;
+  const el = document.getElementById('installOneClick');
+  if (el) el.innerHTML = '<button type="button" class="install-btn" onclick="triggerInstallPrompt()">Ou installer en un clic</button>';
+});
+document.addEventListener('DOMContentLoaded', function () {
+  if (isAlreadyInstalled()) { const el = document.getElementById('installHint'); if (el) el.style.display = 'none'; }
+});
 </script>
 </body>
 </html>
