@@ -5,6 +5,7 @@ import subscribe from '../api/subscribe.js';
 import unsubscribe from '../api/unsubscribe.js';
 import preferences from '../api/preferences.js';
 import newsletter from '../api/newsletter.js';
+import avent from '../api/avent.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 
 const routes = new Map([
@@ -14,6 +15,7 @@ const routes = new Map([
   ['/api/unsubscribe', unsubscribe],
   ['/api/preferences', preferences],
   ['/api/newsletter', newsletter],
+  ['/api/avent', avent],
   ['/api/send-daily-oracle', sendDailyOracle],
 ]);
 

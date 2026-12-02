@@ -10,4 +10,6 @@ await copyFile(new URL('index.html', root), new URL('index.html', dist));
 // détecte le chemin /jeu et bascule d'interface.
 await copyFile(new URL('index.html', root), new URL('jeu.html', dist));
 await copyFile(new URL('manifest.json', root), new URL('manifest.json', dist));
+// « Le calendrier de l'avant-après » (page /avent).
+await copyFile(new URL('avent.html', root), new URL('avent.html', dist));
 await cp(new URL('assets/', root), new URL('assets/', dist), { recursive: true });

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le calendrier de l’avant-après — Psycho-Intuition</title>
+<meta name="description" content="Chaque jour de décembre, une pensée d’avant… et une pensée d’après. Un calendrier des biais cognitifs pour traverser les fêtes plus légèrement.">
+<meta property="og:title" content="Le calendrier de l’avant-après">
+<meta property="og:description" content="Chaque jour, une pensée d’avant… et une pensée d’après.">
+<meta property="og:image" content="https://oracle.psycho-intuition.fr/assets/personnage-clin-doeil.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta name="theme-color" content="#0d1220">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap');
+  :root{ --ink:#0d1220; --or:#c9a24b; --or-clair:#e8c977; --turquoise:#40AABE; --saumon:#F09B91; --bleu:#0057a3; --creme:#f6f3ec; }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh; color:#eef0f5; font-family:'Manrope',-apple-system,sans-serif;
+    background:
+      radial-gradient(ellipse at 20% -10%, rgba(64,170,190,.18), transparent 55%),
+      radial-gradient(ellipse at 100% 30%, rgba(240,155,145,.12), transparent 55%),
+      var(--ink);
+  }
+  main{ max-width:880px; margin:0 auto; padding:36px 16px 48px; }
+  header{ text-align:center; margin-bottom:28px; }
+  .kicker{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--or); font-weight:700; margin:0 0 8px; }
+  h1{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(32px,7vw,48px); line-height:1.05; margin:0 0 12px; }
+  h1 .nw{ white-space:nowrap; }
+  h1 em{ color:var(--saumon); font-style:italic; font-weight:600; }
+  .intro{ max-width:560px; margin:0 auto; color:#c3cadd; font-size:15px; line-height:1.6; }
+  .grid{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:10px; margin:28px auto 0; max-width:620px; }
+  @media (max-width:640px){ .grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  .door{
+    position:relative; aspect-ratio:1/1.15; border-radius:14px; border:1px solid rgba(255,255,255,.12);
+    background:linear-gradient(160deg,#18213a,#0f1526 75%); color:#eef0f5; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond',serif;
+    font-size:clamp(26px,6vw,38px); font-weight:700; transition:transform .2s, border-color .2s, background .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .door:hover:not(.locked){ transform:translateY(-2px); border-color:var(--or); }
+  .door:focus-visible{ outline:2px solid var(--or-clair); outline-offset:3px; }
+  .door.today{ border-color:var(--or); box-shadow:0 0 0 1px var(--or), 0 10px 30px -12px rgba(201,162,75,.6); }
+  .door.today::after{ content:'aujourd’hui'; position:absolute; bottom:8px; left:0; right:0; text-align:center; font-family:'Manrope',sans-serif; font-size:clamp(7.5px,2vw,10px); letter-spacing:.06em; text-transform:uppercase; color:var(--or-clair); font-weight:700; }
+  .door.seen{ background:linear-gradient(160deg,#20304a,#16233a 75%); color:var(--or-clair); }
+  .door.seen::before{ content:'✓'; position:absolute; top:6px; right:9px; font-family:'Manrope',sans-serif; font-size:12px; color:var(--turquoise); }
+  .door.locked{ opacity:.42; cursor:default; }
+  .door.locked::before{ content:'🔒'; position:absolute; top:6px; right:8px; font-size:11px; opacity:.8; }
+  .status{ text-align:center; color:#8fb9c2; font-size:14px; min-height:1.4em; margin:18px 0 0; }
+
+  .sheet{ position:fixed; inset:0; background:rgba(5,8,15,.72); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .sheet[hidden]{ display:none; }
+  .card{ position:relative; width:100%; max-width:460px; max-height:calc(100vh - 32px); overflow:auto; background:var(--creme); color:#1a1a1a; border-radius:18px; padding:26px 22px 20px; box-shadow:0 25px 60px -20px rgba(0,0,0,.7); }
+  .close{ position:absolute; top:8px; right:8px; width:44px; height:44px; border:0; background:none; font-size:24px; color:#8a8a8a; cursor:pointer; border-radius:50%; }
+  .close:focus-visible{ outline:2px solid var(--bleu); }
+  .jour{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#a8862f; font-weight:700; margin:0 0 14px; }
+  .label{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; margin:0 0 4px; }
+  .label.avant{ color:#9a6b62; } .label.apres{ color:#2a7f7e; }
+  .pensee{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22px; line-height:1.3; margin:0 0 16px; }
+  .pensee.avant{ color:#8a3b32; } .pensee.apres{ color:#1f5f5e; }
+  .fleche{ text-align:center; color:#c9a24b; font-size:20px; margin:-6px 0 8px; }
+  .biais{ border-top:1px solid #e4ddcb; margin-top:6px; padding-top:14px; }
+  .biais-titre{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:19px; color:var(--bleu); margin:0; }
+  .biais-sous{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px; color:#2a7f7e; margin:2px 0 8px; }
+  .biais-texte{ font-size:13.5px; line-height:1.55; color:#444; font-style:italic; margin:0; }
+  .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .btn{ flex:1 1 160px; min-height:44px; border-radius:999px; border:1px solid #d9d0bc; background:#fff; color:#1a1a1a; font:600 14px 'Manrope',sans-serif; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; }
+  .btn.primary{ background:var(--bleu); border-color:var(--bleu); color:#fff; }
+  .signature{ text-align:center; font-family:'Cormorant Garamond',serif; color:#a8862f; letter-spacing:.08em; margin:14px 0 0; }
+
+  .more{ margin-top:36px; text-align:center; color:#c3cadd; font-size:14.5px; line-height:1.6; }
+  .more a{ color:var(--or-clair); font-weight:700; text-underline-offset:3px; }
+  footer{ text-align:center; margin-top:28px; font-size:12.5px; color:#6d7489; }
+  footer a{ color:#8fb9c2; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Psycho-Intuition · décembre</p>
+    <h1>Le calendrier<br>de <span class="nw">l’<em>avant</em>-<em>après</em></span></h1>
+    <p class="intro">Chaque jour, une case s’ouvre : une pensée d’<b>avant</b>, prise dans un biais cognitif bien de saison… et une pensée d’<b>après</b>, un peu plus libre. De quoi traverser les fêtes avec plus de légèreté.</p>
+  </header>
+
+  <div class="grid" id="grid" aria-label="Les 24 cases du calendrier"></div>
+  <p class="status" id="status" role="status"></p>
+
+  <div class="more">
+    Envie d’une carte chaque matin, toute l’année&#160;? <a href="/">Découvre les Oracles Psycho-Intuition</a> et reçois l’oracle du jour par e-mail.<br>
+    Et pour aller plus loin, toutes les fiches sont dans <a href="https://psycho-intuition.fr/psycho-assistant/">Psycho-Assistant</a>.
+  </div>
+  <footer>Imaginé par Sylviane Bauer-Motti · <a href="https://psycho-intuition.fr/">psycho-intuition.fr</a></footer>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sheetJour">
+    <button type="button" class="close" id="closeBtn" aria-label="Fermer">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+// Ordre « mélangé » des cases, comme sur un vrai calendrier de l'avent.
+const ORDER = [7, 18, 2, 23, 12, 5, 15, 1, 20, 9, 24, 3, 11, 16, 6, 21, 14, 8, 19, 4, 22, 13, 10, 17];
+const SEEN_KEY = 'avent_avant_apres_vues';
+let cases = [], today = null, lastFocus = null;
+
+function seen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (e) { return []; } }
+function markSeen(n) { try { const s = seen(); if (s.indexOf(n) === -1) { s.push(n); localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } } catch (e) {} }
+function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+function renderGrid() {
+  const grid = document.getElementById('grid'); const s = seen();
+  grid.innerHTML = ORDER.map(function (n) {
+    const c = cases[n - 1] || { jour: n, ouvert: false };
+    const cls = ['door', c.ouvert ? '' : 'locked', n === today ? 'today' : '', c.ouvert && s.indexOf(n) !== -1 ? 'seen' : ''].join(' ');
+    const label = c.ouvert ? 'Ouvrir la case du ' + n + ' décembre' : 'Case du ' + n + ' décembre, pas encore ouverte';
+    return '<button type="button" class="' + cls + '" data-jour="' + n + '" aria-label="' + label + '">' + n + '</button>';
+  }).join('');
+}
+
+function openDay(n) {
+  const c = cases[n - 1];
+  const status = document.getElementById('status');
+  if (!c || !c.ouvert) { status.textContent = 'Encore un peu de patience : cette case s’ouvre le ' + n + ' décembre.'; return; }
+  status.textContent = '';
+  document.getElementById('sheetBody').innerHTML =
+    '<p class="jour" id="sheetJour">' + n + ' décembre</p>' +
+    '<p class="label avant">Avant</p><p class="pensee avant">«&#8239;' + esc(c.avant) + '&#8239;»</p>' +
+    '<div class="fleche" aria-hidden="true">✦</div>' +
+    '<p class="label apres">Après</p><p class="pensee apres">«&#8239;' + esc(c.apres) + '&#8239;»</p>' +
+    '<div class="biais"><p class="biais-titre">' + esc(c.titre) + '</p>' +
+    (c.sous_titre ? '<p class="biais-sous">' + esc(c.sous_titre) + '</p>' : '') +
+    '<p class="biais-texte">' + esc(c.texte) + '</p></div>' +
+    '<div class="actions"><button type="button" class="btn primary" id="shareBtn">Partager cette case</button>' +
+    '<a class="btn" href="/">Tirer l’oracle du jour</a></div>' +
+    '<p class="signature">· Psycho-Intuition ·</p>';
+  document.getElementById('shareBtn').onclick = function () { share(n); };
+  lastFocus = document.activeElement;
+  document.getElementById('sheet').hidden = false;
+  document.getElementById('closeBtn').focus();
+  markSeen(n); renderGrid();
+}
+
+function closeSheet() {
+  document.getElementById('sheet').hidden = true;
+  if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+}
+
+async function share(n) {
+  const url = location.origin + '/avent';
+  const text = 'Le calendrier de l’avant-après, case du ' + n + ' décembre : une pensée d’avant… et une pensée d’après.';
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Le calendrier de l’avant-après', text: text, url: url }); return; }
+    await navigator.clipboard.writeText(url);
+    document.getElementById('shareBtn').textContent = 'Lien copié !';
+  } catch (e) { /* partage annulé */ }
+}
+
+document.getElementById('grid').addEventListener('click', function (e) {
+  const b = e.target.closest('.door'); if (b) openDay(Number(b.dataset.jour));
+});
+document.getElementById('closeBtn').addEventListener('click', closeSheet);
+document.getElementById('sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('sheet').hidden) closeSheet(); });
+
+(async function load() {
+  try {
+    const res = await fetch('/api/avent', { cache: 'no-store' });
+    const data = await res.json();
+    cases = data.cases || []; today = data.aujourdhui;
+    renderGrid();
+    const m = location.hash.match(/^#(\d{1,2})$/);
+    if (m) openDay(Number(m[1]));
+  } catch (e) {
+    document.getElementById('status').textContent = 'Le calendrier est momentanément indisponible. Réessaie dans un instant.';
+    renderGrid();
+  }
+})();
+</script>
+</body>
+</html>
