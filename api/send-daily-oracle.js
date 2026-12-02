@@ -69,10 +69,11 @@ module.exports = async function handler(req, res) {
 
   for (const { email, firstName } of subscribers) {
     const unsubscribeUrl = `https://${req.headers.host}/api/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
+    const preferencesUrl = `https://${req.headers.host}/api/preferences?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
     const result = await sendEmail({
       to: email,
       subject: "L'Oracle Psycho-Cognitif du jour",
-      html: dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, firstName }),
+      html: dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }),
     });
     if (result.ok) sent++; else failed++;
   }

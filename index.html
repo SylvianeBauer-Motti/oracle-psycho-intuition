@@ -184,6 +184,9 @@
   .mantra{ margin-top:18px; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:23px; color:#8a3b32; padding:14px 10px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb; }
   #oracle-biais .mantra{ color:#0057a3; }
   .oracle-illustration{ display:block; width:clamp(96px, 28vw, 128px); max-width:100%; height:auto; margin:10px auto 0; }
+  .subscribe-newsletter{ flex-basis:100%; max-width:400px; box-sizing:border-box; padding:0 6px; display:flex; gap:10px; align-items:flex-start; margin:10px auto 0; font-size:13.5px; color:#c3cadd; text-align:left; cursor:pointer; line-height:1.45; }
+  .subscribe-newsletter input{ width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--turquoise); }
+  .subscribe-note{ flex-basis:100%; max-width:400px; margin:8px auto 0; font-size:12px; color:#8892a8; text-align:center; }
   .fiche-famille{ margin-left:8px; padding-left:8px; border-left:1px solid #d9d0bc; }
   .fiche-signature{ margin:6px 0 0; text-align:center; font-family:'Cormorant Garamond',serif; font-size:16px; letter-spacing:.08em; color:#a8862f; }
   .outro-message .oracle-illustration{ clear:both; width:clamp(64px, 18vw, 86px); }
@@ -507,6 +510,8 @@
       <input type="text" id="subscribeFirstName" placeholder="Prénom (facultatif)">
       <input type="email" id="subscribeEmail" placeholder="ton-email@exemple.com" required>
       <button type="submit" id="subscribeBtn">Je m'inscris</button>
+      <label class="subscribe-newsletter"><input type="checkbox" id="subscribeNewsletter"> Je veux aussi recevoir la newsletter Psycho-Intuition, de temps en temps (formations, outils, rendez-vous).</label>
+      <p class="subscribe-note">Tu pourras te désabonner ou changer tes choix à tout moment, depuis le lien « Gérer mes abonnements » de chaque e-mail.</p>
     </form>
     <div class="subscribe-status" id="subscribeStatus"></div>
   </div>
@@ -935,7 +940,7 @@ subscribeForm.addEventListener('submit', async function(e){
     const response = await fetch('/api/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, firstName })
+      body: JSON.stringify({ email, firstName, newsletter: document.getElementById('subscribeNewsletter').checked })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Inscription impossible");
@@ -943,6 +948,7 @@ subscribeForm.addEventListener('submit', async function(e){
     status.classList.add('ok');
     emailInput.value = '';
     firstNameInput.value = '';
+    document.getElementById('subscribeNewsletter').checked = false;
   } catch (err) {
     status.textContent = err.message;
     status.classList.add('err');

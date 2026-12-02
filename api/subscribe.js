@@ -4,6 +4,7 @@
 // n'est collecté.
 
 const { addSubscriber, normalizeEmail } = require('./_db');
+const { syncNewsletterContact } = require('./_email');
 
 // Validation volontairement simple : on ne cherche pas à être exhaustif sur la RFC email,
 // juste à écarter les saisies manifestement invalides avant d'écrire en base.
@@ -21,8 +22,12 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    await addSubscriber(email, firstName);
-    return res.status(200).json({ message: "Inscription confirmée — tu recevras l'oracle du jour par email dès demain !" });
+    const newsletter = (req.body || {}).newsletter === true;
+    const rec = await addSubscriber(email, firstName, { newsletter });
+    if (newsletter) await syncNewsletterContact(rec.email, rec.firstName, true);
+    return res.status(200).json({ message: newsletter
+      ? "Inscription confirmée – tu recevras l'oracle du jour par email dès demain, et la newsletter Psycho-Intuition !"
+      : "Inscription confirmée – tu recevras l'oracle du jour par email dès demain !" });
   } catch (err) {
     console.log('[subscribe] erreur:', err.message);
     return res.status(500).json({ error: "Inscription impossible pour l'instant, réessaie plus tard" });

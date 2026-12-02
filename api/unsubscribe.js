@@ -4,7 +4,7 @@
 // d'autre au hasard. Répond en HTML simple (c'est un navigateur qui ouvre ce lien,
 // pas un appel fetch côté page).
 
-const { removeSubscriber, verifyUnsubscribeToken } = require('./_db');
+const { getSubscriber, updatePreferences, verifyUnsubscribeToken, unsubscribeToken } = require('./_db');
 
 function page(message) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -25,8 +25,12 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    await removeSubscriber(email);
-    return res.status(200).send(page("Tu ne recevras plus l'oracle quotidien par email. À bientôt peut-être !"));
+    const existing = await getSubscriber(email);
+    if (existing) await updatePreferences(email, { oracle: false, newsletter: existing.newsletter });
+    const manage = `/api/preferences?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
+    return res.status(200).send(page(existing && existing.newsletter
+      ? `Tu ne recevras plus l'oracle quotidien par email. Tu restes inscrit·e à la newsletter&#160;: <a href="${manage}">gérer mes abonnements</a>.`
+      : "Tu ne recevras plus l'oracle quotidien par email. À bientôt peut-être !"));
   } catch (err) {
     console.log('[unsubscribe] erreur:', err.message);
     return res.status(500).send(page("Désinscription impossible pour l'instant, réessaie plus tard."));

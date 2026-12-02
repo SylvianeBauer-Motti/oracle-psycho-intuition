@@ -52,6 +52,28 @@ async function sendEmail({ to, subject, html }) {
   }
 }
 
+// Newsletter : la liste des personnes qui ont coché la case est tenue à jour dans Brevo
+// (liste dont l'identifiant est dans BREVO_NEWSLETTER_LIST_ID), pour que Sylviane y envoie ses
+// campagnes. Sans cette variable, rien n'est envoyé à Brevo : les préférences restent
+// enregistrées ici et pourront être importées plus tard.
+async function syncNewsletterContact(email, firstName, subscribed) {
+  const listId = Number(process.env.BREVO_NEWSLETTER_LIST_ID);
+  if (!BREVO_API_KEY || !Number.isInteger(listId) || listId <= 0) return { ok: false, reason: 'not_configured' };
+  const headers = { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' };
+  try {
+    const res = subscribed
+      ? await fetch('https://api.brevo.com/v3/contacts', { method: 'POST', headers,
+          body: JSON.stringify({ email, listIds: [listId], updateEnabled: true, ...(firstName ? { attributes: { PRENOM: firstName } } : {}) }) })
+      : await fetch(`https://api.brevo.com/v3/contacts/lists/${listId}/contacts/remove`, { method: 'POST', headers,
+          body: JSON.stringify({ emails: [email] }) });
+    if (!res.ok && res.status !== 400) console.log('[newsletter] Brevo', res.status, (await res.text()).slice(0, 200));
+    return { ok: res.ok };
+  } catch (err) {
+    console.log('[newsletter] erreur Brevo:', err.message);
+    return { ok: false, reason: err.message };
+  }
+}
+
 function escapeHtml(s) {
   return String(s || '')
     .replace(/&/g, '&amp;')
@@ -110,7 +132,7 @@ function ficheEmailBlock({ e, kind }) {
   `;
 }
 
-function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, firstName }) {
+function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }) {
   const today = formatDate();
   const greeting = firstName
     ? `Salut ${escapeHtml(firstName)}&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`
@@ -166,11 +188,11 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, firstName
         <span style="color:#8892a8; font-size:14px;">Sylviane Bauer-Motti — Psycho-Intuition</span>
       </p>
       <p style="font-size: 11px; color: #999; text-align:center; margin-top:30px;">
-        Tu reçois cet email car tu t'es inscrit·e à l'oracle quotidien.
-        <a href="${unsubscribeUrl}" style="color:#999;">Se désinscrire</a>
+        Tu reçois cet email car tu t'es inscrit·e à l'oracle quotidien.<br>
+        ${preferencesUrl ? `<a href="${preferencesUrl}" style="color:#999;">Gérer mes abonnements</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#999;">Ne plus recevoir l’oracle quotidien</a>
       </p>
     </div>
   `;
 }
 
-module.exports = { sendEmail, dailyOracleEmailHtml, escapeHtml };
+module.exports = { sendEmail, dailyOracleEmailHtml, escapeHtml, syncNewsletterContact };

@@ -24,12 +24,52 @@ function normalizeEmail(email) {
   return String(email || '').trim().toLowerCase();
 }
 
-async function addSubscriber(email, firstName) {
+// Un enregistrement par adresse : { email, firstName, subscribedAt, oracle, newsletter,
+// newsletterConsentAt }. « oracle » absent = true (inscriptions antérieures à la newsletter).
+// L'adresse reste dans ALL_SUBSCRIBERS_SET tant qu'elle reçoit au moins l'un des deux ;
+// quand les deux sont désactivés, tout est effacé (RGPD : on ne garde rien d'inutile).
+async function getSubscriber(email) {
+  const key = normalizeEmail(email);
+  if (!key) return null;
+  const rec = await redis.get(SUBSCRIBER_PREFIX + key);
+  if (!rec) return null;
+  return { ...rec, oracle: rec.oracle !== false, newsletter: !!rec.newsletter };
+}
+
+async function saveSubscriber(rec) {
+  if (!rec.oracle && !rec.newsletter) return removeSubscriber(rec.email);
+  await redis.set(SUBSCRIBER_PREFIX + rec.email, rec);
+  await redis.sadd(ALL_SUBSCRIBERS_SET, rec.email);
+  return rec;
+}
+
+// Inscription depuis la page de l'Oracle : active l'oracle quotidien ; la newsletter n'est
+// activée que si la case a été cochée (jamais désactivée par une nouvelle inscription).
+async function addSubscriber(email, firstName, { newsletter = false } = {}) {
   const key = normalizeEmail(email);
   if (!key) throw new Error('email manquant');
   const name = String(firstName || '').trim().slice(0, 60) || null;
-  await redis.set(SUBSCRIBER_PREFIX + key, { email: key, firstName: name, subscribedAt: Date.now() });
-  await redis.sadd(ALL_SUBSCRIBERS_SET, key);
+  const existing = await getSubscriber(key);
+  const rec = {
+    ...(existing || {}),
+    email: key,
+    firstName: name || (existing && existing.firstName) || null,
+    subscribedAt: (existing && existing.subscribedAt) || Date.now(),
+    oracle: true,
+    newsletter: !!(newsletter || (existing && existing.newsletter)),
+  };
+  if (newsletter && !(existing && existing.newsletter)) rec.newsletterConsentAt = Date.now();
+  return saveSubscriber(rec);
+}
+
+async function updatePreferences(email, { oracle, newsletter }) {
+  const existing = await getSubscriber(email);
+  if (!existing) return null;
+  const rec = { ...existing, oracle: !!oracle, newsletter: !!newsletter };
+  if (rec.newsletter && !existing.newsletter) rec.newsletterConsentAt = Date.now();
+  if (!rec.newsletter) delete rec.newsletterConsentAt;
+  await saveSubscriber(rec);
+  return rec;
 }
 
 async function removeSubscriber(email) {
@@ -52,7 +92,11 @@ async function listAllSubscribers() {
   const emails = await redis.smembers(ALL_SUBSCRIBERS_SET);
   if (!emails || !emails.length) return [];
   const records = await redis.mget(...emails.map((e) => SUBSCRIBER_PREFIX + e));
-  return emails.map((email, i) => ({ email, firstName: (records[i] && records[i].firstName) || null }));
+  // Seulement les personnes qui reçoivent l'oracle quotidien (pas celles inscrites à la seule newsletter).
+  return emails
+    .map((email, i) => ({ email, firstName: (records[i] && records[i].firstName) || null, oracle: !(records[i] && records[i].oracle === false), exists: !!records[i] }))
+    .filter((r) => r.exists && r.oracle)
+    .map(({ email, firstName }) => ({ email, firstName }));
 }
 
 // Jeton de désinscription : un simple HMAC de l'email, pour qu'un lien de désinscription
@@ -85,5 +129,6 @@ async function claimDailySend(date) {
 
 module.exports = {
   addSubscriber, removeSubscriber, isSubscribed, listAllSubscribers, normalizeEmail,
+  getSubscriber, updatePreferences,
   unsubscribeToken, verifyUnsubscribeToken, claimDailySend,
 };
