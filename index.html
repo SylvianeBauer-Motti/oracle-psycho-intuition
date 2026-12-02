@@ -156,7 +156,7 @@
     letter-spacing:.18em; text-transform:uppercase; color:#8fb9c2;
   }
   .face-front{ transform:rotateY(180deg); background:#f6f3ec; color:#1a1a1a; display:flex; }
-  .scroll-inner{ align-self:flex-start; overflow-wrap:anywhere; padding:22px 20px 18px; width:100%; }
+  .scroll-inner{ align-self:flex-start; overflow-wrap:anywhere; padding:22px 20px 12px; width:100%; }
 
   .fiche-tag{ display:inline-block; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#8a8a8a; background:#eee7d8; padding:3px 9px; border-radius:100px; margin-bottom:8px; }
   .fiche-title{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:22px; line-height:1.15; color:var(--turquoise); margin:0 0 12px; }
@@ -185,15 +185,15 @@
   .oracle-prompt{ font-size:16px; line-height:1.55; font-weight:500; border-radius:6px; padding:13px 15px; margin:0 0 16px; }
   #oracle-biais .oracle-prompt{ color:#0d3a5c; background:rgba(0,112,192,.10); border-left:3px solid var(--blue, #0070C0); }
   #oracle-techniques .oracle-prompt{ color:#6b2b24; background:rgba(240,155,145,.18); border-left:3px solid var(--saumon, #c4574a); }
-  .mantra{ margin-top:18px; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:23px; color:#8a3b32; padding:14px 10px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb; }
+  .mantra{ margin-top:16px; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:23px; color:#8a3b32; padding:10px 8px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb; }
   #oracle-biais .mantra{ color:#0057a3; }
   .oracle-illustration{ display:block; width:clamp(96px, 28vw, 128px); max-width:100%; height:auto; margin:10px auto 0; }
   .subscribe-newsletter{ flex-basis:100%; max-width:400px; box-sizing:border-box; padding:0 6px; display:flex; gap:10px; align-items:flex-start; margin:10px auto 0; font-size:13.5px; color:#c3cadd; text-align:left; cursor:pointer; line-height:1.45; }
   .subscribe-newsletter input{ width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--turquoise); }
   .subscribe-note{ flex-basis:100%; max-width:400px; margin:8px auto 0; font-size:12px; color:#8892a8; text-align:center; }
   .fiche-famille{ margin-left:8px; padding-left:8px; border-left:1px solid #d9d0bc; }
-  .fiche-illustration{ margin-top:12px; }
-  .fiche-signature{ margin:4px 0 0; text-align:center; font-family:'Cormorant Garamond',serif; font-size:16px; letter-spacing:.08em; color:#a8862f; }
+  .fiche-illustration{ margin-top:8px; }
+  .fiche-signature{ margin:2px 0 0; text-align:center; font-family:'Cormorant Garamond',serif; font-size:16px; letter-spacing:.08em; color:#a8862f; }
   .outro-message .oracle-illustration{ clear:both; width:clamp(64px, 18vw, 86px); }
 
   .actions{ display:flex; gap:12px; margin-top:4px; }
@@ -299,7 +299,11 @@
   @media (min-width:900px){
     .card{ height:var(--card-height); }
     .oracles-row{ flex-direction:row; justify-content:center; align-items:flex-start; gap:48px; }
-    .oracles-row .oracle-section{ margin:0; flex:1 1 0; max-width:420px; min-width:0; }
+    .oracles-row .oracle-section{ margin:0; flex:1 1 0; max-width:560px; min-width:0; }
+    .oracles-row .card-wrap{ max-width:none; }
+    /* Avant le tirage : un dos de carte aux proportions d'une vraie carte, comme sur téléphone. */
+    .card:not(.flipped){ height:auto; aspect-ratio:auto; }
+    .card:not(.flipped) .face-back{ position:relative; inset:auto; aspect-ratio:5/7; max-width:340px; margin-inline:auto; }
     .oracles-row .oracle-title{ line-height:1.15; min-height:2.3em; }
     .oracles-row .divider{
       flex-direction:column; max-width:none; height:auto; align-self:stretch; margin:0;
@@ -641,9 +645,7 @@ function syncCardHeights(){
   const biaisHeight = biaisContent.scrollHeight;
   const techHeight = techContent.scrollHeight;
   if(cardsSideBySide.matches){
-    const commonHeight = Math.max(
-      biaisHeight, techHeight, Math.ceil(Math.max(biaisCard.clientWidth, techCard.clientWidth) * 7 / 5)
-    );
+    const commonHeight = Math.max(biaisHeight, techHeight);
     biaisCard.style.setProperty('--card-height', commonHeight + 'px');
     techCard.style.setProperty('--card-height', commonHeight + 'px');
     return;
