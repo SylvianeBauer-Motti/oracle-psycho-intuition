@@ -10,15 +10,21 @@
 // un service de cron externe (ex. cron-job.org, gratuit) — voir le README pour la marche à
 // suivre.
 //
-// Idempotence : PAS mise en place ici (contrairement au rappel de renouvellement) — un appel
-// en double le même jour renverrait deux fois le même email à chacun·e, puisque le tirage est
-// déterministe par date. Le service de cron externe doit donc être configuré pour un seul
-// appel par jour, pas une retentative automatique en cas de succès HTTP 200.
+// Déclenchement : tâche planifiée Cloudflare (voir cloudflare/worker.mjs et wrangler.jsonc),
+// qui appelle cet endpoint chaque heure ; l'envoi ne part qu'à l'heure de Paris choisie
+// (ORACLE_SEND_HOUR, 7 h par défaut), heure d'été comme d'hiver.
+// Idempotence : claimDailySend() garantit un seul envoi par jour, même si l'endpoint est appelé
+// plusieurs fois (ancien cron externe encore actif, nouvelle tentative…).
 
 const biais = require('./_oracle_biais.json');
 const techniques = require('./_oracle_techniques.json');
-const { listAllSubscribers, unsubscribeToken } = require('./_db');
+const { listAllSubscribers, unsubscribeToken, claimDailySend } = require('./_db');
 const { sendEmail, dailyOracleEmailHtml } = require('./_email');
+
+function parisHour(date = new Date()) {
+  const part = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: 'numeric', hourCycle: 'h23' }).formatToParts(date).find(p => p.type === 'hour');
+  return Number(part && part.value);
+}
 
 function todayUtcString() {
   return new Date().toISOString().slice(0, 10); // YYYY-MM-DD
@@ -44,7 +50,16 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: 'Non autorisé' });
   }
 
+  // Appel horaire de la tâche planifiée (?scheduled=1) : on n'envoie qu'à l'heure prévue.
+  const sendHour = Number.isFinite(Number(process.env.ORACLE_SEND_HOUR)) && process.env.ORACLE_SEND_HOUR !== '' ? Number(process.env.ORACLE_SEND_HOUR) : 7;
+  if (req.query && req.query.scheduled === '1' && parisHour() !== sendHour) {
+    return res.status(200).json({ ok: true, skipped: 'pas encore l’heure', parisHour: parisHour(), sendHour });
+  }
+
   const today = todayUtcString();
+  if (!(await claimDailySend(today))) {
+    return res.status(200).json({ ok: true, skipped: 'déjà envoyé aujourd’hui', date: today });
+  }
   const biaisEntry = biais[seededIndex(today + '|biais', biais.length)];
   const techEntry = techniques[seededIndex(today + '|techniques', techniques.length)];
 

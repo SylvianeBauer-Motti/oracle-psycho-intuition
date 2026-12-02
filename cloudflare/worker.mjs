@@ -71,4 +71,19 @@ export default {
       body,
     }, response);
   },
+
+  // Tâches planifiées (voir wrangler.jsonc) : remplace cron-job.org. Chaque heure, on appelle
+  // l'envoi de l'oracle quotidien, qui ne part qu'à l'heure de Paris prévue et une seule fois
+  // par jour.
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil((async () => {
+      const response = adaptResponse();
+      const result = await sendDailyOracle({
+        method: 'GET',
+        headers: { authorization: 'Bearer ' + (env.CRON_SECRET || process.env.CRON_SECRET || ''), host: 'oracle.psycho-intuition.fr' },
+        query: { scheduled: '1' },
+      }, response);
+      console.log('[tâche planifiée] oracle quotidien', result.status, await result.text());
+    })());
+  },
 };

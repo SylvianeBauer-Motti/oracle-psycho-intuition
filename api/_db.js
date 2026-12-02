@@ -75,7 +75,15 @@ function verifyUnsubscribeToken(email, token) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// Envoi quotidien : une seule fois par jour, même si la tâche planifiée se déclenche deux fois
+// (passage de cron-job.org à Cloudflare, nouvelle tentative…). Renvoie true pour le premier
+// appel du jour seulement.
+async function claimDailySend(date) {
+  const result = await redis.set('oracle_daily_sent:' + date, Date.now(), { nx: true, ex: 3 * 24 * 60 * 60 });
+  return result === 'OK';
+}
+
 module.exports = {
   addSubscriber, removeSubscriber, isSubscribed, listAllSubscribers, normalizeEmail,
-  unsubscribeToken, verifyUnsubscribeToken,
+  unsubscribeToken, verifyUnsubscribeToken, claimDailySend,
 };
