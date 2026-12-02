@@ -30,6 +30,8 @@ function cardEntry(kind, card) {
   } else {
     entry.category = card.category;
     entry.famille = card.famille || [];
+    if (card.sous_titre) entry.sous_titre = card.sous_titre;
+    if (card.situation) entry.situation = card.situation;
     if (!oracle_version) entry.principe = card.principe;
   }
   return entry;

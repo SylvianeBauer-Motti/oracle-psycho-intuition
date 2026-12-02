@@ -165,6 +165,7 @@
   .fiche-soustitre{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:19px; line-height:1.25; color:#0057a3; margin:-8px 0 12px; }
   .fiche-voix{ font-size:14.5px; line-height:1.5; color:#2c2c2c; margin:0 0 12px; }
   .fiche-voix span{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:19px; color:#0057a3; }
+  #oracle-techniques .fiche-soustitre, #oracle-techniques .fiche-voix span{ color:#8a3b32; }
   .block{ margin-bottom:14px; border-radius:10px; padding:12px 14px; }
   .block h3{ margin:0 0 5px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; }
   .block p{ margin:0; font-size:13.5px; line-height:1.62; }
@@ -569,7 +570,9 @@ function renderFiche(oracleId, e){
     el.innerHTML = `
       ${e.category ? `<div class="fiche-tag">${escapeHtml(e.category)}</div>` : ''}
       <div class="fiche-title">${escapeHtml(e.title)}</div>
+      ${e.sous_titre ? `<div class="fiche-soustitre">${escapeHtml(e.sous_titre)}</div>` : ''}
       ${e.num ? `<div class="fiche-num">Fiche #OPP${e.num}#${e.famille && e.famille.length ? `<span class="fiche-famille">${escapeHtml(e.famille.join(' · '))}</span>` : ''}</div>` : ''}
+      ${e.situation ? `<p class="fiche-voix">Pour ces moments où <span>${escapeHtml(e.situation)}</span></p>` : ''}
       <p class="fiche-def">${escapeHtml(ov.short || e.principe)}</p>
       ${ov.prompt ? `<div class="oracle-prompt">${escapeHtml(ov.prompt)}</div>` : ''}
       ${e.mantra ? `<div class="mantra">« ${escapeHtml(e.mantra)} »</div>` : ''}
