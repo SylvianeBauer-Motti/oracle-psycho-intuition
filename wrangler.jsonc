@@ -14,7 +14,7 @@
   "services": [
     { "binding": "PSYCHO_ASSISTANT", "service": "biais-cognitifs-db" }
   ],
-  // Tâche planifiée : envoi de l'oracle quotidien (vérifié chaque heure, part à 7 h, heure de Paris).
+  // Tâche planifiée : envoi de l'oracle quotidien (vérifié chaque heure, part à 9 h, heure de Paris).
   "triggers": { "crons": ["2 * * * *"] },
   "build": {
     "command": "node scripts/build-cloudflare-assets.mjs"

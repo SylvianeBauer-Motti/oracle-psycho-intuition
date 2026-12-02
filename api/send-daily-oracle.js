@@ -12,7 +12,7 @@
 //
 // Déclenchement : tâche planifiée Cloudflare (voir cloudflare/worker.mjs et wrangler.jsonc),
 // qui appelle cet endpoint chaque heure ; l'envoi ne part qu'à l'heure de Paris choisie
-// (ORACLE_SEND_HOUR, 7 h par défaut), heure d'été comme d'hiver.
+// (ORACLE_SEND_HOUR, 9 h par défaut), heure d'été comme d'hiver.
 // Idempotence : claimDailySend() garantit un seul envoi par jour, même si l'endpoint est appelé
 // plusieurs fois (ancien cron externe encore actif, nouvelle tentative…).
 
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
   }
 
   // Appel horaire de la tâche planifiée (?scheduled=1) : on n'envoie qu'à l'heure prévue.
-  const sendHour = Number.isFinite(Number(process.env.ORACLE_SEND_HOUR)) && process.env.ORACLE_SEND_HOUR !== '' ? Number(process.env.ORACLE_SEND_HOUR) : 7;
+  const sendHour = Number.isFinite(Number(process.env.ORACLE_SEND_HOUR)) && process.env.ORACLE_SEND_HOUR !== '' ? Number(process.env.ORACLE_SEND_HOUR) : 9;
   if (req.query && req.query.scheduled === '1' && parisHour() !== sendHour) {
     return res.status(200).json({ ok: true, skipped: 'pas encore l’heure', parisHour: parisHour(), sendHour });
   }
