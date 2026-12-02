@@ -120,11 +120,15 @@ function ficheEmailBlock({ e, kind }) {
   const promptMatch = (e.oracle_version || '').match(/À\s*(?:observer|essayer)\s*aujourd['’]hui\s*:\s*([\s\S]*)$/);
   const prompt = promptMatch ? escapeHtml(promptMatch[1].trim()) : '';
   const mantra = escapeHtml(e.mantra || '');
+  const sousTitre = kind === 'biais' ? escapeHtml(e.sous_titre || '') : '';
+  const voix = kind === 'biais' ? escapeHtml(e.petite_voix || '') : '';
   return `
     <div style="border:1px solid #e4ddcb; border-radius:14px; padding:20px 22px; margin:0 0 20px;">
       ${tag ? `<div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:${style.tagColor}; background:#eee7d8; display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:8px;">${tag}</div>` : ''}
       <h2 style="font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:700; color:${style.accent}; margin:6px 0 2px;">${title}</h2>
+      ${sousTitre ? `<div style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:16px; color:#2a7f7e; margin:2px 0 4px;">${sousTitre}</div>` : ''}
       ${num ? `<div style="font-size:10px; color:#b5ada0; margin-bottom:10px;">${num}</div>` : ''}
+      ${voix ? `<p style="font-size:15px; line-height:1.5; color:#2c2c2c; margin:0 0 12px;">Tu t’es peut-être dit&#160;: <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; color:${style.accent};">«&#8239;${voix}&#8239;»</span></p>` : ''}
       <p style="font-size:14px; line-height:1.6; color:#333; font-style:italic; margin:0 0 12px;">${short}</p>
       ${prompt ? `<div style="font-size:14px; line-height:1.6; color:${style.promptColor}; background:${style.promptBg}; border-left:3px solid ${style.promptBorder}; border-radius:6px; padding:12px 14px;">${prompt}</div>` : ''}
       ${mantra ? `<div style="margin-top:16px; text-align:center; font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:19px; color:${style.mantraColor}; padding:12px 8px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb;">«&#8239;${mantra}&#8239;»</div>` : ''}

@@ -24,6 +24,8 @@ function cardEntry(kind, card) {
   const entry = { num, title, oracle_version, mantra };
   if (kind === 'biais') {
     entry.type = card.type;
+    if (card.sous_titre) entry.sous_titre = card.sous_titre;
+    if (card.petite_voix) entry.petite_voix = card.petite_voix;
     if (!oracle_version) entry.definition = card.definition;
   } else {
     entry.category = card.category;

@@ -162,6 +162,9 @@
   .fiche-title{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:22px; line-height:1.15; color:var(--turquoise); margin:0 0 12px; }
   #oracle-techniques .fiche-title{ color:var(--saumon-deep); }
   .fiche-def{ font-size:14px; line-height:1.6; color:#333; margin:0 0 16px; font-style:italic; }
+  .fiche-soustitre{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:19px; line-height:1.25; color:#0057a3; margin:-8px 0 12px; }
+  .fiche-voix{ font-size:14.5px; line-height:1.5; color:#2c2c2c; margin:0 0 12px; }
+  .fiche-voix span{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:19px; color:#0057a3; }
   .block{ margin-bottom:14px; border-radius:10px; padding:12px 14px; }
   .block h3{ margin:0 0 5px; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; }
   .block p{ margin:0; font-size:13.5px; line-height:1.62; }
@@ -553,7 +556,9 @@ function renderFiche(oracleId, e){
     el.innerHTML = `
       ${e.type ? `<div class="fiche-tag">${escapeHtml(e.type)}</div>` : ''}
       <div class="fiche-title">${escapeHtml(e.title)}</div>
+      ${e.sous_titre ? `<div class="fiche-soustitre">${escapeHtml(e.sous_titre)}</div>` : ''}
       ${e.num ? `<div class="fiche-num">Fiche #BFC${e.num}#</div>` : ''}
+      ${e.petite_voix ? `<p class="fiche-voix">Tu t’es peut-être dit&#160;: <span>«&#8239;${escapeHtml(e.petite_voix)}&#8239;»</span></p>` : ''}
       <p class="fiche-def">${escapeHtml(ov.short || e.definition)}</p>
       ${ov.prompt ? `<div class="oracle-prompt">${escapeHtml(ov.prompt)}</div>` : ''}
       ${e.mantra ? `<div class="mantra">« ${escapeHtml(e.mantra)} »</div>` : ''}
