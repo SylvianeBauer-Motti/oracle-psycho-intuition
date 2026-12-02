@@ -192,7 +192,8 @@
   .subscribe-newsletter input{ width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--turquoise); }
   .subscribe-note{ flex-basis:100%; max-width:400px; margin:8px auto 0; font-size:12px; color:#8892a8; text-align:center; }
   .fiche-famille{ margin-left:8px; padding-left:8px; border-left:1px solid #d9d0bc; }
-  .fiche-signature{ margin:6px 0 0; text-align:center; font-family:'Cormorant Garamond',serif; font-size:16px; letter-spacing:.08em; color:#a8862f; }
+  .fiche-illustration{ margin-top:12px; }
+  .fiche-signature{ margin:4px 0 0; text-align:center; font-family:'Cormorant Garamond',serif; font-size:16px; letter-spacing:.08em; color:#a8862f; }
   .outro-message .oracle-illustration{ clear:both; width:clamp(64px, 18vw, 86px); }
 
   .actions{ display:flex; gap:12px; margin-top:4px; }
@@ -563,7 +564,7 @@ function renderFiche(oracleId, e){
       <p class="fiche-def">${escapeHtml(ov.short || e.definition)}</p>
       ${ov.prompt ? `<div class="oracle-prompt">${escapeHtml(ov.prompt)}</div>` : ''}
       ${e.mantra ? `<div class="mantra">« ${escapeHtml(e.mantra)} »</div>` : ''}
-      <img class="oracle-illustration" src="assets/filtre-biais.png" width="256" height="256" alt="" decoding="async">
+      <img class="oracle-illustration fiche-illustration" src="assets/filtre-biais-fiche.png" width="256" height="177" alt="" decoding="async">
       <div class="fiche-signature">· Psycho-Intuition ·</div>
     `;
   } else {
@@ -576,7 +577,7 @@ function renderFiche(oracleId, e){
       <p class="fiche-def">${escapeHtml(ov.short || e.principe)}</p>
       ${ov.prompt ? `<div class="oracle-prompt">${escapeHtml(ov.prompt)}</div>` : ''}
       ${e.mantra ? `<div class="mantra">« ${escapeHtml(e.mantra)} »</div>` : ''}
-      <img class="oracle-illustration" src="assets/ampoule-techniques.png" width="256" height="256" alt="" decoding="async">
+      <img class="oracle-illustration fiche-illustration" src="assets/ampoule-techniques-fiche.png" width="256" height="208" alt="" decoding="async">
       <div class="fiche-signature">· Psycho-Intuition ·</div>
     `;
   }
