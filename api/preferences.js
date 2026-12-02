@@ -24,6 +24,9 @@ function page(body) {
       input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:#40AABE;flex:none;}
       label strong{display:block;margin-bottom:3px;}
       label span{color:#c3cadd;font-size:14px;line-height:1.45;}
+      label.name{flex-direction:column;gap:10px;cursor:default;}
+      input[type=text]{width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);
+        background:rgba(255,255,255,.06);color:#eef0f5;font-size:15px;font-family:inherit;}
       button{margin-top:8px;width:100%;padding:13px;border:0;border-radius:999px;background:#F09B91;color:#0d1220;
         font-weight:700;font-size:15px;cursor:pointer;}
       button:disabled{opacity:.6;cursor:wait;}
@@ -40,6 +43,8 @@ function form(rec, token) {
     <h1>Mes abonnements</h1>
     <p class="who">${escapeHtml(rec.email)}</p>
     <form id="prefs">
+      <label class="name"><span><strong>Ton prénom</strong>Pour que l’oracle te salue par ton prénom (facultatif).</span>
+        <input type="text" name="firstName" maxlength="60" autocomplete="given-name" placeholder="Prénom" value="${escapeHtml(rec.firstName || '').replace(/"/g, '&quot;')}"></label>
       <label><input type="checkbox" name="oracle" ${rec.oracle ? 'checked' : ''}>
         <span><strong>L’oracle quotidien</strong>Une carte de biais et une carte d’outil, chaque matin.</span></label>
       <label><input type="checkbox" name="newsletter" ${rec.newsletter ? 'checked' : ''}>
@@ -56,7 +61,7 @@ function form(rec, token) {
         try {
           var res = await fetch('/api/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: ${JSON.stringify(rec.email)}, token: ${JSON.stringify(token)},
-              oracle: this.oracle.checked, newsletter: this.newsletter.checked }) });
+              firstName: this.firstName.value, oracle: this.oracle.checked, newsletter: this.newsletter.checked }) });
           var data = await res.json();
           if (!res.ok) throw new Error(data.error || 'Enregistrement impossible');
           status.textContent = data.message;
@@ -79,13 +84,17 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { email, token, oracle, newsletter } = req.body || {};
+    const { email, token, oracle, newsletter, firstName } = req.body || {};
     const key = normalizeEmail(email);
     if (!key || !token || !verifyUnsubscribeToken(key, token)) return res.status(400).json({ error: 'Lien non valide.' });
     const before = await getSubscriber(key);
     if (!before) return res.status(404).json({ error: 'Cette adresse n’est plus inscrite.' });
-    const after = await updatePreferences(key, { oracle: oracle === true, newsletter: newsletter === true });
-    if (after.newsletter !== before.newsletter) await syncNewsletterContact(key, before.firstName, after.newsletter);
+    const after = await updatePreferences(key, { oracle: oracle === true, newsletter: newsletter === true,
+      firstName: typeof firstName === 'string' ? firstName : undefined });
+    const nameChanged = after.firstName !== before.firstName;
+    if (after.newsletter !== before.newsletter || (after.newsletter && nameChanged)) {
+      await syncNewsletterContact(key, after.firstName, after.newsletter);
+    }
     const message = !after.oracle && !after.newsletter
       ? 'C’est noté : tu ne recevras plus rien, et ton adresse a été effacée.'
       : 'C’est enregistré : ' + [after.oracle && 'l’oracle quotidien', after.newsletter && 'la newsletter'].filter(Boolean).join(' et ') + '.';

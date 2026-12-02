@@ -62,10 +62,11 @@ async function addSubscriber(email, firstName, { newsletter = false } = {}) {
   return saveSubscriber(rec);
 }
 
-async function updatePreferences(email, { oracle, newsletter }) {
+async function updatePreferences(email, { oracle, newsletter, firstName }) {
   const existing = await getSubscriber(email);
   if (!existing) return null;
   const rec = { ...existing, oracle: !!oracle, newsletter: !!newsletter };
+  if (typeof firstName === 'string') rec.firstName = firstName.trim().slice(0, 60) || null;
   if (rec.newsletter && !existing.newsletter) rec.newsletterConsentAt = Date.now();
   if (!rec.newsletter) delete rec.newsletterConsentAt;
   await saveSubscriber(rec);
