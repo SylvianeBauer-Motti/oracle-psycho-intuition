@@ -4,6 +4,7 @@ import deck from '../api/deck.js';
 import subscribe from '../api/subscribe.js';
 import unsubscribe from '../api/unsubscribe.js';
 import preferences from '../api/preferences.js';
+import newsletter from '../api/newsletter.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 
 const routes = new Map([
@@ -12,6 +13,7 @@ const routes = new Map([
   ['/api/subscribe', subscribe],
   ['/api/unsubscribe', unsubscribe],
   ['/api/preferences', preferences],
+  ['/api/newsletter', newsletter],
   ['/api/send-daily-oracle', sendDailyOracle],
 ]);
 
@@ -58,7 +60,7 @@ export default {
     if (env.PSYCHO_ASSISTANT) globalThis.__PSYCHO_ASSISTANT_SERVICE = env.PSYCHO_ASSISTANT;
     const response = adaptResponse();
     let body;
-    if ((handler === subscribe || handler === deck || handler === preferences) && request.method === 'POST') {
+    if ((handler === subscribe || handler === deck || handler === preferences || handler === newsletter) && request.method === 'POST') {
       try {
         body = await parseBody(request);
       } catch {

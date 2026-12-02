@@ -14,7 +14,7 @@ const REPLY_TO_EMAIL = process.env.BREVO_REPLY_TO_EMAIL || 'sylvianebm@gmail.com
 // Renvoie systématiquement { ok, reason? } — jamais juste "on log et on continue" : l'appelant
 // (send-daily-oracle.js) a besoin de savoir si l'email est vraiment parti pour ne marquer un
 // abonné comme "notifié aujourd'hui" qu'en cas de succès réel.
-async function sendEmail({ to, subject, html }) {
+async function sendEmail({ to, subject, html, senderName }) {
   if (!BREVO_API_KEY) {
     console.log('[email] BREVO_API_KEY manquante, envoi ignoré');
     return { ok: false, reason: 'missing_api_key' };
@@ -33,7 +33,7 @@ async function sendEmail({ to, subject, html }) {
         'accept': 'application/json',
       },
       body: JSON.stringify({
-        sender: { name: SENDER_NAME, email: SENDER_EMAIL },
+        sender: { name: senderName || SENDER_NAME, email: SENDER_EMAIL },
         to: [{ email: to }],
         replyTo: { email: REPLY_TO_EMAIL },
         subject,

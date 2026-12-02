@@ -72,6 +72,32 @@ async function updatePreferences(email, { oracle, newsletter }) {
   return rec;
 }
 
+// Inscription à la seule newsletter (formulaire du site WordPress, après clic sur le lien de
+// confirmation) : n'active jamais l'oracle quotidien pour une nouvelle adresse, et ne touche
+// pas à celui d'une adresse déjà inscrite.
+async function addNewsletterOnly(email) {
+  const key = normalizeEmail(email);
+  if (!key) throw new Error('email manquant');
+  const existing = await getSubscriber(key);
+  const rec = {
+    ...(existing || {}),
+    email: key,
+    firstName: (existing && existing.firstName) || null,
+    subscribedAt: (existing && existing.subscribedAt) || Date.now(),
+    oracle: existing ? existing.oracle : false,
+    newsletter: true,
+  };
+  if (!(existing && existing.newsletter)) rec.newsletterConsentAt = Date.now();
+  return saveSubscriber(rec);
+}
+
+// Limite simple : renvoie false au-delà de `max` appels par `seconds` pour une même clé.
+async function underLimit(key, max, seconds) {
+  const n = await redis.incr('oracle_rl:' + key);
+  if (n === 1) await redis.expire('oracle_rl:' + key, seconds);
+  return n <= max;
+}
+
 async function removeSubscriber(email) {
   const key = normalizeEmail(email);
   if (!key) return;
@@ -97,6 +123,22 @@ async function listAllSubscribers() {
     .map((email, i) => ({ email, firstName: (records[i] && records[i].firstName) || null, oracle: !(records[i] && records[i].oracle === false), exists: !!records[i] }))
     .filter((r) => r.exists && r.oracle)
     .map(({ email, firstName }) => ({ email, firstName }));
+}
+
+// Lien de confirmation de la newsletter : HMAC de l'adresse et de l'heure d'envoi, valable
+// 7 jours (personne ne peut inscrire quelqu'un d'autre sans accès à sa boîte mail).
+const NEWSLETTER_LINK_DAYS = 7;
+function newsletterConfirmToken(email, ts) {
+  return crypto.createHmac('sha256', process.env.UNSUB_SECRET || 'change-moi')
+    .update('newsletter-confirm:' + normalizeEmail(email) + ':' + ts).digest('hex');
+}
+function verifyNewsletterConfirmToken(email, ts, token) {
+  const t = Number(ts);
+  if (!email || !token || !Number.isFinite(t)) return false;
+  if (Date.now() - t > NEWSLETTER_LINK_DAYS * 24 * 60 * 60 * 1000 || t > Date.now() + 60000) return false;
+  const a = Buffer.from(newsletterConfirmToken(email, t));
+  const b = Buffer.from(String(token));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 // Jeton de désinscription : un simple HMAC de l'email, pour qu'un lien de désinscription
@@ -129,6 +171,7 @@ async function claimDailySend(date) {
 
 module.exports = {
   addSubscriber, removeSubscriber, isSubscribed, listAllSubscribers, normalizeEmail,
-  getSubscriber, updatePreferences,
+  getSubscriber, updatePreferences, addNewsletterOnly, underLimit,
+  newsletterConfirmToken, verifyNewsletterConfirmToken,
   unsubscribeToken, verifyUnsubscribeToken, claimDailySend,
 };
