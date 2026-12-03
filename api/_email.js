@@ -180,7 +180,7 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
   const salut = month === 1 && day <= 7 ? 'Bonne année' : month === 10 && day === 31 ? 'Joyeux Halloween'
     : estPaques ? 'Joyeuses Pâques' : month === 9 && day === 1 ? 'Bonne rentrée' : (SALUTS[weekday] || 'Bonjour');
   const decembre = month === 12;
-  const greeting = `${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`;
+  const greeting = `${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!<br><br>Café, thé, ou juste un moment pour toi&#160;: voici tes deux cartes du jour 😊`;
   const st1 = escapeHtml(biaisEntry.sous_titre || '');
   const st2 = escapeHtml(techEntry.sous_titre || '');
   // Une guirlande par saison, celle de Noël en décembre.
@@ -194,8 +194,8 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
     <div style="font-family: -apple-system, sans-serif; max-width: 520px; margin: 0 auto; color: #2c2c2c;">
       <p style="font-size: 16px; text-align:left; margin:0 0 24px;">
         ${greeting}<br><br>
-        Les cartes du jour peuvent concerner l’aspect psychologique ou émotionnel d’une situation, ta pratique intuitive ou ton 6<sup>e</sup>&#160;sens au quotidien.<br><br>
-        🌺 Pour bien démarrer la journée&#160;: quel méli-mélo mental attire notre attention ce matin&#160;? Et quel outil nous aide à y voir «&#8239;plus clair&#8239;»&#160;? 🌺
+        Un filtre qui colore parfois ta façon de voir, et un outil pour y voir plus clair, dans ta vie, tes émotions ou ta pratique intuitive.<br><br>
+        🌺 Alors, quel méli-mélo pointe son nez ce matin&#160;?<br>Et quel outil nous aide à y voir plus clair&#160;? 🌺
       </p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
