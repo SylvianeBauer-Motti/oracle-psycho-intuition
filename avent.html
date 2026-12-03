@@ -110,7 +110,7 @@
 
   .sheet{ position:fixed; inset:0; background:rgba(5,8,15,.72); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
   .sheet[hidden]{ display:none; }
-  .card{ position:relative; width:100%; max-width:460px; max-height:calc(100vh - 32px); overflow:auto; background:var(--creme); color:#1a1a1a; border-radius:18px; padding:26px 22px 20px; box-shadow:0 25px 60px -20px rgba(0,0,0,.7); }
+  .card{ position:relative; width:100%; max-width:460px; max-height:calc(100vh - 32px); overflow:auto; background:var(--creme); color:#1a1a1a; border-radius:18px; padding:52px 22px 18px; box-shadow:0 25px 60px -20px rgba(0,0,0,.7); }
   .close{ position:absolute; top:8px; right:8px; width:44px; height:44px; border:0; background:none; font-size:24px; color:#8a8a8a; cursor:pointer; border-radius:50%; }
   .close:focus-visible{ outline:2px solid var(--bleu); }
   .jour{ font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#a8862f; font-weight:700; margin:0 0 14px; }
@@ -118,7 +118,11 @@
   .label.avant{ color:#9a6b62; } .label.apres{ color:#2a7f7e; }
   .pensee{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:22px; line-height:1.3; margin:0 0 16px; }
   .pensee.avant{ color:#8a3b32; } .pensee.apres{ color:#1f5f5e; }
-  .fleche{ text-align:center; color:#c9a24b; font-size:20px; margin:-6px 0 8px; }
+  .fleche{ text-align:center; margin:-8px 0 6px; line-height:0; }
+  .houx{ width:64px; height:auto; }
+  .guirlande{ position:absolute; top:0; left:14px; width:calc(100% - 70px); height:46px; pointer-events:none; }
+  .card .close{ z-index:2; }
+  .mini-sapin{ width:26px; height:auto; vertical-align:middle; }
   .biais{ border-top:1px solid #e4ddcb; margin-top:6px; padding-top:14px; }
   .biais-titre{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:19px; color:var(--bleu); margin:0; }
   .biais-sous{ font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px; color:#2a7f7e; margin:2px 0 8px; }
@@ -126,7 +130,7 @@
   .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
   .btn{ flex:1 1 160px; min-height:44px; border-radius:999px; border:1px solid #d9d0bc; background:#fff; color:#1a1a1a; font:600 14px 'Manrope',sans-serif; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; padding:0 14px; }
   .btn.primary{ background:var(--bleu); border-color:var(--bleu); color:#fff; }
-  .signature{ text-align:center; font-family:'Cormorant Garamond',serif; color:#a8862f; letter-spacing:.08em; margin:14px 0 0; }
+  .signature{ display:flex; align-items:center; justify-content:center; gap:10px; font-family:'Cormorant Garamond',serif; color:#a8862f; letter-spacing:.08em; margin:14px 0 0; }
 
   .more{ margin-top:36px; text-align:center; color:#c3cadd; font-size:14.5px; line-height:1.6; }
   .more a{ color:var(--or-clair); font-weight:700; text-underline-offset:3px; }
@@ -202,22 +206,49 @@ function renderGrid() {
   }).join('');
 }
 
+// Petits dessins de Noël pour la case ouverte (couleurs de Psycho-Intuition).
+function bouleMini(x, couleur, fil) {
+  return '<line x1="' + x + '" y1="' + (8 + (x % 3)) + '" x2="' + x + '" y2="' + fil + '" stroke="#c9a24b" stroke-width="1"/>' +
+    '<rect x="' + (x - 3) + '" y="' + fil + '" width="6" height="4" rx="1" fill="#c9a24b"/>' +
+    '<circle cx="' + x + '" cy="' + (fil + 11) + '" r="8" fill="' + couleur + '"/>' +
+    '<circle cx="' + (x - 3) + '" cy="' + (fil + 8) + '" r="2.4" fill="#fff" opacity=".55"/>';
+}
+const GUIRLANDE = '<svg class="guirlande" viewBox="0 0 300 46" preserveAspectRatio="xMidYMin meet" aria-hidden="true">' +
+  '<path d="M0 6 Q75 22 150 8 T300 6" stroke="#c9a24b" stroke-width="1.6" fill="none"/>' +
+  bouleMini(38, '#F09B91', 16) + bouleMini(96, '#40AABE', 20) + bouleMini(150, '#e8c977', 12) + bouleMini(206, '#3f9f8a', 20) + bouleMini(262, '#9a5a82', 16) +
+  '</svg>';
+const HOUX = '<svg class="houx" viewBox="0 0 80 36" aria-hidden="true">' +
+  '<path d="M40 20 C30 4 14 6 6 14 C14 14 16 20 12 26 C22 22 30 26 40 20 Z" fill="#2f8a78"/>' +
+  '<path d="M40 20 C50 4 66 6 74 14 C66 14 64 20 68 26 C58 22 50 26 40 20 Z" fill="#1f6f62"/>' +
+  '<circle cx="36" cy="22" r="4.5" fill="#d9534a"/><circle cx="44" cy="22" r="4.5" fill="#e0645a"/><circle cx="40" cy="15" r="4.5" fill="#c9463e"/>' +
+  '<circle cx="38.5" cy="13.5" r="1.3" fill="#fff" opacity=".6"/></svg>';
+const MINI_SAPIN = '<svg class="mini-sapin" viewBox="0 0 40 48" aria-hidden="true">' +
+  '<path d="M20 6 L30 20 L26 20 L34 32 L6 32 L14 20 L10 20 Z" fill="#2f8a78"/>' +
+  '<rect x="17" y="32" width="6" height="6" fill="#7a5a3c"/>' +
+  '<circle cx="17" cy="24" r="1.8" fill="#F09B91"/><circle cx="24" cy="27" r="1.8" fill="#e8c977"/><circle cx="21" cy="17" r="1.6" fill="#f6f3ec"/>' +
+  '<path d="M20 0 l1.6 3.4 3.6.4 -2.7 2.4 .8 3.6 -3.3-1.9 -3.3 1.9 .8-3.6 -2.7-2.4 3.6-.4z" fill="#e8c977"/></svg>';
+const MINI_CADEAU = '<svg class="mini-sapin" viewBox="0 0 40 48" aria-hidden="true">' +
+  '<rect x="8" y="20" width="24" height="18" rx="2" fill="#40AABE"/><rect x="6" y="16" width="28" height="6" rx="1.5" fill="#4cb6c8"/>' +
+  '<rect x="18" y="16" width="4" height="22" fill="#e8c977"/>' +
+  '<path d="M20 16 C14 6 8 10 12 15 M20 16 C26 6 32 10 28 15" stroke="#e8c977" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+
 function openDay(n) {
   const c = cases[n - 1];
   const status = document.getElementById('status');
   if (!c || !c.ouvert) { status.textContent = 'Encore un peu de patience : cette case s’ouvre le ' + n + ' décembre.'; return; }
   status.textContent = '';
   document.getElementById('sheetBody').innerHTML =
+    GUIRLANDE +
     '<p class="jour" id="sheetJour">' + n + ' décembre</p>' +
     '<p class="label avant">Avant</p><p class="pensee avant">«&#8239;' + esc(c.avant) + '&#8239;»</p>' +
-    '<div class="fleche" aria-hidden="true">✦</div>' +
+    '<div class="fleche">' + HOUX + '</div>' +
     '<p class="label apres">Après</p><p class="pensee apres">«&#8239;' + esc(c.apres) + '&#8239;»</p>' +
     '<div class="biais"><p class="biais-titre">' + esc(c.titre) + '</p>' +
     (c.sous_titre ? '<p class="biais-sous">' + esc(c.sous_titre) + '</p>' : '') +
     '<p class="biais-texte">' + esc(c.texte) + '</p></div>' +
     '<div class="actions"><button type="button" class="btn primary" id="shareBtn">Partager cette case</button>' +
     '<a class="btn" href="/">Tirer l’oracle du jour</a></div>' +
-    '<p class="signature">· Psycho-Intuition ·</p>';
+    '<p class="signature">' + MINI_SAPIN + '<span>· Psycho-Intuition ·</span>' + MINI_CADEAU + '</p>';
   document.getElementById('shareBtn').onclick = function () { share(n); };
   lastFocus = document.activeElement;
   document.getElementById('sheet').hidden = false;
