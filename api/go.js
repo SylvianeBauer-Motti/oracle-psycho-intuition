@@ -16,7 +16,7 @@ const DESTINATIONS = {
   oracle: { emoji: '🔮', titre: 'L’oracle du jour', detail: 'Un biais et un outil chaque matin, gratuit, aussi par e-mail', url: '/' },
   jeu: { emoji: '🕵️', titre: 'Intuition Master', detail: 'L’enquête au Louvre – démo gratuite', url: 'https://psycho-intuition.fr/intuition-master/' },
   assistant: { emoji: '🧠', titre: 'Psycho-Assistant', detail: '312 biais et 216 techniques, à portée de main', url: 'https://psycho-intuition.fr/psycho-assistant/' },
-  formations: { emoji: '🎓', titre: 'Les formations', detail: 'Se former à la psycho-intuition, à son rythme', url: 'https://psycho-intuition.fr/formations-psycho-intuition/' },
+  formations: { emoji: '🎓', titre: 'Les formations', detail: 'Se former à la psycho-intuition, à son rythme', url: 'https://psycho-intuition.fr/formations/' },
   site: { emoji: '🌐', titre: 'Le site Psycho-Intuition', detail: 'Séances, articles et newsletter', url: 'https://psycho-intuition.fr/' },
 };
 
