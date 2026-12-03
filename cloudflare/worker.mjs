@@ -8,6 +8,7 @@ import newsletter from '../api/newsletter.js';
 import avent from '../api/avent.js';
 import go from '../api/go.js';
 import biaisPages from '../api/biais-pages.js';
+import techniquesPages from '../api/techniques-pages.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 
 const routes = new Map([
@@ -62,10 +63,13 @@ export default {
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
-    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/')) {
+    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/')) {
       return Response.redirect('https://oracle.psycho-intuition.fr/liens', 302);
     }
     // Pages vitrines des biais cognitifs : /biais/ et /biais/<nom-du-biais>.
+    if (short === 'techniques' || short.startsWith('techniques/')) {
+      return techniquesPages({ method: request.method, slug: short.slice(10) }, adaptResponse());
+    }
     if (short === 'biais' || short.startsWith('biais/')) {
       return biaisPages({ method: request.method, slug: short.slice(5) }, adaptResponse());
     }

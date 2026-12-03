@@ -20,9 +20,11 @@ const NOMS_PROPRES = ['Baader-Meinhof', 'Stroop', 'Restorff', 'Google', 'Zeigarn
   'Einstellung', 'IKEA', 'Peltzman', 'Streisand', 'Semmelweis', 'Dunning-Kruger', 'Barnum', 'Forer',
   'Pygmalion', 'Benjamin Franklin', 'Abilene', 'Colavita', 'Sapir-Whorf', 'DARVO'];
 
-function joliTitre(t) {
-  let s = String(t).toLowerCase();
-  for (const nom of NOMS_PROPRES) s = s.replace(new RegExp(nom.toLowerCase().replace(/[-]/g, '\\-'), 'g'), nom);
+// sigles : mots à garder en majuscules (comparés mot à mot, ex. « STOP », « EFT »).
+function joliTitre(t, noms = NOMS_PROPRES, sigles = []) {
+  const garder = new Set(sigles);
+  let s = String(t).split(/(\s+)/).map((w) => (garder.has(w.replace(/[^A-Z0-9]/g, '')) && /[A-Z]/.test(w) ? w : w.toLowerCase())).join('');
+  for (const nom of noms) s = s.replace(new RegExp(nom.toLowerCase().replace(/[-]/g, '\\-'), 'g'), nom);
   s = s.replace(/'/g, '’');
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -53,12 +55,12 @@ for (const b of biais) {
   PAR_SLUG.set(slug, page);
 }
 
-function gabarit({ title, description, canonical, body, jsonld }) {
+function gabarit({ title, description, canonical, body, jsonld, theme = 'biais', image = 'filtre-biais.png' }) {
   const robots = PUBLIC_POUR_GOOGLE ? 'index, follow' : 'noindex, nofollow';
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}">
 <link rel="canonical" href="${canonical}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
-<meta property="og:type" content="article"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORACLE_URL}assets/filtre-biais.png">
+<meta property="og:type" content="article"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORACLE_URL}assets/${image}">
 <link rel="apple-touch-icon" href="${ORACLE_URL}assets/icon-180.png"><meta name="theme-color" content="#0d1220">
 ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
@@ -87,9 +89,11 @@ h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(28px,6
 .voisins a:hover,.liste a:hover{border-color:#e8c977}
 .liste section{margin:0 0 28px}.intro{color:#c3cadd;line-height:1.6;margin:0 0 26px}
 h1.titre-liste{color:#eef0f5;font-size:clamp(30px,7vw,44px)}h1.titre-liste em{color:#F09B91}
+.techniques h1:not(.titre-liste){color:#b5574a}.techniques .sous{color:#8a3b32}.techniques .voix span{color:#8a3b32}.techniques .fiche h2{color:#b5574a}.techniques .btn.pa{background:#b5574a}
+.techniques .tag.fam{background:#fbe9e6;color:#8a3b32;margin-left:6px}
 footer{margin-top:36px;text-align:center;color:#6d7489;font-size:13px;line-height:1.7}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;letter-spacing:.08em;font-size:18px}</style></head>
 <body><a class="maison" href="${SITE}/" aria-label="Accueil de Psycho-Intuition" title="Accueil de Psycho-Intuition"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h4.25v-6h4.5v6h4.25V9"/></svg></a>
-<main>${body}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/biais/">Tous les biais cognitifs</a> · <a href="${SITE}/">psycho-intuition.fr</a><br>Fiches conçues par Sylviane Bauer-Motti</footer></main></body></html>`;
+<main class="${theme}">${body}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/biais/">Les biais cognitifs</a> · <a href="${SITE}/techniques/">Les techniques psychologiques</a> · <a href="${SITE}/">psycho-intuition.fr</a><br>Fiches conçues par Sylviane Bauer-Motti</footer></main></body></html>`;
 }
 
 function pageBiais(p) {
@@ -150,4 +154,5 @@ module.exports = function handler(req, res) {
   return res.status(200).send(pageBiais(p));
 };
 module.exports.PAGES = PAGES;
+module.exports.outils = { gabarit, esc, slugify, joliTitre, SITE, PA_URL, ORACLE_URL };
 module.exports.PUBLIC_POUR_GOOGLE = PUBLIC_POUR_GOOGLE;
