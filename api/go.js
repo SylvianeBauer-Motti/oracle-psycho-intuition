@@ -21,6 +21,12 @@ const DESTINATIONS = {
   site: { emoji: '🌐', titre: 'Le site Psycho-Intuition', detail: 'Séances, articles et newsletter', url: 'https://psycho-intuition.fr/' },
 };
 
+// Adresses courtes écrites sur les images (ex. psycho-intuition.fr/avent) : comptées puis
+// redirigées vers la page. On ne sait pas de quel réseau vient la personne qui la tape.
+const COURTES = {
+  avent: { label: 'Le calendrier de l’avant-après', detail: 'adresse écrite sur les images', to: 'https://oracle.psycho-intuition.fr/avent' },
+};
+
 const cleanSource = (s) => (SOURCES[s] ? s : 'autre');
 
 // Robots qui ouvrent les liens pour en faire un aperçu ou pour les indexer : on ne les compte
@@ -33,6 +39,13 @@ async function arrival(req, res) {
   const src = req.source;
   if (!isBot(req)) try { await countVisit(src); } catch (err) { console.log('[go] compteur:', err.message); }
   return links({ query: { src } }, res);
+}
+
+async function short(req, res) {
+  const c = COURTES[req.court];
+  if (!isBot(req)) try { await countVisit('court:' + req.court); } catch (err) { console.log('[go] compteur:', err.message); }
+  res.setHeader('Location', c.to);
+  return res.status(302).send('');
 }
 
 async function click(req, res) {
@@ -87,6 +100,13 @@ async function stats(req, res) {
 <table>${parDest.map(([d, n]) => `<tr><td>${d.emoji} ${d.titre}</td><td>${n} clic${n > 1 ? 's' : ''}</td></tr>`).join('')}</table>
 ${parJour ? `<details><summary>Arrivées jour par jour</summary><table>${parJour}</table></details>` : ''}</section>`;
   }
+  for (const [key, c] of Object.entries(COURTES)) {
+    const list = await visitStats('court:' + key, 31);
+    const parJour = list.filter((r) => r.visites > 0).map((r) => `<tr><td>${r.jour.split('-').reverse().join('/')}</td><td>${r.visites}</td></tr>`).join('');
+    blocs += `<section><h2>${c.label} <span>psycho-intuition.fr/${key} · ${c.detail}</span></h2>
+<div class="big"><b>${sum(list)}</b> visite${sum(list) > 1 ? 's' : ''}</div>
+${parJour ? `<details><summary>Visites jour par jour</summary><table>${parJour}</table></details>` : ''}</section>`;
+  }
   return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Visites par réseau</title>
 <style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;margin:0;padding:24px 16px}main{max-width:560px;margin:0 auto}h1{font-size:21px}
 section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:0 0 16px}h2{font-size:17px;margin:0 0 8px}h2 span{display:block;font-size:12.5px;color:#8fb9c2;font-weight:400}
@@ -96,4 +116,4 @@ summary{cursor:pointer;color:#8fb9c2;margin-top:10px;font-size:13.5px}p{color:#8
 <p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant. Les robots (aperçus de liens, moteurs de recherche) ne sont pas comptés. Compteurs remis à zéro le 3 décembre 2026.</p></main></body></html>`);
 }
 
-module.exports = { SOURCES, DESTINATIONS, arrival, click, links, stats };
+module.exports = { SOURCES, DESTINATIONS, COURTES, arrival, click, short, links, stats };

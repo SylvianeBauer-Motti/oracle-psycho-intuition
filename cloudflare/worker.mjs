@@ -63,10 +63,15 @@ export default {
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
-    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/')) {
+    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {
       return Response.redirect('https://oracle.psycho-intuition.fr/liens', 302);
     }
     // Pages vitrines des biais cognitifs : /biais/ et /biais/<nom-du-biais>.
+    // Adresses courtes des images (psycho-intuition.fr/avent) : seulement sur le site principal ;
+    // sur oracle.psycho-intuition.fr, /avent reste la page du calendrier elle-même.
+    if (go.COURTES[short] && url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr')) {
+      return go.short({ method: request.method, ua: request.headers.get('user-agent') || '', court: short }, adaptResponse());
+    }
     if (short === 'techniques' || short.startsWith('techniques/')) {
       return techniquesPages({ method: request.method, slug: short.slice(10) }, adaptResponse());
     }
