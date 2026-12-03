@@ -156,13 +156,14 @@ function ficheEmailBlock({ e, kind }) {
 function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }) {
   const today = formatDate();
   const { weekday, day, month } = parisParts();
-  const salut = month === 1 && day <= 7 ? 'Bonne année' : (SALUTS[weekday] || 'Bonjour');
+  const salut = month === 1 && day <= 7 ? 'Bonne année' : month === 10 && day === 31 ? 'Joyeux Halloween' : (SALUTS[weekday] || 'Bonjour');
+  const halloween = month === 10 && day >= 20;
   const decembre = month === 12;
   const greeting = `${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`;
   const st1 = escapeHtml(biaisEntry.sous_titre || '');
   const st2 = escapeHtml(techEntry.sous_titre || '');
   // Une guirlande par saison, celle de Noël en décembre.
-  const guirlande = 'email-guirlande-' + (decembre ? 'noel' : month <= 2 ? 'hiver' : month <= 5 ? 'printemps' : month <= 8 ? 'ete' : 'automne') + '.png';
+  const guirlande = 'email-guirlande-' + (decembre ? 'noel' : halloween ? 'halloween' : month <= 2 ? 'hiver' : month <= 5 ? 'printemps' : month <= 8 ? 'ete' : 'automne') + '.png';
   const ps = !decembre ? '' : day <= 24
     ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
     : `P.-S. 🎄 Toutes les cases du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> sont ouvertes, jusqu’à la fin de l’année.`;
