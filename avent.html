@@ -8,7 +8,7 @@
 <meta property="og:title" content="Le calendrier de l’avant-après">
 <meta property="og:description" content="Chaque jour, une pensée d’avant… et une pensée d’après.">
 <meta property="og:image" content="https://oracle.psycho-intuition.fr/assets/personnage-clin-doeil.png">
-<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png">
 <meta name="theme-color" content="#0d1220">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap');
@@ -173,7 +173,7 @@
   </svg>
 
   <div class="more">
-    Envie d’une carte chaque matin, toute l’année&#160;? <a href="/">Découvre les Oracles Psycho-Intuition</a> et reçois l’oracle du jour par e-mail.<br>
+    Envie d’une carte chaque matin, toute l’année&#160;? <a href="https://oracle.psycho-intuition.fr/">Découvre les Oracles Psycho-Intuition</a> et reçois l’oracle du jour par e-mail.<br>
     Et pour aller plus loin, toutes les fiches sont dans <a href="https://psycho-intuition.fr/psycho-assistant/">Psycho-Assistant</a>.
   </div>
   <footer>Imaginé par Sylviane Bauer-Motti · <a href="https://psycho-intuition.fr/">psycho-intuition.fr</a></footer>
@@ -247,7 +247,7 @@ function openDay(n) {
     (c.sous_titre ? '<p class="biais-sous">' + esc(c.sous_titre) + '</p>' : '') +
     '<p class="biais-texte">' + esc(c.texte) + '</p></div>' +
     '<div class="actions"><button type="button" class="btn primary" id="shareBtn">Partager cette case</button>' +
-    '<a class="btn" href="/">Tirer l’oracle du jour</a></div>' +
+    '<a class="btn" href="https://oracle.psycho-intuition.fr/">Tirer l’oracle du jour</a></div>' +
     '<p class="signature">' + MINI_SAPIN + '<span>· Psycho-Intuition ·</span>' + MINI_CADEAU + '</p>';
   document.getElementById('shareBtn').onclick = function () { share(n); };
   lastFocus = document.activeElement;
@@ -262,7 +262,7 @@ function closeSheet() {
 }
 
 async function share(n) {
-  const url = location.origin + '/avent';
+  const url = 'https://psycho-intuition.fr/avent';
   const text = 'Le calendrier de l’avant-après, case du ' + n + ' décembre : une pensée d’avant… et une pensée d’après.';
   try {
     if (navigator.share) { await navigator.share({ title: 'Le calendrier de l’avant-après', text: text, url: url }); return; }
@@ -290,7 +290,8 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d
 
 (async function load() {
   try {
-    const res = await fetch('/api/avent', { cache: 'no-store' });
+    // Adresse complète : la page s'ouvre aussi depuis psycho-intuition.fr/avent.
+    const res = await fetch('https://oracle.psycho-intuition.fr/api/avent', { cache: 'no-store' });
     const data = await res.json();
     cases = data.cases || []; today = data.aujourdhui;
     renderGrid();

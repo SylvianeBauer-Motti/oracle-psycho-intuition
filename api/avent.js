@@ -6,6 +6,12 @@
 
 const days = require('./_avent.json');
 const biais = require('./_oracle_biais.json');
+const { countVisit } = require('./_db');
+
+// La page s'ouvre aussi depuis psycho-intuition.fr/avent (l'adresse écrite sur les images) :
+// on autorise cette origine et on y compte les visites (pas les robots).
+const SITE_RE = /^https:\/\/(www\.)?psycho-intuition\.fr$/;
+const BOT_RE = /bot\b|bot\/|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|headless|curl|wget|python/i;
 
 const byNum = new Map(biais.map((b) => [b.num, b]));
 
@@ -18,6 +24,13 @@ function parisToday() {
 }
 
 module.exports = async function handler(req, res) {
+  const origin = (req.headers || {}).origin || '';
+  if (SITE_RE.test(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    const ua = (req.headers || {})['user-agent'] || '';
+    if (ua && !BOT_RE.test(ua)) { try { await countVisit('court:avent'); } catch (err) { console.log('[avent] compteur:', err.message); } }
+  }
   if (req.method !== 'GET') return res.status(405).json({ error: 'Méthode non autorisée' });
   const { month, day } = parisToday();
   const openUntil = month === 12 ? day : 24;
