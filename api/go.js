@@ -76,7 +76,7 @@ async function stats(req, res) {
     const parDest = [];
     for (const [key, d] of Object.entries(DESTINATIONS)) parDest.push([d, sum(await visitStats('clic:' + src + ':' + key, 31))]);
     const parJour = arrivees.filter((r) => r.visites > 0).map((r) => `<tr><td>${r.jour.split('-').reverse().join('/')}</td><td>${r.visites}</td></tr>`).join('');
-    blocs += `<section><h2>${label} <span>oracle.psycho-intuition.fr/${src}</span></h2>
+    blocs += `<section><h2>${label} <span>psycho-intuition.fr/${src}</span></h2>
 <div class="big"><b>${sum(arrivees)}</b> arrivée${sum(arrivees) > 1 ? 's' : ''} sur la page de liens</div>
 <table>${parDest.map(([d, n]) => `<tr><td>${d.emoji} ${d.titre}</td><td>${n} clic${n > 1 ? 's' : ''}</td></tr>`).join('')}</table>
 ${parJour ? `<details><summary>Arrivées jour par jour</summary><table>${parJour}</table></details>` : ''}</section>`;
