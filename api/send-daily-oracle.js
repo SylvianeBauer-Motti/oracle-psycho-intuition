@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
     const preferencesUrl = `https://${req.headers.host}/api/preferences?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
     const result = await sendEmail({
       to: email,
-      subject: dailySubject(biaisEntry),
+      subject: dailySubject(biaisEntry, techEntry),
       html: dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }),
     });
     if (result.ok) sent++; else failed++;

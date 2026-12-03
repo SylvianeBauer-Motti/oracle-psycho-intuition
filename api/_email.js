@@ -93,10 +93,10 @@ function parisParts(date = new Date()) {
 // Un bonjour différent selon le jour de la semaine.
 const SALUTS = { lundi: 'Bon lundi', mardi: 'Joli mardi', mercredi: 'Doux mercredi', jeudi: 'Beau jeudi', vendredi: 'Joyeux vendredi', samedi: 'Paisible samedi', dimanche: 'Doux dimanche' };
 
-// Objet de l'e-mail : le jour et le sous-titre du biais du jour.
-function dailySubject(biaisEntry) {
+// Objet de l'e-mail : le jour et les sous-titres des deux cartes du jour.
+function dailySubject(biaisEntry, techEntry) {
   const { weekday } = parisParts();
-  const st = (biaisEntry && biaisEntry.sous_titre) || '';
+  const st = [biaisEntry && biaisEntry.sous_titre, techEntry && techEntry.sous_titre].filter(Boolean).join(' · ');
   return `☀️ Ton oracle de ce ${weekday}${st ? ' : ' + st : ''}`;
 }
 
