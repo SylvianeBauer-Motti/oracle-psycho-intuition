@@ -61,7 +61,7 @@ export default {
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
-    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short]) {
+    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/')) {
       return Response.redirect('https://oracle.psycho-intuition.fr/liens', 302);
     }
     if (go.SOURCES[short] || short === 'visites' || short === 'liens' || short.startsWith('go/')) {

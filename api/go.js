@@ -1,5 +1,6 @@
 // api/go.js — la page de liens des réseaux sociaux et ses compteurs.
-//   /tiktok, /insta            → compte une arrivée, puis ouvre la page de liens (/liens?src=…)
+//   /tiktok, /insta            → compte une arrivée et affiche la page de liens à cette même adresse
+//                                (psycho-intuition.fr/tiktok : l'adresse reste celle du site)
 //   /liens?src=…               → la page de liens (un bouton par outil)
 //   /go/<destination>?src=…    → compte le clic, puis redirige vers l'outil
 //   /visites                   → les totaux des 31 derniers jours
@@ -12,8 +13,8 @@ const SOURCES = {
 };
 
 const DESTINATIONS = {
-  avent: { emoji: '🎄', titre: 'Le calendrier de l’avant-après', detail: 'Une case par jour, jusqu’à Noël', url: '/avent' },
-  oracle: { emoji: '🔮', titre: 'L’oracle du jour', detail: 'Un biais et un outil chaque matin, gratuit, aussi par e-mail', url: '/' },
+  avent: { emoji: '🎄', titre: 'Le calendrier de l’avant-après', detail: 'Une case par jour, jusqu’à Noël', url: 'https://oracle.psycho-intuition.fr/avent' },
+  oracle: { emoji: '🔮', titre: 'L’oracle du jour', detail: 'Un biais et un outil chaque matin, gratuit, aussi par e-mail', url: 'https://oracle.psycho-intuition.fr/' },
   jeu: { emoji: '🕵️', titre: 'Intuition Master', detail: 'L’enquête au Louvre – démo gratuite', url: 'https://psycho-intuition.fr/intuition-master/' },
   assistant: { emoji: '🧠', titre: 'Psycho-Assistant', detail: '312 biais et 216 techniques, à portée de main', url: 'https://psycho-intuition.fr/psycho-assistant/' },
   formations: { emoji: '🎓', titre: 'Les formations', detail: 'Se former à la psycho-intuition, à son rythme', url: 'https://psycho-intuition.fr/formations/' },
@@ -25,9 +26,7 @@ const cleanSource = (s) => (SOURCES[s] ? s : 'autre');
 async function arrival(req, res) {
   const src = req.source;
   try { await countVisit(src); } catch (err) { console.log('[go] compteur:', err.message); }
-  // Adresse complète : /tiktok peut aussi arriver par psycho-intuition.fr (voir wrangler.jsonc).
-  res.setHeader('Location', 'https://oracle.psycho-intuition.fr/liens?src=' + src);
-  return res.status(302).send('');
+  return links({ query: { src } }, res);
 }
 
 async function click(req, res) {
@@ -46,7 +45,7 @@ function links(req, res) {
     `<a class="lien" href="/go/${key}?src=${src}"><span class="em" aria-hidden="true">${d.emoji}</span><span><b>${d.titre}</b><small>${d.detail}</small></span></a>`).join('');
   return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Psycho-Intuition – tous les liens</title><meta name="description" content="Le calendrier de l’avant-après, l’oracle du jour, Intuition Master, Psycho-Assistant et les formations Psycho-Intuition.">
-<link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#0d1220">
+<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png"><meta name="theme-color" content="#0d1220">
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Manrope:wght@400;600;700&display=swap');
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Manrope,-apple-system,sans-serif;color:#eef0f5;
 background:radial-gradient(ellipse at 20% -10%,rgba(64,170,190,.22),transparent 55%),radial-gradient(ellipse at 100% 35%,rgba(240,155,145,.14),transparent 55%),#0d1220}
@@ -60,7 +59,7 @@ border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;marg
 .lien:focus-visible{outline:2px solid #e8c977;outline-offset:3px}
 .em{font-size:28px;flex:none;width:36px;text-align:center}.lien b{display:block;font-size:16px}.lien small{display:block;color:#a9b2c6;font-size:13px;margin-top:2px;line-height:1.4}
 footer{margin-top:4px;color:#6d7489;font-size:12.5px}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;font-size:18px;letter-spacing:.08em;margin-top:18px}</style></head>
-<body><main><img class="logo" src="/assets/icon-180.png" alt="" width="76" height="76">
+<body><main><img class="logo" src="https://oracle.psycho-intuition.fr/assets/icon-180.png" alt="" width="76" height="76">
 <h1>Psycho-<em>Intuition</em></h1>
 <p class="intro">Psychologie, biais cognitifs et intuition : des outils pour mieux te comprendre et affûter ton sixième sens.</p>
 ${buttons}

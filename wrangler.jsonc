@@ -8,11 +8,14 @@
   "routes": [
     { "pattern": "oracle.psycho-intuition.fr", "custom_domain": true },
     // Adresses courtes des réseaux sur le site principal : psycho-intuition.fr/tiktok et /insta
-    // (seules ces deux adresses passent par l'Oracle ; tout le reste du site reste sur WordPress).
+    // (seules ces adresses et /go/… passent par l'Oracle ; tout le reste du site reste sur WordPress).
     { "pattern": "psycho-intuition.fr/tiktok*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "psycho-intuition.fr/insta*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/tiktok*", "zone_name": "psycho-intuition.fr" },
-    { "pattern": "www.psycho-intuition.fr/insta*", "zone_name": "psycho-intuition.fr" }
+    { "pattern": "www.psycho-intuition.fr/insta*", "zone_name": "psycho-intuition.fr" },
+    // Clics des boutons de la page de liens (comptés puis redirigés, voir api/go.js).
+    { "pattern": "psycho-intuition.fr/go/*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/go/*", "zone_name": "psycho-intuition.fr" }
   ],
   // Lien interne vers Psycho-Assistant : vérifie le code d'accès pour « Mon jeu de l'Oracle ».
   // Identifiant du déploiement, pour la bulle « Une nouvelle version est disponible ».
