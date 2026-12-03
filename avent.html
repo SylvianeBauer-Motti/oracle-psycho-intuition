@@ -291,7 +291,12 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d
 (async function load() {
   try {
     // Adresse complète : la page s'ouvre aussi depuis psycho-intuition.fr/avent.
-    const res = await fetch('https://oracle.psycho-intuition.fr/api/avent', { cache: 'no-store' });
+    // Pour la page des visites : quelle adresse a été utilisée, et d'où vient la personne
+    // (adresse tapée ou appli, ton site, autre site). Rien d'autre n'est transmis.
+    let ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    const q = '?compter=1&adresse=' + (location.hostname === 'oracle.psycho-intuition.fr' ? 'oracle' : 'courte') + '&ref=' + encodeURIComponent(ref);
+    const res = await fetch('https://oracle.psycho-intuition.fr/api/avent' + q, { cache: 'no-store' });
     const data = await res.json();
     cases = data.cases || []; today = data.aujourdhui;
     renderGrid();

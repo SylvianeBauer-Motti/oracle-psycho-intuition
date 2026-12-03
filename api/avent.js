@@ -28,8 +28,17 @@ module.exports = async function handler(req, res) {
   if (SITE_RE.test(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
-    const ua = (req.headers || {})['user-agent'] || '';
-    if (ua && !BOT_RE.test(ua)) { try { await countVisit('court:avent'); } catch (err) { console.log('[avent] compteur:', err.message); } }
+  }
+  // Une visite = un chargement de la page du calendrier (pas les robots). On note l'adresse
+  // utilisée et la provenance : « direct » (adresse tapée, appli TikTok/Instagram…), « site »
+  // (un lien de psycho-intuition.fr, comme le menu) ou « autre » (un autre site).
+  const q = req.query || {};
+  const ua = (req.headers || {})['user-agent'] || '';
+  if (q.compter === '1' && ua && !BOT_RE.test(ua)) {
+    const adresse = q.adresse === 'courte' ? 'courte' : 'oracle';
+    const ref = String(q.ref || '').toLowerCase();
+    const provenance = !ref ? 'direct' : /(^|\.)psycho-intuition\.fr$/.test(ref) ? 'site' : 'autre';
+    try { await countVisit('cal:' + adresse + ':' + provenance); } catch (err) { console.log('[avent] compteur:', err.message); }
   }
   if (req.method !== 'GET') return res.status(405).json({ error: 'Méthode non autorisée' });
   const { month, day } = parisToday();

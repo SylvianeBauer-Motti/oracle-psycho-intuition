@@ -100,13 +100,19 @@ async function stats(req, res) {
 <table>${parDest.map(([d, n]) => `<tr><td>${d.emoji} ${d.titre}</td><td>${n} clic${n > 1 ? 's' : ''}</td></tr>`).join('')}</table>
 ${parJour ? `<details><summary>Arrivées jour par jour</summary><table>${parJour}</table></details>` : ''}</section>`;
   }
-  for (const [key, c] of Object.entries(COURTES)) {
-    const list = await visitStats('court:' + key, 31);
-    const parJour = list.filter((r) => r.visites > 0).map((r) => `<tr><td>${r.jour.split('-').reverse().join('/')}</td><td>${r.visites}</td></tr>`).join('');
-    blocs += `<section><h2>${c.label} <span>psycho-intuition.fr/${key} · ${c.detail}</span></h2>
-<div class="big"><b>${sum(list)}</b> visite${sum(list) > 1 ? 's' : ''}</div>
-${parJour ? `<details><summary>Visites jour par jour</summary><table>${parJour}</table></details>` : ''}</section>`;
-  }
+  // Le calendrier compte lui-même ses visites (voir api/avent.js), par adresse et provenance.
+  const cal = {};
+  for (const adr of ['oracle', 'courte']) for (const prov of ['direct', 'site', 'autre']) cal[adr + ':' + prov] = sum(await visitStats('cal:' + adr + ':' + prov, 31));
+  const tot = Object.values(cal).reduce((a, n) => a + n, 0);
+  const ligne = (label, n) => `<tr><td>${label}</td><td>${n} visite${n > 1 ? 's' : ''}</td></tr>`;
+  blocs += `<section><h2>🎄 Le calendrier de l’avant-après <span>toutes adresses confondues</span></h2>
+<div class="big"><b>${tot}</b> visite${tot > 1 ? 's' : ''}</div><table>
+${ligne('Adresse oracle.psycho-intuition.fr/avent (images 1-2, menu)', cal['oracle:direct'] + cal['oracle:site'] + cal['oracle:autre'])}
+${ligne('Adresse courte psycho-intuition.fr/avent (nouvelles images)', cal['courte:direct'] + cal['courte:site'] + cal['courte:autre'])}
+${ligne('↳ adresse tapée ou ouverte depuis une appli', cal['oracle:direct'] + cal['courte:direct'])}
+${ligne('↳ depuis ton site (menu, liens)', cal['oracle:site'] + cal['courte:site'])}
+${ligne('↳ depuis un autre site ou une appli qui le signale', cal['oracle:autre'] + cal['courte:autre'])}
+</table></section>`;
   return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Visites par réseau</title>
 <style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;margin:0;padding:24px 16px}main{max-width:560px;margin:0 auto}h1{font-size:21px}
 section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:0 0 16px}h2{font-size:17px;margin:0 0 8px}h2 span{display:block;font-size:12.5px;color:#8fb9c2;font-weight:400}
