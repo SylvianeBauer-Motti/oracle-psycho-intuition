@@ -6,6 +6,7 @@ import unsubscribe from '../api/unsubscribe.js';
 import preferences from '../api/preferences.js';
 import newsletter from '../api/newsletter.js';
 import avent from '../api/avent.js';
+import go from '../api/go.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 
 const routes = new Map([
@@ -55,6 +56,13 @@ export default {
     // Identifiant du déploiement en cours : la page le compare pour proposer de rafraîchir.
     if (url.pathname === '/api/version') {
       return Response.json({ version: env.CF_VERSION?.id || null }, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    // Adresses courtes pour les réseaux (/tiktok, /insta) et leurs totaux de visites (/visites).
+    const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
+    if (go.SOURCES[short] || short === 'visites') {
+      const response = adaptResponse();
+      if (short === 'visites') return go.stats({ method: request.method }, response);
+      return go.redirect({ method: request.method, source: short }, response);
     }
     if (!handler) return env.ASSETS.fetch(request);
 
