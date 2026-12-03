@@ -184,7 +184,9 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
   const st1 = escapeHtml(biaisEntry.sous_titre || '');
   const st2 = escapeHtml(techEntry.sous_titre || '');
   // Une guirlande par saison, celle de Noël en décembre.
-  const guirlande = 'email-guirlande-' + guirlandeDuJour({ day, month, year }) + '.png';
+  const theme = guirlandeDuJour({ day, month, year });
+  const guirlande = 'email-guirlande-' + theme + '.png';
+  const motif = (n) => `<img src="https://oracle.psycho-intuition.fr/assets/email-motif-${theme}-${n}.png" width="56" alt="" style="display:block; width:56px; height:auto; margin:0 auto;">`;
   const ps = !decembre ? '' : day <= 24
     ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
     : `P.-S. 🎄 Toutes les cases du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> sont ouvertes, jusqu’à la fin de l’année.`;
@@ -205,14 +207,14 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
           <td style="vertical-align:middle; text-align:center;">
             <h1 style="color: #2a7f7e; font-size: 22px; margin:0;">Le filtre cognitif d'aujourd'hui</h1>
           </td>
-          <td style="width:70px;"></td>
+          <td style="width:70px; vertical-align:middle;">${motif(1)}</td>
         </tr>
       </table>
       <p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>
       ${ficheEmailBlock({ e: biaisEntry, kind: 'biais' })}
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
-          <td style="width:70px;"></td>
+          <td style="width:70px; vertical-align:middle;">${motif(2)}</td>
           <td style="vertical-align:middle; text-align:center;">
             <h1 style="color: #2a7f7e; font-size: 22px; margin:0;">La technique psychopratique d'aujourd'hui</h1>
           </td>
