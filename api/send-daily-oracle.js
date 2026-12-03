@@ -19,7 +19,7 @@
 const biais = require('./_oracle_biais.json');
 const techniques = require('./_oracle_techniques.json');
 const { listAllSubscribers, unsubscribeToken, claimDailySend } = require('./_db');
-const { sendEmail, dailyOracleEmailHtml } = require('./_email');
+const { sendEmail, dailyOracleEmailHtml, dailySubject } = require('./_email');
 
 function parisHour(date = new Date()) {
   const part = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: 'numeric', hourCycle: 'h23' }).formatToParts(date).find(p => p.type === 'hour');
@@ -72,7 +72,7 @@ module.exports = async function handler(req, res) {
     const preferencesUrl = `https://${req.headers.host}/api/preferences?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
     const result = await sendEmail({
       to: email,
-      subject: "L'Oracle Psycho-Cognitif du jour",
+      subject: dailySubject(biaisEntry),
       html: dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }),
     });
     if (result.ok) sent++; else failed++;

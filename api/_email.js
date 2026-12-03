@@ -83,8 +83,25 @@ function escapeHtml(s) {
 
 // Même format que formatDate() côté page web (index.html) : jour de la semaine avec
 // majuscule initiale (toLocaleDateString le rend en minuscule par défaut en fr-FR).
+// Jour de la semaine, jour et mois à l'heure de Paris (l'envoi part de serveurs en UTC).
+function parisParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'numeric' }).formatToParts(date);
+  const get = (t) => (parts.find((p) => p.type === t) || {}).value;
+  return { weekday: get('weekday'), day: Number(get('day')), month: Number(get('month')) };
+}
+
+// Un bonjour différent selon le jour de la semaine.
+const SALUTS = { lundi: 'Bon lundi', mardi: 'Joli mardi', mercredi: 'Doux mercredi', jeudi: 'Beau jeudi', vendredi: 'Joyeux vendredi', samedi: 'Paisible samedi', dimanche: 'Doux dimanche' };
+
+// Objet de l'e-mail : le jour et le sous-titre du biais du jour.
+function dailySubject(biaisEntry) {
+  const { weekday } = parisParts();
+  const st = (biaisEntry && biaisEntry.sous_titre) || '';
+  return `☀️ Ton oracle de ce ${weekday}${st ? ' : ' + st : ''}`;
+}
+
 function formatDate() {
-  const s = new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const s = new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -115,7 +132,6 @@ function ficheEmailBlock({ e, kind }) {
   const style = KIND_STYLE[kind];
   const title = escapeHtml(e.title || '');
   const tag = escapeHtml(kind === 'biais' ? (e.type || '') : (e.category || ''));
-  const num = e.num ? `Fiche #${kind === 'biais' ? 'BFC' : 'OPP'}${e.num}#` : '';
   const short = escapeHtml((e.oracle_version || e.definition || e.principe || '').split(/À\s*(?:observer|essayer)\s*aujourd['’]hui\s*:/)[0].trim());
   const promptMatch = (e.oracle_version || '').match(/À\s*(?:observer|essayer)\s*aujourd['’]hui\s*:\s*([\s\S]*)$/);
   const prompt = promptMatch ? escapeHtml(promptMatch[1].trim()) : '';
@@ -124,11 +140,10 @@ function ficheEmailBlock({ e, kind }) {
   const situation = kind === 'techniques' ? escapeHtml(e.situation || '') : '';
   const voix = kind === 'biais' ? escapeHtml(e.petite_voix || '') : '';
   return `
-    <div style="border:1px solid #e4ddcb; border-radius:14px; padding:20px 22px; margin:0 0 20px;">
+    <div style="background:#ffffff; border:1px solid #e4ddcb; border-radius:14px; padding:20px 22px; margin:0 0 20px;">
       ${tag ? `<div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:${style.tagColor}; background:#eee7d8; display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:8px;">${tag}</div>` : ''}
       <h2 style="font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:700; color:${style.accent}; margin:6px 0 2px;">${title}</h2>
       ${sousTitre ? `<div style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:16px; color:${kind === 'biais' ? '#2a7f7e' : '#8a3b32'}; margin:2px 0 4px;">${sousTitre}</div>` : ''}
-      ${num ? `<div style="font-size:10px; color:#b5ada0; margin-bottom:10px;">${num}</div>` : ''}
       ${situation ? `<p style="font-size:15px; line-height:1.5; color:#2c2c2c; margin:0 0 12px;">Pour ces moments où <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; color:${style.mantraColor};">${situation}</span></p>` : ''}
       ${voix ? `<p style="font-size:15px; line-height:1.5; color:#2c2c2c; margin:0 0 12px;">Tu t’es peut-être dit&#160;: <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; color:${style.accent};">«&#8239;${voix}&#8239;»</span></p>` : ''}
       <p style="font-size:14px; line-height:1.6; color:#333; font-style:italic; margin:0 0 12px;">${short}</p>
@@ -140,10 +155,19 @@ function ficheEmailBlock({ e, kind }) {
 
 function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }) {
   const today = formatDate();
-  const greeting = firstName
-    ? `Salut ${escapeHtml(firstName)}&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`
-    : `Salut à toi&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`;
+  const { weekday, day, month } = parisParts();
+  const salut = SALUTS[weekday] || 'Bonjour';
+  const decembre = month === 12;
+  const greeting = `${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`;
+  const st1 = escapeHtml(biaisEntry.sous_titre || '');
+  const st2 = escapeHtml(techEntry.sous_titre || '');
+  const guirlande = decembre ? 'email-guirlande-noel.png' : 'email-guirlande.png';
+  const ps = !decembre ? '' : day <= 24
+    ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
+    : `P.-S. 🎄 Toutes les cases du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> sont ouvertes, jusqu’à la fin de l’année.`;
   return `
+    <div style="background:#fbf6ec; padding:14px 10px 22px; border-radius:18px; max-width:560px; margin:0 auto;">
+    <img src="https://oracle.psycho-intuition.fr/assets/${guirlande}" width="520" alt="" style="display:block; width:100%; max-width:520px; height:auto; margin:0 auto 14px;">
     <div style="font-family: -apple-system, sans-serif; max-width: 520px; margin: 0 auto; color: #2c2c2c;">
       <p style="font-size: 16px; text-align:left; margin:0 0 24px;">
         ${greeting}<br><br>
@@ -179,7 +203,7 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px auto 0; max-width:480px;">
         <tr>
           <td style="vertical-align:top; font-size:14px; line-height:1.6; color:#2c2c2c; padding-right:16px;">
-            Prends le temps de relier le sens de ces deux cartes&#160;: qu'est-ce que ce <b style="color:#2a9ba8;">biais</b> et cet <b style="color:#b5574a;">outil</b>, mis ensemble, te disent de ce que tu vis en ce moment&#160;? Laisse-toi un instant pour méditer là-dessus.
+            Prends le temps de relier les deux cartes${st1 && st2 ? `, «&#8239;<i>${st1}</i>&#8239;» et «&#8239;<i>${st2}</i>&#8239;»` : ''}&#160;: qu'est-ce que ce <b style="color:#2a9ba8;">biais</b> et cet <b style="color:#b5574a;">outil</b>, mis ensemble, te disent de ce que tu vis en ce moment&#160;? Laisse-toi un instant pour méditer là-dessus.
           </td>
           <td style="width:110px; vertical-align:top;">
             <img src="https://oracle.psycho-intuition.fr/assets/personnage-clin-doeil.png" width="94" alt="" style="display:block; width:94px; height:auto;">
@@ -191,14 +215,18 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
       </p>
       <p style="font-size: 16px; color: #2c2c2c; text-align:center; margin-top:32px; line-height:1.6;">
         Que ta journée soit à la fois inspirée et éclairée&#160;! ☀️<br>
-        <span style="color:#8892a8; font-size:14px;">Sylviane Bauer-Motti — Psycho-Intuition</span>
+        <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:18px; color:#2a7f7e;">Sylviane</span><br>
+        <span style="color:#8892a8; font-size:13px; letter-spacing:.06em;">Psycho-Intuition</span>
       </p>
+      <img src="https://oracle.psycho-intuition.fr/assets/email-etoiles.png" width="120" alt="" style="display:block; width:120px; height:auto; margin:14px auto 0;">
+      ${ps ? `<p style="font-size:14px; color:#2c2c2c; text-align:center; margin:22px auto 0; max-width:440px; line-height:1.6; background:#fff; border:1px dashed #e8c977; border-radius:12px; padding:10px 14px;">${ps}</p>` : ''}
       <p style="font-size: 11px; color: #999; text-align:center; margin-top:30px;">
         Tu reçois cet email car tu t'es inscrit·e à l'oracle quotidien.<br>
         ${preferencesUrl ? `<a href="${preferencesUrl}" style="color:#999;">Gérer mes abonnements</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#999;">Ne plus recevoir l’oracle quotidien</a>
       </p>
     </div>
+    </div>
   `;
 }
 
-module.exports = { sendEmail, dailyOracleEmailHtml, escapeHtml, syncNewsletterContact };
+module.exports = { sendEmail, dailyOracleEmailHtml, dailySubject, escapeHtml, syncNewsletterContact };
