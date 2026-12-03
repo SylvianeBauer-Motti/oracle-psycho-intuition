@@ -194,8 +194,8 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
     <div style="font-family: -apple-system, sans-serif; max-width: 520px; margin: 0 auto; color: #2c2c2c;">
       <p style="font-size: 16px; text-align:left; margin:0 0 24px;">
         ${greeting}<br><br>
-        Un filtre qui colore parfois ta façon de voir, et un outil pour y voir plus clair, dans ta vie, tes émotions ou ta pratique intuitive.<br><br>
-        🌺 Alors, quel méli-mélo pointe son nez ce matin&#160;?<br>Et quel outil nous aide à y voir plus clair&#160;? 🌺
+        Un filtre qui colore parfois ton regard, et un outil pour y voir plus clair, dans ta vie, tes émotions ou ta pratique intuitive.<br><br>
+        🌺 Alors, quel méli-mélo pointe son nez ce matin&#160;?<br>Et quel outil nous aide à le démêler&#160;? 🌺
       </p>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
