@@ -180,7 +180,7 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
   const salut = month === 1 && day <= 7 ? 'Bonne année' : month === 10 && day === 31 ? 'Joyeux Halloween'
     : estPaques ? 'Joyeuses Pâques' : month === 9 && day === 1 ? 'Bonne rentrée' : (SALUTS[weekday] || 'Bonjour');
   const decembre = month === 12;
-  const greeting = `${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!<br><br>☕ Café, thé, ou juste un moment pour toi&#160;: voici tes deux cartes du jour 😊`;
+  const greeting = `<span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:22px; color:#2a7f7e; line-height:1.3;">${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!</span><br><br>☕ Café, thé, ou juste un moment pour toi&#160;: voici tes deux cartes du jour 😊`;
   const st1 = escapeHtml(biaisEntry.sous_titre || '');
   const st2 = escapeHtml(techEntry.sous_titre || '');
   // Une guirlande par saison, celle de Noël en décembre.
