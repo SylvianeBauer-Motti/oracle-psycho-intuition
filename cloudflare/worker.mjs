@@ -59,6 +59,11 @@ export default {
     }
     // Page de liens des réseaux sociaux (/tiktok, /insta → /liens) et ses compteurs (voir api/go.js).
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
+    // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
+    // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
+    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short]) {
+      return Response.redirect('https://oracle.psycho-intuition.fr/liens', 302);
+    }
     if (go.SOURCES[short] || short === 'visites' || short === 'liens' || short.startsWith('go/')) {
       const response = adaptResponse();
       const query = parse(url.search.slice(1));
