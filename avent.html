@@ -104,7 +104,7 @@
   .neige span{ position:absolute; top:-12px; color:#fff; opacity:.5; animation:tombe linear infinite; }
   @keyframes tombe{ to{ transform:translate(var(--dx), 105vh); } }
   main, .home-link{ position:relative; z-index:1; }
-  .home-link{ position:absolute; }
+  .home-link{ position:absolute; z-index:3; } /* au-dessus de la page, qui recouvre ce coin sur téléphone */
   @media (prefers-reduced-motion:reduce){ .neige{ display:none; } .door.today{ animation:none; } }
   .status{ text-align:center; color:#8fb9c2; font-size:14px; min-height:1.4em; margin:12px 0 0; }
 
