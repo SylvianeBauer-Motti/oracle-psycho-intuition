@@ -1,40 +1,92 @@
-// api/go.js — adresses courtes à partager sur les réseaux, qui comptent les passages avant
-// de rediriger (ex. oracle.psycho-intuition.fr/tiktok → le calendrier de l'avant-après).
-// Les totaux par jour se lisent sur /visites. Aucune donnée personnelle n'est enregistrée.
+// api/go.js — la page de liens des réseaux sociaux et ses compteurs.
+//   /tiktok, /insta            → compte une arrivée, puis ouvre la page de liens (/liens?src=…)
+//   /liens?src=…               → la page de liens (un bouton par outil)
+//   /go/<destination>?src=…    → compte le clic, puis redirige vers l'outil
+//   /visites                   → les totaux des 31 derniers jours
+// Seuls des totaux par jour sont enregistrés : ni adresse IP, ni identifiant.
 const { countVisit, visitStats } = require('./_db');
 
 const SOURCES = {
-  tiktok: { label: 'TikTok', to: '/avent' },
-  insta: { label: 'Instagram', to: '/avent' },
+  tiktok: 'TikTok',
+  insta: 'Instagram',
 };
 
-async function redirect(req, res) {
+const DESTINATIONS = {
+  avent: { emoji: '🎄', titre: 'Le calendrier de l’avant-après', detail: 'Une case par jour, jusqu’à Noël', url: '/avent' },
+  oracle: { emoji: '🔮', titre: 'L’oracle du jour', detail: 'Un biais et un outil chaque matin, gratuit, aussi par e-mail', url: '/' },
+  jeu: { emoji: '🕵️', titre: 'Intuition Master', detail: 'L’enquête au Louvre – démo gratuite', url: 'https://psycho-intuition.fr/intuition-master/' },
+  assistant: { emoji: '🧠', titre: 'Psycho-Assistant', detail: '312 biais et 216 techniques, à portée de main', url: 'https://psycho-intuition.fr/psycho-assistant/' },
+  site: { emoji: '🌐', titre: 'Le site Psycho-Intuition', detail: 'Formations, séances et newsletter', url: 'https://psycho-intuition.fr/' },
+};
+
+const cleanSource = (s) => (SOURCES[s] ? s : 'autre');
+
+async function arrival(req, res) {
   const src = req.source;
   try { await countVisit(src); } catch (err) { console.log('[go] compteur:', err.message); }
-  res.setHeader('Location', SOURCES[src].to + '?src=' + src);
+  res.setHeader('Location', '/liens?src=' + src);
   return res.status(302).send('');
+}
+
+async function click(req, res) {
+  const dest = DESTINATIONS[req.dest];
+  if (!dest) { res.setHeader('Location', '/liens'); return res.status(302).send(''); }
+  const src = cleanSource(req.query && req.query.src);
+  try { await countVisit('clic:' + src + ':' + req.dest); } catch (err) { console.log('[go] compteur:', err.message); }
+  res.setHeader('Location', dest.url);
+  return res.status(302).send('');
+}
+
+function links(req, res) {
+  const src = cleanSource(req.query && req.query.src);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  const buttons = Object.entries(DESTINATIONS).map(([key, d]) =>
+    `<a class="lien" href="/go/${key}?src=${src}"><span class="em" aria-hidden="true">${d.emoji}</span><span><b>${d.titre}</b><small>${d.detail}</small></span></a>`).join('');
+  return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psycho-Intuition – tous les liens</title><meta name="description" content="Le calendrier de l’avant-après, l’oracle du jour, Intuition Master, Psycho-Assistant et les formations Psycho-Intuition.">
+<link rel="apple-touch-icon" href="/assets/icon-180.png"><meta name="theme-color" content="#0d1220">
+<style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Manrope:wght@400;600;700&display=swap');
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Manrope,-apple-system,sans-serif;color:#eef0f5;
+background:radial-gradient(ellipse at 20% -10%,rgba(64,170,190,.22),transparent 55%),radial-gradient(ellipse at 100% 35%,rgba(240,155,145,.14),transparent 55%),#0d1220}
+main{max-width:480px;margin:0 auto;padding:40px 16px 36px;text-align:center}
+.logo{width:76px;height:76px;border-radius:20px;display:block;margin:0 auto 14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.7)}
+h1{font-family:'Cormorant Garamond',serif;font-size:36px;margin:0}h1 em{color:#F09B91;font-style:italic}
+.intro{color:#c3cadd;font-size:14.5px;line-height:1.55;margin:8px auto 24px;max-width:380px}
+.lien{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;color:#eef0f5;background:rgba(255,255,255,.05);
+border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px;margin:0 0 12px;min-height:64px;transition:transform .15s,border-color .15s,background .15s}
+.lien:hover,.lien:focus-visible{transform:translateY(-1px);border-color:#e8c977;background:rgba(255,255,255,.08)}
+.lien:focus-visible{outline:2px solid #e8c977;outline-offset:3px}
+.em{font-size:28px;flex:none;width:36px;text-align:center}.lien b{display:block;font-size:16px}.lien small{display:block;color:#a9b2c6;font-size:13px;margin-top:2px;line-height:1.4}
+footer{margin-top:4px;color:#6d7489;font-size:12.5px}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;font-size:18px;letter-spacing:.08em;margin-top:18px}</style></head>
+<body><main><img class="logo" src="/assets/icon-180.png" alt="" width="76" height="76">
+<h1>Psycho-<em>Intuition</em></h1>
+<p class="intro">Psychologie, biais cognitifs et intuition : des outils pour mieux te comprendre et affûter ton sixième sens.</p>
+${buttons}
+<p class="sig">· Psycho-Intuition ·</p><footer>Sylviane Bauer-Motti</footer></main></body></html>`);
 }
 
 async function stats(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Robots-Tag', 'noindex');
-  const rows = {};
-  let total = {};
-  for (const src of Object.keys(SOURCES)) {
-    const list = await visitStats(src, 31);
-    total[src] = list.reduce((a, r) => a + r.visites, 0);
-    for (const r of list) (rows[r.jour] = rows[r.jour] || {})[src] = r.visites;
+  const sum = (list) => list.reduce((a, r) => a + r.visites, 0);
+  let blocs = '';
+  for (const [src, label] of Object.entries(SOURCES)) {
+    const arrivees = await visitStats(src, 31);
+    const parDest = [];
+    for (const [key, d] of Object.entries(DESTINATIONS)) parDest.push([d, sum(await visitStats('clic:' + src + ':' + key, 31))]);
+    const parJour = arrivees.filter((r) => r.visites > 0).map((r) => `<tr><td>${r.jour.split('-').reverse().join('/')}</td><td>${r.visites}</td></tr>`).join('');
+    blocs += `<section><h2>${label} <span>oracle.psycho-intuition.fr/${src}</span></h2>
+<div class="big"><b>${sum(arrivees)}</b> arrivée${sum(arrivees) > 1 ? 's' : ''} sur la page de liens</div>
+<table>${parDest.map(([d, n]) => `<tr><td>${d.emoji} ${d.titre}</td><td>${n} clic${n > 1 ? 's' : ''}</td></tr>`).join('')}</table>
+${parJour ? `<details><summary>Arrivées jour par jour</summary><table>${parJour}</table></details>` : ''}</section>`;
   }
-  const days = Object.keys(rows).sort().reverse();
-  const head = Object.values(SOURCES).map((s) => `<th>${s.label}</th>`).join('');
-  const body = days.map((d) => `<tr><td>${d.split('-').reverse().join('/')}</td>${Object.keys(SOURCES).map((s) => `<td>${rows[d][s] || 0}</td>`).join('')}</tr>`).join('');
   return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Visites par réseau</title>
-<style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;margin:0;padding:24px 16px;}main{max-width:520px;margin:0 auto;}h1{font-size:20px;}
-.tot{display:flex;gap:12px;margin:12px 0 20px;}.tot div{flex:1;background:rgba(255,255,255,.06);border-radius:12px;padding:12px;text-align:center;}.tot b{display:block;font-size:26px;color:#e8c977;}
-table{width:100%;border-collapse:collapse;font-size:14px;}th,td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;}th:first-child,td:first-child{text-align:left;}th{color:#8fb9c2;font-weight:600;}p{color:#8892a8;font-size:13px;line-height:1.5;}</style></head>
-<body><main><h1>Visites venues des réseaux</h1><p>Passages par les adresses courtes, sur les 31 derniers jours.</p>
-<div class="tot">${Object.entries(SOURCES).map(([k, s]) => `<div>${s.label}<b>${total[k]}</b>oracle.psycho-intuition.fr/${k}</div>`).join('')}</div>
-<table><tr><th>Jour</th>${head}</tr>${body}</table><p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant.</p></main></body></html>`);
+<style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;margin:0;padding:24px 16px}main{max-width:560px;margin:0 auto}h1{font-size:21px}
+section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:0 0 16px}h2{font-size:17px;margin:0 0 8px}h2 span{display:block;font-size:12.5px;color:#8fb9c2;font-weight:400}
+.big{margin:0 0 10px;color:#c3cadd}.big b{font-size:26px;color:#e8c977;margin-right:6px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:last-child{text-align:right;white-space:nowrap}
+summary{cursor:pointer;color:#8fb9c2;margin-top:10px;font-size:13.5px}p{color:#8892a8;font-size:13px;line-height:1.5}</style></head>
+<body><main><h1>Visites venues des réseaux</h1><p>Sur les 31 derniers jours : les arrivées sur la page de liens, puis les clics sur chaque bouton.</p>${blocs}
+<p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant.</p></main></body></html>`);
 }
 
-module.exports = { SOURCES, redirect, stats };
+module.exports = { SOURCES, DESTINATIONS, arrival, click, links, stats };

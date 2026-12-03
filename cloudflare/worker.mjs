@@ -57,12 +57,15 @@ export default {
     if (url.pathname === '/api/version') {
       return Response.json({ version: env.CF_VERSION?.id || null }, { headers: { 'Cache-Control': 'no-store' } });
     }
-    // Adresses courtes pour les réseaux (/tiktok, /insta) et leurs totaux de visites (/visites).
+    // Page de liens des réseaux sociaux (/tiktok, /insta → /liens) et ses compteurs (voir api/go.js).
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
-    if (go.SOURCES[short] || short === 'visites') {
+    if (go.SOURCES[short] || short === 'visites' || short === 'liens' || short.startsWith('go/')) {
       const response = adaptResponse();
+      const query = parse(url.search.slice(1));
       if (short === 'visites') return go.stats({ method: request.method }, response);
-      return go.redirect({ method: request.method, source: short }, response);
+      if (short === 'liens') return go.links({ method: request.method, query }, response);
+      if (short.startsWith('go/')) return go.click({ method: request.method, dest: short.slice(3), query }, response);
+      return go.arrival({ method: request.method, source: short }, response);
     }
     if (!handler) return env.ASSETS.fetch(request);
 
