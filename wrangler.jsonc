@@ -18,7 +18,12 @@
     { "pattern": "www.psycho-intuition.fr/go/*", "zone_name": "psycho-intuition.fr" },
     // Totaux des visites venues des réseaux.
     { "pattern": "psycho-intuition.fr/visites*", "zone_name": "psycho-intuition.fr" },
-    { "pattern": "www.psycho-intuition.fr/visites*", "zone_name": "psycho-intuition.fr" }
+    { "pattern": "www.psycho-intuition.fr/visites*", "zone_name": "psycho-intuition.fr" },
+    // Pages vitrines des biais cognitifs (api/biais-pages.js).
+    { "pattern": "psycho-intuition.fr/biais", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/biais/*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/biais", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/biais/*", "zone_name": "psycho-intuition.fr" }
   ],
   // Lien interne vers Psycho-Assistant : vérifie le code d'accès pour « Mon jeu de l'Oracle ».
   // Identifiant du déploiement, pour la bulle « Une nouvelle version est disponible ».
