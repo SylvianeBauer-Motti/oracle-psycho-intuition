@@ -172,9 +172,12 @@ async function claimDailySend(date) {
 
 // Compteur de visites par source (ex. /tiktok) : un simple total par jour, aucune donnée
 // personnelle (ni adresse IP, ni identifiant). Gardé 400 jours.
+// Préfixe versionné : le changer remet tous les compteurs à zéro (les anciens expirent seuls).
+// v2 depuis le 3 décembre 2026 : tests effacés, robots plus comptés.
+const VISITS_PREFIX = 'oracle_visits_v2:';
 async function countVisit(source) {
   const day = new Date().toISOString().slice(0, 10);
-  const key = 'oracle_visits:' + source + ':' + day;
+  const key = VISITS_PREFIX + source + ':' + day;
   const n = await redis.incr(key);
   if (n === 1) await redis.expire(key, 400 * 24 * 60 * 60);
   return n;
@@ -183,7 +186,7 @@ async function visitStats(source, days) {
   const keys = [];
   for (let i = 0; i < days; i++) {
     const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-    keys.push(['oracle_visits:' + source + ':' + d, d]);
+    keys.push([VISITS_PREFIX + source + ':' + d, d]);
   }
   const values = await redis.mget(...keys.map((k) => k[0]));
   return keys.map((k, i) => ({ jour: k[1], visites: Number(values[i] || 0) }));

@@ -69,8 +69,8 @@ export default {
       const query = parse(url.search.slice(1));
       if (short === 'visites') return go.stats({ method: request.method }, response);
       if (short === 'liens') return go.links({ method: request.method, query }, response);
-      if (short.startsWith('go/')) return go.click({ method: request.method, dest: short.slice(3), query }, response);
-      return go.arrival({ method: request.method, source: short }, response);
+      if (short.startsWith('go/')) return go.click({ method: request.method, ua: request.headers.get('user-agent') || '', dest: short.slice(3), query }, response);
+      return go.arrival({ method: request.method, ua: request.headers.get('user-agent') || '', source: short }, response);
     }
     if (!handler) return env.ASSETS.fetch(request);
 

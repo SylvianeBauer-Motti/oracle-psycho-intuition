@@ -23,9 +23,15 @@ const DESTINATIONS = {
 
 const cleanSource = (s) => (SOURCES[s] ? s : 'autre');
 
+// Robots qui ouvrent les liens pour en faire un aperçu ou pour les indexer : on ne les compte
+// pas. Le navigateur intégré de TikTok (« BytedanceWebview », « musical_ly ») est un vrai
+// visiteur et reste compté ; seul son robot « Bytespider » est écarté.
+const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegram|discord|slack|skype|embedly|vkshare|pinterest|linkedin|google-|lighthouse|headless|phantom|curl|wget|python|node-fetch|axios|go-http|java\/|okhttp|http-client|monitor|uptime|scrapy|ahrefs|semrush|mj12|dotbot|petalbot|applebot|bingpreview|yandex|baidu|duckduck/i;
+const isBot = (req) => req.method === 'HEAD' || !req.ua || BOT_RE.test(req.ua);
+
 async function arrival(req, res) {
   const src = req.source;
-  try { await countVisit(src); } catch (err) { console.log('[go] compteur:', err.message); }
+  if (!isBot(req)) try { await countVisit(src); } catch (err) { console.log('[go] compteur:', err.message); }
   return links({ query: { src } }, res);
 }
 
@@ -33,7 +39,7 @@ async function click(req, res) {
   const dest = DESTINATIONS[req.dest];
   if (!dest) { res.setHeader('Location', '/liens'); return res.status(302).send(''); }
   const src = cleanSource(req.query && req.query.src);
-  try { await countVisit('clic:' + src + ':' + req.dest); } catch (err) { console.log('[go] compteur:', err.message); }
+  if (!isBot(req)) try { await countVisit('clic:' + src + ':' + req.dest); } catch (err) { console.log('[go] compteur:', err.message); }
   res.setHeader('Location', dest.url);
   return res.status(302).send('');
 }
@@ -87,7 +93,7 @@ section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);b
 .big{margin:0 0 10px;color:#c3cadd}.big b{font-size:26px;color:#e8c977;margin-right:6px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:last-child{text-align:right;white-space:nowrap}
 summary{cursor:pointer;color:#8fb9c2;margin-top:10px;font-size:13.5px}p{color:#8892a8;font-size:13px;line-height:1.5}</style></head>
 <body><main><h1>Visites venues des réseaux</h1><p>Sur les 31 derniers jours : les arrivées sur la page de liens, puis les clics sur chaque bouton.</p>${blocs}
-<p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant.</p></main></body></html>`);
+<p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant. Les robots (aperçus de liens, moteurs de recherche) ne sont pas comptés. Compteurs remis à zéro le 3 décembre 2026.</p></main></body></html>`);
 }
 
 module.exports = { SOURCES, DESTINATIONS, arrival, click, links, stats };
