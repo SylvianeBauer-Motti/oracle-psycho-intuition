@@ -85,9 +85,29 @@ function escapeHtml(s) {
 // majuscule initiale (toLocaleDateString le rend en minuscule par défaut en fr-FR).
 // Jour de la semaine, jour et mois à l'heure de Paris (l'envoi part de serveurs en UTC).
 function parisParts(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'numeric' }).formatToParts(date);
+  const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(date);
   const get = (t) => (parts.find((p) => p.type === t) || {}).value;
-  return { weekday: get('weekday'), day: Number(get('day')), month: Number(get('month')) };
+  return { weekday: get('weekday'), day: Number(get('day')), month: Number(get('month')), year: Number(get('year')) };
+}
+
+// Dimanche de Pâques (calendrier grégorien), renvoyé en numéro de jour de l'année comparable.
+function paques(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return Date.UTC(year, month - 1, day);
+}
+
+// Guirlande du jour : les fêtes d'abord, sinon la saison.
+function guirlandeDuJour({ day, month, year }) {
+  const jour = Date.UTC(year, month - 1, day), p = paques(year), J = 86400000;
+  if (month === 12) return 'noel';
+  if (month === 10 && day >= 20) return 'halloween';
+  if (month === 2 && day >= 10 && day <= 14) return 'saint-valentin';
+  if (jour >= p - 7 * J && jour <= p + J) return 'paques';
+  if (month === 9 && day <= 15) return 'rentree';
+  return month <= 2 ? 'hiver' : month <= 5 ? 'printemps' : month <= 8 ? 'ete' : 'automne';
 }
 
 // Un bonjour différent selon le jour de la semaine.
@@ -155,15 +175,16 @@ function ficheEmailBlock({ e, kind }) {
 
 function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }) {
   const today = formatDate();
-  const { weekday, day, month } = parisParts();
-  const salut = month === 1 && day <= 7 ? 'Bonne année' : month === 10 && day === 31 ? 'Joyeux Halloween' : (SALUTS[weekday] || 'Bonjour');
-  const halloween = month === 10 && day >= 20;
+  const { weekday, day, month, year } = parisParts();
+  const estPaques = Date.UTC(year, month - 1, day) === paques(year);
+  const salut = month === 1 && day <= 7 ? 'Bonne année' : month === 10 && day === 31 ? 'Joyeux Halloween'
+    : estPaques ? 'Joyeuses Pâques' : month === 9 && day === 1 ? 'Bonne rentrée' : (SALUTS[weekday] || 'Bonjour');
   const decembre = month === 12;
   const greeting = `${salut}${firstName ? ', ' + escapeHtml(firstName) : ' à toi'}&#160;!<br><br>Voici ton rendez-vous psycho-intuitif, pour celles et ceux qui aiment explorer leur monde intérieur et en prendre soin 😊`;
   const st1 = escapeHtml(biaisEntry.sous_titre || '');
   const st2 = escapeHtml(techEntry.sous_titre || '');
   // Une guirlande par saison, celle de Noël en décembre.
-  const guirlande = 'email-guirlande-' + (decembre ? 'noel' : halloween ? 'halloween' : month <= 2 ? 'hiver' : month <= 5 ? 'printemps' : month <= 8 ? 'ete' : 'automne') + '.png';
+  const guirlande = 'email-guirlande-' + guirlandeDuJour({ day, month, year }) + '.png';
   const ps = !decembre ? '' : day <= 24
     ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
     : `P.-S. 🎄 Toutes les cases du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> sont ouvertes, jusqu’à la fin de l’année.`;
