@@ -13,6 +13,12 @@
     { "pattern": "psycho-intuition.fr/insta*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/tiktok*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/insta*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/youtube*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/youtube*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/linkedin*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/linkedin*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/substack*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/substack*", "zone_name": "psycho-intuition.fr" },
     // Clics des boutons de la page de liens (comptés puis redirigés, voir api/go.js).
     { "pattern": "psycho-intuition.fr/go/*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/go/*", "zone_name": "psycho-intuition.fr" },

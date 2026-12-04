@@ -1,5 +1,5 @@
 // api/go.js — la page de liens des réseaux sociaux et ses compteurs.
-//   /tiktok, /insta            → compte une arrivée et affiche la page de liens à cette même adresse
+//   /tiktok, /insta, /youtube, /linkedin, /substack → compte une arrivée et affiche la page de liens à cette même adresse
 //                                (psycho-intuition.fr/tiktok : l'adresse reste celle du site)
 //   /liens?src=…               → la page de liens (un bouton par outil)
 //   /go/<destination>?src=…    → compte le clic, puis redirige vers l'outil
@@ -10,6 +10,9 @@ const { countVisit, visitStats } = require('./_db');
 const SOURCES = {
   tiktok: 'TikTok',
   insta: 'Instagram',
+  youtube: 'YouTube',
+  linkedin: 'LinkedIn',
+  substack: 'Substack',
 };
 
 const DESTINATIONS = {
