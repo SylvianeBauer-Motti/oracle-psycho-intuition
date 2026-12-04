@@ -186,6 +186,9 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
   // Une guirlande par saison, celle de Noël en décembre.
   const theme = guirlandeDuJour({ day, month, year });
   const guirlande = 'email-guirlande-' + theme + '.png';
+  const EMOJI = { noel: '🎄', hiver: '❄️', printemps: '🌸', ete: '☀️', automne: '🍂', halloween: '🎃', 'saint-valentin': '💕', paques: '🐣', rentree: '✏️' };
+  const emoji = EMOJI[theme] || '☀️';
+  const mini = (n) => `<img src="https://oracle.psycho-intuition.fr/assets/email-motif-${theme}-${n}.png" width="22" alt="" style="display:inline-block; width:22px; height:auto; margin:0 8px; vertical-align:middle;">`;
   const motif = (n) => `<img src="https://oracle.psycho-intuition.fr/assets/email-motif-${theme}-${n}.png" width="56" alt="" style="display:block; width:56px; height:auto; margin:0 auto;">`;
   const ps = !decembre ? '' : day <= 24
     ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
@@ -212,6 +215,7 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
       </table>
       <p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>
       ${ficheEmailBlock({ e: biaisEntry, kind: 'biais' })}
+      <div style="text-align:center; margin:4px 0 18px;">${mini(1)}${mini(2)}${mini(1)}</div>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
           <td style="width:70px; vertical-align:middle;">${motif(2)}</td>
@@ -236,10 +240,11 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
         </tr>
       </table>
       <p style="font-size: 13px; color: #c9a24b; text-align:center; margin-top:28px;">
-        Envie d'aller plus loin ? Retrouve les fiches complètes dans <a href="https://psycho-intuition.fr/psycho-assistant/" style="color:#b5934a; font-weight:700;"><b>Psycho-Assistant</b></a>.
+        Envie d'aller plus loin&#160;? Retrouve les fiches complètes dans Psycho-Assistant.<br>
+        <a href="https://psycho-intuition.fr/psycho-assistant/" style="display:inline-block; margin-top:10px; background:#e8c977; color:#5a4314; font-weight:700; font-size:14px; text-decoration:none; padding:10px 22px; border-radius:100px;">Ouvrir Psycho-Assistant</a>
       </p>
       <p style="font-size: 16px; color: #2c2c2c; text-align:center; margin-top:32px; line-height:1.6;">
-        Que ta journée soit à la fois inspirée et éclairée&#160;! ☀️<br>
+        Que ta journée soit à la fois inspirée et éclairée&#160;! ${emoji}<br>
         <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:18px; color:#2a7f7e;">Sylviane</span><br>
         <span style="color:#8892a8; font-size:13px; letter-spacing:.06em;">Psycho-Intuition</span>
       </p>
