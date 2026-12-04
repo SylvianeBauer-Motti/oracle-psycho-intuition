@@ -148,7 +148,7 @@ const KIND_STYLE = {
   },
 };
 
-function ficheEmailBlock({ e, kind }) {
+function ficheEmailBlock({ e, kind, sansTitre = false }) {
   const style = KIND_STYLE[kind];
   const title = escapeHtml(e.title || '');
   const tag = escapeHtml(kind === 'biais' ? (e.type || '') : (e.category || ''));
@@ -161,9 +161,10 @@ function ficheEmailBlock({ e, kind }) {
   const voix = kind === 'biais' ? escapeHtml(e.petite_voix || '') : '';
   return `
     <div style="background:#ffffff; border:1px solid #e4ddcb; border-radius:14px; padding:20px 22px; margin:0 0 20px;">
-      ${tag ? `<div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:${style.tagColor}; background:#eee7d8; display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:8px;">${tag}</div>` : ''}
-      <h2 style="font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:700; color:${style.accent}; margin:6px 0 2px;">${title}</h2>
-      ${sousTitre ? `<div style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:16px; color:${kind === 'biais' ? '#2a7f7e' : '#8a3b32'}; margin:2px 0 4px;">${sousTitre}</div>` : ''}
+      ${tag && !sansTitre ? `<div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:${style.tagColor}; background:#eee7d8; display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:8px;">${tag}</div>` : ''}
+      ${sansTitre ? '' : `<h2 style="font-family:Georgia,'Times New Roman',serif; font-size:19px; font-weight:700; color:${style.accent}; margin:6px 0 2px;">${title}</h2>`}
+      ${sousTitre ? `<div style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:${sansTitre ? 19 : 16}px; color:${kind === 'biais' ? '#2a7f7e' : '#8a3b32'}; margin:${sansTitre ? '0 0 8px' : '2px 0 4px'};">${sousTitre}</div>` : ''}
+      ${tag && sansTitre ? `<div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:${style.tagColor}; background:#eee7d8; display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:10px;">${tag}</div>` : ''}
       ${situation ? `<p style="font-size:15px; line-height:1.5; color:#2c2c2c; margin:0 0 12px;">Pour ces moments où <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; color:${style.mantraColor};">${situation}</span></p>` : ''}
       ${voix ? `<p style="font-size:15px; line-height:1.5; color:#2c2c2c; margin:0 0 12px;">Tu t’es peut-être dit&#160;: <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; color:${style.accent};">«&#8239;${voix}&#8239;»</span></p>` : ''}
       <p style="font-size:14px; line-height:1.6; color:#333; font-style:italic; margin:0 0 12px;">${short}</p>
@@ -173,7 +174,13 @@ function ficheEmailBlock({ e, kind }) {
   `;
 }
 
-function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }) {
+function titreCarte(e, kind) {
+  if (kind === 'biais') return require('./biais-pages.js').outils.joliTitre(e.title || '');
+  const tp = require('./techniques-pages.js');
+  return require('./biais-pages.js').outils.joliTitre(e.title || '', tp.NOMS, tp.SIGLES);
+}
+
+function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName, titresCartes = false }) {
   const today = formatDate();
   const { weekday, day, month, year } = parisParts();
   const estPaques = Date.UTC(year, month - 1, day) === paques(year);
@@ -202,33 +209,34 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
         Un filtre qui colore parfois ton regard, et un outil pour y voir plus clair, dans ta vie, tes émotions ou ta pratique intuitive.<br><br>
         🌺 Alors, quel méli-mélo pointe son nez ce matin&#160;?<br>Et quel outil nous aide à le démêler&#160;? 🌺
       </p>
+      ${titresCartes ? `<p style="font-size:12.5px; color:#8892a8; text-align:center; margin:-8px 0 18px;">${today}</p>` : ''}
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
           <td style="width:70px; vertical-align:middle;">
             <img src="https://oracle.psycho-intuition.fr/assets/personnage-pensif.png" width="60" alt="" style="display:block; width:60px; height:auto;">
           </td>
           <td style="vertical-align:middle; text-align:center;">
-            <h1 style="color: #2a7f7e; font-size: 22px; margin:0;">Le filtre cognitif d'aujourd'hui</h1>
+            ${titresCartes ? `<div style="font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8892a8; margin-bottom:4px;">Le filtre cognitif du jour</div><h1 style="font-family:Georgia,'Times New Roman',serif; color:#0057a3; font-size:22px; line-height:1.25; margin:0;">${escapeHtml(titreCarte(biaisEntry, 'biais'))}</h1>` : `<h1 style="color: #2a7f7e; font-size: 22px; margin:0;">Le filtre cognitif d'aujourd'hui</h1>`}
           </td>
           <td style="width:70px; vertical-align:middle;">${motif(1)}</td>
         </tr>
       </table>
-      <p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>
-      ${ficheEmailBlock({ e: biaisEntry, kind: 'biais' })}
+      ${titresCartes ? '<div style="height:14px;"></div>' : `<p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>`}
+      ${ficheEmailBlock({ e: biaisEntry, kind: 'biais', sansTitre: titresCartes })}
       <div style="text-align:center; margin:4px 0 18px;">${mini(1)}${mini(2)}${mini(1)}</div>
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
           <td style="width:70px; vertical-align:middle;">${motif(2)}</td>
           <td style="vertical-align:middle; text-align:center;">
-            <h1 style="color: #2a7f7e; font-size: 22px; margin:0;">La technique psychopratique d'aujourd'hui</h1>
+            ${titresCartes ? `<div style="font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#8892a8; margin-bottom:4px;">La technique du jour</div><h1 style="font-family:Georgia,'Times New Roman',serif; color:#C77B6F; font-size:22px; line-height:1.25; margin:0;">${escapeHtml(titreCarte(techEntry, 'techniques'))}</h1>` : `<h1 style="color: #2a7f7e; font-size: 22px; margin:0;">La technique psychopratique d'aujourd'hui</h1>`}
           </td>
           <td style="width:70px; vertical-align:middle;">
             <img src="https://oracle.psycho-intuition.fr/assets/personnage-serein.png" width="60" alt="" style="display:block; width:60px; height:auto;">
           </td>
         </tr>
       </table>
-      <p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>
-      ${ficheEmailBlock({ e: techEntry, kind: 'techniques' })}
+      ${titresCartes ? '<div style="height:14px;"></div>' : `<p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>`}
+      ${ficheEmailBlock({ e: techEntry, kind: 'techniques', sansTitre: titresCartes })}
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px auto 0; max-width:480px;">
         <tr>
           <td style="vertical-align:top; font-size:14px; line-height:1.6; color:#2c2c2c; padding-right:16px;">

@@ -96,3 +96,5 @@ module.exports = function handler(req, res) {
   return res.status(200).send(pageTechnique(p));
 };
 module.exports.PAGES = PAGES;
+module.exports.NOMS = NOMS;
+module.exports.SIGLES = SIGLES;
