@@ -128,6 +128,13 @@ const CLINS_DOEIL = [
   'Ton cerveau est un excellent conteur. Aujourd’hui, tu as le droit de lui demander ses sources.',
   'Douter un peu, c’est déjà penser beaucoup.',
   'Tu n’es pas obligé·e d’être d’accord avec la carte du jour. Mais regarde quand même pourquoi.',
+  'Si tu as lu ce message en diagonale, pas de souci : ton attention fait le tri, c’est son métier.',
+  'Ce matin, ton cerveau a déjà pris des centaines de petites décisions sans toi. Lire cette carte, au moins, c’est toi qui l’as choisi.',
+  'Reconnaître ses biais, c’est un premier pas vers la sagesse. Les reconnaître avec humour, c’en est un deuxième.',
+  'Ton cerveau n’est pas mal fichu : il est économe. Les biais, ce sont ses petites économies.',
+  'Hasard ou synchronicité ? Le tirage du jour te laisse choisir.',
+  'Le biais du jour n’a rien de personnel. Il dit bonjour à tout le monde.',
+  'Si tu as l’impression d’avoir déjà croisé ce biais quelque part, c’est normal : il est partout.',
 ];
 function clinDoeil(date = new Date()) {
   const jour = Math.floor(date.getTime() / 86400000);

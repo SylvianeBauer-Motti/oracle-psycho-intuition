@@ -300,7 +300,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d
   const y = get('year'), m = get('month'), d = get('day');
   if (m === 12 || (m === 1 && d <= 6)) return;
   const el = document.getElementById('edition');
-  el.innerHTML = '<b>Édition ' + (y - 1) + '</b> · Toutes les cases sont ouvertes. Rendez-vous le <b>1<sup>er</sup> décembre</b> pour la réouverture, une case par jour&#8239;!<br>En attendant, reçois chaque matin <a href="https://oracle.psycho-intuition.fr/">l’oracle du jour</a>, gratuitement.';
+  el.innerHTML = '<b>Édition ' + (y - 1) + '</b> · Toutes les cases restent ouvertes jusqu’au 30 novembre. Le <b>1<sup>er</sup> décembre</b>, elles se refermeront pour se rouvrir une par une, jusqu’à Noël&#8239;!<br>En attendant, reçois chaque matin <a href="https://oracle.psycho-intuition.fr/">l’oracle du jour</a>, gratuitement.';
   el.hidden = false;
 })();
 
