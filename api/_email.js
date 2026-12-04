@@ -110,6 +110,30 @@ function guirlandeDuJour({ day, month, year }) {
   return month <= 2 ? 'hiver' : month <= 5 ? 'printemps' : month <= 8 ? 'ete' : 'automne';
 }
 
+// Le clin d'œil du jour : une petite phrase d'humour, qui tourne chaque jour.
+const CLINS_DOEIL = [
+  'Le biais du jour a été tiré au hasard. Promis, ce n’est pas un biais de confirmation.',
+  'Si ce biais ne te concerne pas du tout, c’est peut-être justement lui.',
+  'Ton cerveau fait de son mieux. Parfois, son mieux est un raccourci.',
+  'Aucun neurone n’a été maltraité pendant la préparation de cet e-mail.',
+  'Les biais cognitifs, c’est comme les clés : on les cherche partout, sauf là où ils sont.',
+  'Un biais par jour, c’est moins qu’une pomme, et presque aussi bon pour la santé.',
+  'Lire un biais le matin ne t’en protège pas de la journée. Mais tu le reconnaîtras peut-être quand il passera dire bonjour.',
+  'Si tu ne te souviens plus de la carte d’hier, c’est normal : ta mémoire a, elle aussi, ses petits arrangements.',
+  'Aujourd’hui, ton méli-mélo a le droit de rester un peu emmêlé.',
+  'Ce message t’arrive à la même heure chaque jour. Ton cerveau appelle ça une habitude. Toi, tu peux appeler ça un rituel.',
+  'Les biais ne sont pas des défauts de fabrication. Ce sont des raccourcis qui ont oublié de demander leur chemin.',
+  'La bonne nouvelle : tu n’as pas à tout changer aujourd’hui. La meilleure : personne ne le fait.',
+  'Si une carte te paraît évidente, relis-la demain. Si elle te paraît absurde, relis-la après-demain.',
+  'Ton cerveau est un excellent conteur. Aujourd’hui, tu as le droit de lui demander ses sources.',
+  'Douter un peu, c’est déjà penser beaucoup.',
+  'Tu n’es pas obligé·e d’être d’accord avec la carte du jour. Mais regarde quand même pourquoi.',
+];
+function clinDoeil(date = new Date()) {
+  const jour = Math.floor(date.getTime() / 86400000);
+  return CLINS_DOEIL[jour % CLINS_DOEIL.length];
+}
+
 // Un bonjour différent selon le jour de la semaine.
 const SALUTS = { lundi: 'Bon lundi', mardi: 'Joli mardi', mercredi: 'Doux mercredi', jeudi: 'Beau jeudi', vendredi: 'Joyeux vendredi', samedi: 'Paisible samedi', dimanche: 'Doux dimanche' };
 
@@ -250,7 +274,8 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
         Envie d'aller plus loin&#160;? Retrouve les fiches complètes dans Psycho-Assistant.<br>
         <a href="https://psycho-intuition.fr/psycho-assistant/" style="display:inline-block; margin-top:10px; background:#e8c977; color:#5a4314; font-weight:700; font-size:14px; text-decoration:none; padding:10px 22px; border-radius:100px;">Ouvrir Psycho-Assistant</a>
       </p>
-      <p style="font-size: 16px; color: #2c2c2c; text-align:center; margin-top:32px; line-height:1.6;">
+      <p style="font-size:14px; color:#7a6a4a; text-align:center; font-style:italic; margin:30px auto 0; max-width:420px; line-height:1.55;">😉 ${escapeHtml(clinDoeil())}</p>
+      <p style="font-size: 16px; color: #2c2c2c; text-align:center; margin-top:24px; line-height:1.6;">
         Que ta journée soit à la fois inspirée et éclairée&#160;! ${emoji}<br>
         <span style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:18px; color:#2a7f7e;">Sylviane</span><br>
         <span style="color:#8892a8; font-size:13px; letter-spacing:.06em;">Psycho-Intuition</span>
