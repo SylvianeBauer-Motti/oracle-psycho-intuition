@@ -180,7 +180,7 @@ function titreCarte(e, kind) {
   return require('./biais-pages.js').outils.joliTitre(e.title || '', tp.NOMS, tp.SIGLES);
 }
 
-function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName, titresCartes = false }) {
+function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName, titresCartes = true }) {
   const today = formatDate();
   const { weekday, day, month, year } = parisParts();
   const estPaques = Date.UTC(year, month - 1, day) === paques(year);
@@ -195,7 +195,6 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
   const guirlande = 'email-guirlande-' + theme + '.png';
   const EMOJI = { noel: '🎄', hiver: '❄️', printemps: '🌸', ete: '☀️', automne: '🍂', halloween: '🎃', 'saint-valentin': '💕', paques: '🐣', rentree: '✏️' };
   const emoji = EMOJI[theme] || '☀️';
-  const mini = (n) => `<img src="https://oracle.psycho-intuition.fr/assets/email-motif-${theme}-${n}.png" width="22" alt="" style="display:inline-block; width:22px; height:auto; margin:0 8px; vertical-align:middle;">`;
   const motif = (n) => `<img src="https://oracle.psycho-intuition.fr/assets/email-motif-${theme}-${n}.png" width="56" alt="" style="display:block; width:56px; height:auto; margin:0 auto;">`;
   const ps = !decembre ? '' : day <= 24
     ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
@@ -223,7 +222,7 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
       </table>
       ${titresCartes ? '<div style="height:14px;"></div>' : `<p style="font-size:12.5px; color:#8892a8; text-align:center; margin:2px 0 18px;">${today}</p>`}
       ${ficheEmailBlock({ e: biaisEntry, kind: 'biais', sansTitre: titresCartes })}
-      <div style="text-align:center; margin:4px 0 18px;">${mini(1)}${mini(2)}${mini(1)}</div>
+      <img src="https://oracle.psycho-intuition.fr/assets/email-separateur.png" width="160" alt="" style="display:block; width:160px; height:auto; margin:6px auto 20px;">
       <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto; width:100%;">
         <tr>
           <td style="width:70px; vertical-align:middle;">${motif(2)}</td>
