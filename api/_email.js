@@ -135,6 +135,13 @@ const CLINS_DOEIL = [
   'Hasard ou synchronicité ? Le tirage du jour te laisse choisir.',
   'Le biais du jour n’a rien de personnel. Il dit bonjour à tout le monde.',
   'Si tu as l’impression d’avoir déjà croisé ce biais quelque part, c’est normal : il est partout.',
+  'Ton cerveau, c’est 2 % de ton poids et 20 % de ton énergie. Pas étonnant qu’il cherche des raccourcis.',
+  'Les certitudes, c’est comme les mots de passe : mieux vaut les changer de temps en temps.',
+  'Si ce biais te fait penser à quelqu’un, c’est intéressant. S’il te fait penser à toi, bravo : tu viens de t’observer en train de penser.',
+  'Les biais adorent passer inaperçus. Aujourd’hui, on en démasque un de plus.',
+  'Ton petit vélo dans la tête a le droit de faire une pause aujourd’hui.',
+  'Aucune carte ne te demande de devenir quelqu’un d’autre. Juste de te regarder un peu autrement.',
+  'Une technique par jour : à la fin de l’année, ta boîte à outils intérieure sera mieux rangée que ton tiroir à bazar.',
 ];
 function clinDoeil(date = new Date()) {
   const jour = Math.floor(date.getTime() / 86400000);
