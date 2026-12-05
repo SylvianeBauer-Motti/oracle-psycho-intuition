@@ -32,6 +32,33 @@ function todayUtcString() {
 
 // Hash simple et stable (pas cryptographique, pas besoin ici) pour transformer la date du
 // jour en index de tableau — la même date donne toujours le même index.
+// Tirage du jour « comme un paquet de cartes » : chaque liste est mélangée une fois pour toutes
+// (ordre fixe, mais d'apparence aléatoire), puis parcourue jour après jour à partir du
+// 6 décembre 2026. Aucun biais ne revient avant que les 312 soient sortis, aucune technique avant
+// que les 216 soient sorties ; et comme les deux paquets n'ont pas la même taille, un même duo
+// biais + technique ne revient pas avant ppcm(312, 216) = 2 808 jours (plus de 7 ans).
+const DEPART = Date.UTC(2026, 11, 6);
+function melange(n, graine) {
+  let a = graine >>> 0;
+  const alea = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ordre = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+  return ordre;
+}
+const ORDRE_BIAIS = melange(biais.length, 312);
+const ORDRE_TECHNIQUES = melange(techniques.length, 216);
+function jourParis(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date);
+  const get = (t) => Number(parts.find((p) => p.type === t).value);
+  return Math.round((Date.UTC(get('year'), get('month') - 1, get('day')) - DEPART) / 86400000);
+}
+function cartesDuJour(date = new Date()) {
+  const n = jourParis(date);
+  const i = ((n % biais.length) + biais.length) % biais.length;
+  const j = ((n % techniques.length) + techniques.length) % techniques.length;
+  return { biaisEntry: biais[ORDRE_BIAIS[i]], techEntry: techniques[ORDRE_TECHNIQUES[j]] };
+}
+
 function seededIndex(seed, length) {
   let hash = 0;
   for (let i = 0; i < seed.length; i++) {
@@ -60,8 +87,7 @@ module.exports = async function handler(req, res) {
   if (!(await claimDailySend(today))) {
     return res.status(200).json({ ok: true, skipped: 'déjà envoyé aujourd’hui', date: today });
   }
-  const biaisEntry = biais[seededIndex(today + '|biais', biais.length)];
-  const techEntry = techniques[seededIndex(today + '|techniques', techniques.length)];
+  const { biaisEntry, techEntry } = cartesDuJour();
 
   const subscribers = await listAllSubscribers();
   let sent = 0;
@@ -80,3 +106,4 @@ module.exports = async function handler(req, res) {
 
   return res.status(200).json({ ok: true, date: today, subscribers: subscribers.length, sent, failed });
 };
+module.exports.cartesDuJour = cartesDuJour;
