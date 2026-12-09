@@ -36,7 +36,7 @@ function todayUtcString() {
 // (ordre fixe, mais d'apparence aléatoire), puis parcourue jour après jour à partir du
 // 6 décembre 2026. Aucun biais ne revient avant que tous soient sortis, aucune technique avant
 // que les 216 soient sorties ; et comme les deux paquets n'ont pas la même taille, un même duo
-// biais + technique ne revient pas avant ppcm(315, 216) = 7 560 jours (plus de 20 ans).
+// biais + technique ne revient pas avant ppcm(316, 216) = 17 064 jours (plus de 46 ans).
 const DEPART = Date.UTC(2026, 11, 6);
 function melange(n, graine) {
   let a = graine >>> 0;
@@ -45,10 +45,10 @@ function melange(n, graine) {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
   return ordre;
 }
-// Le paquet des biais a démarré le 6 décembre 2026 avec 311 fiches. Les 4 fiches ajoutées le
-// 9 décembre (207, 313, 314, 315) sont glissées plus loin dans le paquet, sans changer l'ordre
+// Le paquet des biais a démarré le 6 décembre 2026 avec 311 fiches. Les fiches ajoutées le
+// 9 décembre (207, 313, 314, 315, 316) sont glissées plus loin dans le paquet, sans changer l'ordre
 // des cartes déjà sorties ; le paquet compte ensuite toutes les fiches.
-const AJOUTS_BIAIS = [[207, 20], [313, 90], [314, 170], [315, 250]];
+const AJOUTS_BIAIS = [[207, 20], [313, 90], [314, 170], [315, 250], [316, 290]];
 const ORDRE_BIAIS = (() => {
   const ajouts = new Set(AJOUTS_BIAIS.map(([num]) => num));
   const anciens = biais.map((b) => b.num).filter((num) => !ajouts.has(num));
