@@ -117,7 +117,7 @@ const CLINS_DOEIL = [
   'Ton cerveau fait de son mieux. Parfois, son mieux est un raccourci.',
   'Aucun neurone n’a été maltraité pendant la préparation de cet e-mail.',
   'Les biais cognitifs, c’est comme les clés : on les cherche partout, sauf là où ils sont.',
-  'Un biais par jour, c’est moins qu’une pomme, et presque aussi bon pour la santé.',
+  'Deux cartes par jour, c’est moins que cinq fruits et légumes, et presque aussi bon pour la santé.',
   'Lire un biais le matin ne t’en protège pas de la journée. Mais tu le reconnaîtras peut-être quand il passera dire bonjour.',
   'Si tu ne te souviens plus de la carte d’hier, c’est normal : ta mémoire a, elle aussi, ses petits arrangements.',
   'Aujourd’hui, ton méli-mélo a le droit de rester un peu emmêlé.',
