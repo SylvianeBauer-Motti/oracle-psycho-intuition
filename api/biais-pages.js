@@ -1,5 +1,5 @@
 // api/biais-pages.js — pages vitrines des biais cognitifs, une par biais, pour Google.
-//   /biais/            → la liste des 312 biais, par catégorie
+//   /biais/            → la liste des biais, par catégorie
 //   /biais/<slug>      → la page d'un biais
 // Contenu PUBLIC : titre, sous-titre, petite voix et court texte de la carte (déjà gratuits
 // dans l'Oracle). La question du jour et le mantra restent réservés au jeu des abonnés, et la
@@ -75,7 +75,7 @@ a{color:#8fd3e0}main{max-width:720px;margin:0 auto;padding:72px 16px 48px}
 h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(28px,6vw,38px);line-height:1.1;color:#0057a3;margin:12px 0 4px}
 .sous{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#2a7f7e;margin:0 0 18px}
 .voix{font-size:15.5px;line-height:1.5;margin:0 0 14px}.voix span{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:21px;color:#0057a3}
-.texte{font-size:16px;line-height:1.7;color:#333;margin:0}
+.texte{font-size:16px;line-height:1.7;color:#333;margin:0}.mention{font-size:13px;color:#8a8a8a;font-style:italic;margin:12px 0 0}
 .fiche{margin-top:22px;border-top:1px solid #e4ddcb;padding-top:18px}
 .fiche h2{font-size:15px;letter-spacing:.04em;color:#2a7f7e;margin:0 0 10px}.fiche ul{margin:0 0 16px;padding:0;list-style:none;columns:2;column-gap:20px}
 .fiche li{font-size:14px;color:#555;padding:3px 0 3px 22px;position:relative;break-inside:avoid}.fiche li::before{content:'🔒';position:absolute;left:0;font-size:12px;top:4px}
@@ -123,7 +123,7 @@ function pageBiais(p) {
 <article class="carte"><span class="tag">${esc(p.categorie)}</span>
 <h1>${esc(p.titre)}</h1>${b.sous_titre ? `<p class="sous">${esc(b.sous_titre)}</p>` : ''}
 ${b.petite_voix ? `<p class="voix">Tu t’es peut-être dit&#160;: <span>«&#8239;${esc(b.petite_voix)}&#8239;»</span></p>` : ''}
-<p class="texte">${esc(texte)}</p>
+<p class="texte">${esc(texte)}</p>${b.mention ? `<p class="mention">✦ ${esc(b.mention)}</p>` : ''}
 <div class="fiche"><h2>Dans la fiche complète de Psycho-Assistant</h2><ul>${sommaire.map((s) => `<li>${s}</li>`).join('')}</ul>
 <div class="btns"><a class="btn pa" href="${PA_URL}">Voir la fiche complète dans Psycho-Assistant</a><a class="btn oracle" href="${ORACLE_URL}">Recevoir un biais chaque matin, gratuitement</a></div></div></article>
 ${voisins.length ? `<section class="voisins"><h2>Dans la même famille</h2><ul>${voisins.map((q) => `<li><a href="${SITE}/biais/${q.slug}">${esc(q.titre)}${q.b.sous_titre ? `<small>${esc(q.b.sous_titre)}</small>` : ''}</a></li>`).join('')}</ul></section>` : ''}`,

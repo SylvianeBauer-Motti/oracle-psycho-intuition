@@ -34,9 +34,9 @@ function todayUtcString() {
 // jour en index de tableau — la même date donne toujours le même index.
 // Tirage du jour « comme un paquet de cartes » : chaque liste est mélangée une fois pour toutes
 // (ordre fixe, mais d'apparence aléatoire), puis parcourue jour après jour à partir du
-// 6 décembre 2026. Aucun biais ne revient avant que les 312 soient sortis, aucune technique avant
+// 6 décembre 2026. Aucun biais ne revient avant que tous soient sortis, aucune technique avant
 // que les 216 soient sorties ; et comme les deux paquets n'ont pas la même taille, un même duo
-// biais + technique ne revient pas avant ppcm(312, 216) = 2 808 jours (plus de 7 ans).
+// biais + technique ne revient pas avant ppcm(315, 216) = 7 560 jours (plus de 20 ans).
 const DEPART = Date.UTC(2026, 11, 6);
 function melange(n, graine) {
   let a = graine >>> 0;
@@ -45,7 +45,18 @@ function melange(n, graine) {
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
   return ordre;
 }
-const ORDRE_BIAIS = melange(biais.length, 312);
+// Le paquet des biais a démarré le 6 décembre 2026 avec 311 fiches. Les 4 fiches ajoutées le
+// 9 décembre (207, 313, 314, 315) sont glissées plus loin dans le paquet, sans changer l'ordre
+// des cartes déjà sorties ; le paquet compte ensuite toutes les fiches.
+const AJOUTS_BIAIS = [[207, 20], [313, 90], [314, 170], [315, 250]];
+const ORDRE_BIAIS = (() => {
+  const ajouts = new Set(AJOUTS_BIAIS.map(([num]) => num));
+  const anciens = biais.map((b) => b.num).filter((num) => !ajouts.has(num));
+  const suite = melange(anciens.length, 312).map((i) => anciens[i]);
+  for (const [num, pos] of AJOUTS_BIAIS) if (biais.some((b) => b.num === num)) suite.splice(pos, 0, num);
+  const index = new Map(biais.map((b, i) => [b.num, i]));
+  return suite.map((num) => index.get(num));
+})();
 const ORDRE_TECHNIQUES = melange(techniques.length, 216);
 function jourParis(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date);

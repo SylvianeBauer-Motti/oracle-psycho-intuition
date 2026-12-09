@@ -138,7 +138,7 @@ const CLINS_DOEIL = [
   'Ton cerveau, c’est 2 % de ton poids et 20 % de ton énergie. Pas étonnant qu’il cherche des raccourcis.',
   'Les certitudes, c’est comme les mots de passe : mieux vaut les changer de temps en temps.',
   'Si ce biais te fait penser à quelqu’un, c’est intéressant. S’il te fait penser à toi : touché, mais pas coulé.',
-  'Chaque jour, un biais tombe le masque. Les 311 autres font semblant de n’avoir rien vu.',
+  'Chaque jour, un biais tombe le masque. Les plus de 300 autres font semblant de n’avoir rien vu.',
   'Ton petit vélo dans la tête a le droit de faire une pause aujourd’hui.',
   'Cette carte ne te demande pas d’être parfait·e. Ton petit juge intérieur s’en charge déjà très bien.',
   'Une technique par jour : à la fin de l’année, ta boîte à outils intérieure sera mieux rangée que ton tiroir à bazar.',
@@ -197,6 +197,7 @@ function ficheEmailBlock({ e, kind, sansTitre = false }) {
   const sousTitre = escapeHtml(e.sous_titre || '');
   const situation = kind === 'techniques' ? escapeHtml(e.situation || '') : '';
   const voix = kind === 'biais' ? escapeHtml(e.petite_voix || '') : '';
+  const mention = kind === 'biais' ? escapeHtml(e.mention || '') : '';
   return `
     <div style="background:#ffffff; border:1px solid #e4ddcb; border-radius:14px; padding:20px 22px; margin:0 0 20px;">
       ${tag && !sansTitre ? `<div style="font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:${style.tagColor}; background:#eee7d8; display:inline-block; padding:3px 9px; border-radius:100px; margin-bottom:8px;">${tag}</div>` : ''}
@@ -208,6 +209,7 @@ function ficheEmailBlock({ e, kind, sansTitre = false }) {
       <p style="font-size:14px; line-height:1.6; color:#333; font-style:italic; margin:0 0 12px;">${short}</p>
       ${prompt ? `<div style="font-size:14px; line-height:1.6; color:${style.promptColor}; background:${style.promptBg}; border-left:3px solid ${style.promptBorder}; border-radius:6px; padding:12px 14px;">${prompt}</div>` : ''}
       ${mantra ? `<div style="margin-top:16px; text-align:center; font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:19px; color:${style.mantraColor}; padding:12px 8px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb;">«&#8239;${mantra}&#8239;»</div>` : ''}
+      ${mention ? `<p style="margin:10px 0 0; text-align:center; font-size:11px; line-height:1.4; color:#8a8a8a; font-style:italic;">✦ ${mention}</p>` : ''}
     </div>
   `;
 }

@@ -187,6 +187,7 @@
   #oracle-techniques .oracle-prompt{ color:#6b2b24; background:rgba(240,155,145,.18); border-left:3px solid var(--saumon, #c4574a); }
   .mantra{ margin-top:10px; line-height:1.2; text-align:center; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:23px; color:#8a3b32; padding:8px 6px; border-top:1px solid #e4ddcb; border-bottom:1px solid #e4ddcb; }
   #oracle-biais .mantra{ color:#0057a3; }
+  .fiche-mention{ margin:10px 0 0; text-align:center; font-size:11.5px; line-height:1.4; color:#8a8a8a; font-style:italic; }
   .oracle-illustration{ display:block; width:clamp(96px, 28vw, 128px); max-width:100%; height:auto; margin:10px auto 0; }
   .subscribe-newsletter{ flex-basis:100%; max-width:400px; box-sizing:border-box; padding:0 6px; display:flex; gap:10px; align-items:flex-start; margin:10px auto 0; font-size:13.5px; color:#c3cadd; text-align:left; cursor:pointer; line-height:1.45; }
   .subscribe-newsletter input{ width:18px; height:18px; margin-top:1px; flex:none; accent-color:var(--turquoise); }
@@ -571,6 +572,7 @@ function renderFiche(oracleId, e){
       <p class="fiche-def">${escapeHtml(ov.short || e.definition)}</p>
       ${ov.prompt ? `<div class="oracle-prompt">${escapeHtml(ov.prompt)}</div>` : ''}
       ${e.mantra ? `<div class="mantra">« ${escapeHtml(e.mantra)} »</div>` : ''}
+      ${e.mention ? `<p class="fiche-mention">✦ ${escapeHtml(e.mention)}</p>` : ''}
       <img class="oracle-illustration fiche-illustration" src="assets/filtre-biais-fiche.png" width="256" height="177" alt="" decoding="async">
       <div class="fiche-signature">· Psycho-Intuition ·</div>
     `;
@@ -617,7 +619,7 @@ function formatDate(){
 const state = {};
 
 // Le tirage vient désormais du serveur (/api/draw) : le navigateur ne reçoit jamais la
-// base complète (312 biais + 216 techniques), seulement la carte tirée. Même comportement
+// base complète (plus de 300 biais + plus de 200 techniques), seulement la carte tirée. Même comportement
 // gratuit/illimité qu'avant, juste déplacé côté serveur pour verrouiller la base.
 async function drawNewCard(oracleId){
   const kind = oracleId === 'oracle-biais' ? 'biais' : 'techniques';
