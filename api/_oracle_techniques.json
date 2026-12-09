@@ -5338,5 +5338,61 @@
       "Voir aussi RESTITUER UNE PERCEPTION (Fiche #OPP208#) : qui traite le temps d’avant — la forme, la dose et le moment ; celle-ci traite le temps d’après, quand la restitution a manqué sa cible."
     ],
     "biais_associes": []
+  },
+  {
+    "num": 217,
+    "title": "RÉPÉTITION MENTALE (IMAGERIE MOTRICE)",
+    "sous_titre": "Le geste répété en pensée",
+    "situation": "tu dois réussir un geste ou un moment important, et tu n’as pas toujours l’occasion de t’entraîner.",
+    "oracle_version": "Imaginer un geste en détail, de l’intérieur, comme si tu le faisais, sollicite une partie des circuits qui servent à l’exécuter. Répétée régulièrement, cette répétition en pensée peut améliorer la réalisation, surtout quand elle complète l’entraînement réel. À essayer aujourd’hui : Choisis un geste ou un moment à venir : une prise de parole, un mouvement, une séance. Ferme les yeux et vis-le de l’intérieur, étape par étape, à vitesse réelle, avec les sensations du corps. Recommence deux ou trois fois.",
+    "mantra": "Je m’entraîne aussi les yeux fermés.",
+    "category": "IV. Explorer par l’image et le symbole",
+    "famille": [
+      "Psychologie cognitive"
+    ],
+    "principe": "Se représenter mentalement, de façon détaillée et vécue de l’intérieur, l’exécution d’un geste, d’une séquence ou d’une situation, sans la réaliser, pour en améliorer la réalisation.",
+    "reference": "Références : Yue, G., & Cole, K. J. (1992). Strength increases from the motor program: Comparison of training with maximal voluntary and imagined muscle contractions. Journal of Neurophysiology, 67(5), 1114–1123. https://doi.org/10.1152/jn.1992.67.5.1114. Ranganathan, V. K., Siemionow, V., Liu, J. Z., Sahgal, V., & Yue, G. H. (2004). From mental power to muscle power – gaining strength by using the mind. Neuropsychologia, 42(7), 944–956. https://doi.org/10.1016/j.neuropsychologia.2003.11.018.\n\nMéta-analyses : Feltz, D. L., & Landers, D. M. (1983). The effects of mental practice on motor skill learning and performance: A meta-analysis. Journal of Sport Psychology, 5(1), 25–57. Hinshaw, K. E. (1991). The effects of mental practice on motor skill performance: Critical evaluation and meta-analysis. Imagination, Cognition and Personality, 11(1), 3–35.\n\nÉvaluation institutionnelle : Druckman, D., & Swets, J. A. (Eds.) (1988). Enhancing Human Performance: Issues, Theories, and Techniques. National Academy Press. Le comité de l’Académie nationale des sciences des États-Unis retient la pratique mentale parmi les techniques qui ont un effet mesurable.\n\nFonctions de l’imagerie : Paivio, A. (1985). Cognitive and motivational functions of imagery in human performance. Canadian Journal of Applied Sport Sciences, 10(4), 22S–28S. Transposition pédagogique : application intuitive non évaluée directement par les sources citées.",
+    "pourquoi": "Imaginer un mouvement mobilise une partie des réseaux qui servent à le préparer et à l’exécuter. Dans l’étude de Yue et Cole (1992), quatre semaines de contractions seulement imaginées augmentent la force d’un muscle du doigt d’environ 22 %, contre 30 % avec l’entraînement réel, et rien chez les témoins. Ranganathan et ses collègues (2004) retrouvent des gains sur douze semaines, liés à l’intensité de l’effort mental plutôt qu’à la durée. Les méta-analyses décrivent un effet réel et modéré, plus net pour les tâches qui comportent une part de réflexion ou d’enchaînement, et quand l’imagerie est vécue de l’intérieur plutôt que regardée comme sur un écran. La répétition mentale complète l’entraînement réel ; elle ne le remplace pas.",
+    "quand": "Avant un moment qui demande de la précision ou de l’aisance : une prise de parole, un examen, un geste sportif ou artistique, une séance de pratique. Utile aussi quand l’entraînement réel est impossible : fatigue, blessure, manque de temps ou de lieu.",
+    "comment": "Choisis une séquence précise et courte. Installe-toi au calme, les yeux fermés. Vis-la de l’intérieur, à la première personne : ce que tu vois, entends et ressens dans le corps, à vitesse réelle. Mets de l’intensité : l’effort mental compte plus que la durée. Répète la séquence plusieurs fois, en reprenant ce qui accroche. Termine en imaginant l’issue réussie, puis reviens à la pièce. Quelques minutes par jour, plusieurs jours de suite, valent mieux qu’une longue séance.",
+    "exemple_psycho": "La veille d’un entretien, tu repasses dix minutes ton arrivée, ta poignée de main et ta première réponse, à vitesse réelle, en sentant ta posture et ta voix. Le jour venu, ces premiers instants te sont déjà familiers.",
+    "exemple_intuition": "Avant une séance, tu répètes mentalement ton déroulé : t’asseoir, poser ta question, laisser venir, noter sans interpréter, clôturer. Le moment venu, les étapes s’enchaînent sans que tu aies à y penser, et ton attention reste disponible pour ce qui se présente.",
+    "approche_alternative": "Imagerie motivationnelle : au lieu du geste, te représenter l’état intérieur recherché – calme, confiance, concentration – ou le moment de la réussite. Paivio (1985) distingue cette fonction de la fonction cognitive : elles ne produisent pas les mêmes effets et se travaillent séparément.",
+    "renvois": [
+      "Voir aussi AUTOSUGGESTION (Fiche #OPP46#) : qui agit par une phrase répétée, selon la méthode Coué ; ici, c’est le geste lui-même qu’on répète en pensée.",
+      "Voir aussi INTENTION DE MISE EN ŒUVRE (SI... ALORS...) (Fiche #OPP154#) : qui prépare le quand et le comment d’une action ; la répétition mentale en entraîne l’exécution."
+    ],
+    "biais_associes": [
+      "Voir aussi ANXIÉTÉ DE PERFORMANCE (Fiche #BFC195#) : une situation déjà vécue en pensée devient plus familière, ce qui peut réduire une partie de l’appréhension.",
+      "Voir aussi AUTO-FOCALISATION SOUS PRESSION (SELF-FOCUS) (Fiche #BFC259#) : une fois le geste répété, l’attention peut se porter sur le but plutôt que sur soi."
+    ]
+  },
+  {
+    "num": 218,
+    "title": "BIOFEEDBACK (AUTORÉGULATION THERMIQUE ET CARDIAQUE)",
+    "sous_titre": "Voir son corps pour mieux le guider",
+    "situation": "tu voudrais apprendre à apaiser ton corps, et vérifier que ça marche vraiment.",
+    "oracle_version": "Le biofeedback consiste à suivre en direct un signal de ton corps – la température de tes doigts, ton rythme cardiaque – pendant que tu cherches à le modifier. Voir la valeur bouger t’aide à repérer ce qui apaise réellement ton organisme, au lieu de le deviner. À essayer aujourd’hui : Regarde ton rythme cardiaque sur une montre ou une application, ou pose un petit thermomètre contre le bout de tes doigts. Note la valeur, puis respire lentement en imaginant de la chaleur dans tes mains pendant cinq minutes. Note la nouvelle valeur, sans chercher à forcer le résultat.",
+    "mantra": "Mon corps me montre ce qui l’apaise.",
+    "category": "I. Réguler son état — respirer, relâcher, redescendre",
+    "famille": [
+      "Relaxation et respiration"
+    ],
+    "principe": "Mesurer en continu un signal physiologique – température cutanée, rythme ou variabilité cardiaque, tension musculaire, activité électrique du cerveau – et le rendre visible ou audible, pour apprendre à le modifier volontairement.",
+    "reference": "Références : Schwartz, M. S., & Andrasik, F. (Eds.) (2016). Biofeedback: A Practitioner’s Guide (4e éd.). Guilford Press.\n\nÉpilepsie : Sterman, M. B. (2000). Basic concepts and clinical findings in the treatment of seizure disorders with EEG operant conditioning. Clinical Electroencephalography, 31(1), 45–55. https://doi.org/10.1177/155005940003100111.\n\nMigraine : Nestoriuc, Y., & Martin, A. (2007). Efficacy of biofeedback for migraine: A meta-analysis. Pain, 128(1–2), 111–127. https://doi.org/10.1016/j.pain.2006.09.007.\n\nLe neurofeedback appliqué à d’autres indications que l’épilepsie reste moins établi. Transposition pédagogique : application intuitive non évaluée directement par les sources citées.",
+    "pourquoi": "Beaucoup de réactions du corps échappent à la perception consciente. En les rendant visibles, le biofeedback transforme un essai à l’aveugle en apprentissage guidé : chaque petite variation dans le bon sens sert de repère. Les applications les mieux établies sont certaines épilepsies, par conditionnement de l’activité électrique du cerveau (Sterman), et les migraines et céphalées, par biofeedback thermique ou musculaire, avec des effets maintenus au suivi. Les résultats sont plus fragiles pour d’autres indications. Le biofeedback ne remplace pas un suivi médical.",
+    "quand": "Pour apprendre à se détendre en vérifiant ce qui marche ; pour accompagner la prise en charge de migraines ou de tensions chroniques, avec un·e professionnel·le ; pour affiner une pratique de relaxation ou de respiration en constatant son effet.",
+    "comment": "Choisis un signal accessible : la température des doigts avec un petit thermomètre, ou le rythme cardiaque avec une montre, une ceinture ou une application de variabilité cardiaque. Note la valeur de départ, assis·e et au calme. Pendant cinq à dix minutes, pratique une méthode de détente : respiration lente, formules de chaleur du training autogène, image apaisante. Regarde le signal de temps en temps, sans t’y accrocher. Note la valeur finale et ce que tu as fait. Au fil des séances, tu repères les méthodes qui font réellement bouger le signal chez toi. Pour un usage thérapeutique, passe par un·e professionnel·le formé·e.",
+    "exemple_psycho": "Sujette aux migraines de tension, tu notes chaque soir la température de tes doigts avant et après dix minutes de respiration lente. Au bout de deux semaines, tu constates que la chaleur imaginée dans les mains fait monter la température, et que ces soirs-là, la tension baisse aussi.",
+    "exemple_intuition": "Avant une séance, tu regardes ton rythme cardiaque sur ta montre, puis tu pratiques deux minutes de respiration lente. Tu le vois ralentir et se stabiliser : tu sais que ton corps est installé, au lieu de te le demander.",
+    "approche_alternative": "Biofeedback de variabilité cardiaque : respirer au rythme qui rend la courbe cardiaque la plus ample et la plus régulière, souvent proche de six cycles par minute. C’est le principe de la respiration à fréquence de résonance (OPP002), ici guidée par la mesure.",
+    "renvois": [
+      "Voir aussi RESPIRATION À FRÉQUENCE DE RÉSONANCE (COHÉRENCE CARDIAQUE) (Fiche #OPP2#) : qui en est la version sans appareil, sur un rythme guidé.",
+      "Voir aussi TRAINING AUTOGÈNE (Fiche #OPP4#) : dont les formules de chaleur se prêtent bien au biofeedback thermique."
+    ],
+    "biais_associes": [
+      "Voir aussi EFFET PLACEBO (Fiche #BFC194#) : ce qui soulage peut tenir au cadre et à l’attente ; le signal mesuré aide à distinguer l’effet propre de la méthode.",
+      "Voir aussi ILLUSION DE CONTRÔLE (Fiche #BFC181#) : le signal montre ce qui dépend vraiment de toi, et ce qui n’en dépend pas."
+    ]
   }
 ]

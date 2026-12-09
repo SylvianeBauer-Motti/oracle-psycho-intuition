@@ -36,7 +36,7 @@ function todayUtcString() {
 // (ordre fixe, mais d'apparence aléatoire), puis parcourue jour après jour à partir du
 // 6 décembre 2026. Aucun biais ne revient avant que tous soient sortis, aucune technique avant
 // que les 216 soient sorties ; et comme les deux paquets n'ont pas la même taille, un même duo
-// biais + technique ne revient pas avant ppcm(316, 216) = 17 064 jours (plus de 46 ans).
+// biais + technique ne revient pas avant ppcm(316, 218) = 34 444 jours (plus de 90 ans).
 const DEPART = Date.UTC(2026, 11, 6);
 function melange(n, graine) {
   let a = graine >>> 0;
@@ -57,7 +57,16 @@ const ORDRE_BIAIS = (() => {
   const index = new Map(biais.map((b, i) => [b.num, i]));
   return suite.map((num) => index.get(num));
 })();
-const ORDRE_TECHNIQUES = melange(techniques.length, 216);
+// Même principe pour les techniques : 216 au départ, OPP217 et OPP218 ajoutées le 9 décembre.
+const AJOUTS_TECHNIQUES = [[217, 60], [218, 150]];
+const ORDRE_TECHNIQUES = (() => {
+  const ajouts = new Set(AJOUTS_TECHNIQUES.map(([num]) => num));
+  const anciens = techniques.map((t) => t.num).filter((num) => !ajouts.has(num));
+  const suite = melange(anciens.length, 216).map((i) => anciens[i]);
+  for (const [num, pos] of AJOUTS_TECHNIQUES) if (techniques.some((t) => t.num === num)) suite.splice(pos, 0, num);
+  const index = new Map(techniques.map((t, i) => [t.num, i]));
+  return suite.map((num) => index.get(num));
+})();
 function jourParis(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date);
   const get = (t) => Number(parts.find((p) => p.type === t).value);
