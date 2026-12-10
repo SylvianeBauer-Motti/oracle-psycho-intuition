@@ -5,6 +5,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": true,
+  // Journaux conservés (onglet Observability du worker) : pour comprendre un envoi raté.
+  "observability": { "enabled": true },
   "routes": [
     { "pattern": "oracle.psycho-intuition.fr", "custom_domain": true },
     // Adresses courtes des réseaux sur le site principal : psycho-intuition.fr/tiktok et /insta
