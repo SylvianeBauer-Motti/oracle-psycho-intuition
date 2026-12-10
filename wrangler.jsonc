@@ -5,6 +5,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": true,
+  // Garde les variables ajoutées dans le tableau de bord Cloudflare lors des mises en ligne.
+  "keep_vars": true,
   // Journaux conservés (onglet Observability du worker) : pour comprendre un envoi raté.
   "observability": { "enabled": true },
   "routes": [

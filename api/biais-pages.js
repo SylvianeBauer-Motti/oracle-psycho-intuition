@@ -93,7 +93,16 @@ h1.titre-liste{color:#eef0f5;font-size:clamp(30px,7vw,44px)}h1.titre-liste em{co
 .techniques .tag.fam{background:#fbe9e6;color:#8a3b32;margin-left:6px}
 footer{margin-top:36px;text-align:center;color:#6d7489;font-size:13px;line-height:1.7}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;letter-spacing:.08em;font-size:18px}</style></head>
 <body><a class="maison" href="${SITE}/" aria-label="Accueil de Psycho-Intuition" title="Accueil de Psycho-Intuition"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h4.25v-6h4.5v6h4.25V9"/></svg></a>
-<main class="${theme}">${body}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/biais/">Les biais cognitifs</a> · <a href="${SITE}/techniques/">Les techniques psychologiques</a> · <a href="${SITE}/">psycho-intuition.fr</a><br>Fiches conçues par Sylviane Bauer-Motti</footer></main></body></html>`;
+<main class="${theme}">${body}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/biais/">Les biais cognitifs</a> · <a href="${SITE}/techniques/">Les techniques psychologiques</a> · <a href="${SITE}/">psycho-intuition.fr</a><br>Fiches conçues par Sylviane Bauer-Motti</footer></main><script>
+// Images protégées : pas de menu « Enregistrer l'image », pas d'appui long ni de glisser-déposer.
+(function () {
+  var guard = function (e) { var t = e.target; if (t && t.closest && t.closest('img, svg, picture, canvas, .no-save')) e.preventDefault(); };
+  document.addEventListener('contextmenu', guard, true);
+  document.addEventListener('dragstart', guard, true);
+})();
+</script>
+<style>img, svg, picture, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }</style>
+</body></html>`;
 }
 
 function pageBiais(p) {

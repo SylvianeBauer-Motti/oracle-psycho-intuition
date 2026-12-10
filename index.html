@@ -1005,5 +1005,14 @@ document.addEventListener('DOMContentLoaded', function () {
   if (isAlreadyInstalled()) { const el = document.getElementById('installHint'); if (el) el.style.display = 'none'; }
 });
 </script>
+<script>
+// Images protégées : pas de menu « Enregistrer l'image », pas d'appui long ni de glisser-déposer.
+(function () {
+  var guard = function (e) { var t = e.target; if (t && t.closest && t.closest('img, svg, picture, canvas, .no-save')) e.preventDefault(); };
+  document.addEventListener('contextmenu', guard, true);
+  document.addEventListener('dragstart', guard, true);
+})();
+</script>
+<style>img, svg, picture, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }</style>
 </body>
 </html>
