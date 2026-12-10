@@ -14,7 +14,16 @@ const REPLY_TO_EMAIL = process.env.BREVO_REPLY_TO_EMAIL || 'sylvianebm@gmail.com
 // Renvoie systématiquement { ok, reason? } — jamais juste "on log et on continue" : l'appelant
 // (send-daily-oracle.js) a besoin de savoir si l'email est vraiment parti pour ne marquer un
 // abonné comme "notifié aujourd'hui" qu'en cas de succès réel.
-async function sendEmail({ to, subject, html, senderName }) {
+// Une panne passagère de Brevo (code 5xx, coupure réseau) est retentée une fois, trois secondes
+// plus tard, avant d'être comptée comme un échec.
+async function sendEmail(args) {
+  const first = await sendEmailOnce(args);
+  if (first.ok || !/^brevo_status_5|^exception/.test(first.reason || '')) return first;
+  await new Promise((r) => setTimeout(r, 3000));
+  return sendEmailOnce(args);
+}
+
+async function sendEmailOnce({ to, subject, html, senderName }) {
   if (!BREVO_API_KEY) {
     console.log('[email] BREVO_API_KEY manquante, envoi ignoré');
     return { ok: false, reason: 'missing_api_key' };

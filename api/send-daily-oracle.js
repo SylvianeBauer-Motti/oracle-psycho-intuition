@@ -133,7 +133,9 @@ module.exports = async function handler(req, res) {
     if (result.ok) sent++; else { failed++; await releaseDailyRecipient(today, email); }
   }
 
-  await markDailySendDone(today);
+  // La journée n'est close que si tout le monde a été servi : une adresse refusée par Brevo
+  // (panne passagère, code 5xx comme le 10 décembre 2026) est retentée au passage suivant.
+  if (failed === 0) await markDailySendDone(today);
   return res.status(200).json({ ok: true, date: today, subscribers: subscribers.length, sent, failed, already });
 };
 module.exports.cartesDuJour = cartesDuJour;
