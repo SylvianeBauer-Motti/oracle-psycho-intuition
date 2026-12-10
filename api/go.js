@@ -36,7 +36,7 @@ const cleanSource = (s) => (SOURCES[s] ? s : 'autre');
 // pas. Le navigateur intégré de TikTok (« BytedanceWebview », « musical_ly ») est un vrai
 // visiteur et reste compté ; seul son robot « Bytespider » est écarté.
 const BOT_RE = /bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegram|discord|slack|skype|embedly|vkshare|pinterest|linkedin|google-|lighthouse|headless|phantom|curl|wget|python|node-fetch|axios|go-http|java\/|okhttp|http-client|monitor|uptime|scrapy|ahrefs|semrush|mj12|dotbot|petalbot|applebot|bingpreview|yandex|baidu|duckduck/i;
-const isBot = (req) => req.method === 'HEAD' || !req.ua || BOT_RE.test(req.ua);
+const isBot = (req) => req.method === 'HEAD' || !req.ua || BOT_RE.test(req.ua) || req.nc === true;
 
 async function arrival(req, res) {
   const src = req.source;
@@ -88,9 +88,16 @@ ${buttons}
 <p class="sig">· Psycho-Intuition ·</p><footer>Sylviane Bauer-Motti</footer></main></body></html>`);
 }
 
+// Réglage « Ne plus compter cet appareil » : un cookie pi_nc=1, valable deux ans, partagé par
+// oracle.psycho-intuition.fr et psycho-intuition.fr. Il ne contient rien d'autre.
+const NC_COOKIE = (on) => `pi_nc=${on ? 1 : 0}; Domain=psycho-intuition.fr; Path=/; Max-Age=${on ? 2 * 365 * 24 * 3600 : 0}; Secure; SameSite=Lax`;
+
 async function stats(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Robots-Tag', 'noindex');
+  const moi = req.query && req.query.moi;
+  let nc = req.nc === true;
+  if (moi === '1' || moi === '0') { nc = moi === '1'; res.setHeader('Set-Cookie', NC_COOKIE(nc)); }
   const sum = (list) => list.reduce((a, r) => a + r.visites, 0);
   let blocs = '';
   for (const [src, label] of Object.entries(SOURCES)) {
@@ -122,6 +129,7 @@ section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);b
 .big{margin:0 0 10px;color:#c3cadd}.big b{font-size:26px;color:#e8c977;margin-right:6px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:last-child{text-align:right;white-space:nowrap}
 summary{cursor:pointer;color:#8fb9c2;margin-top:10px;font-size:13.5px}p{color:#8892a8;font-size:13px;line-height:1.5}</style></head>
 <body><main><h1>Visites venues des réseaux</h1><p>Sur les 31 derniers jours : les arrivées sur la page de liens, puis les clics sur chaque bouton.</p>${blocs}
+<section><h2>Tes propres visites</h2><p>${nc ? '✅ Cet appareil n’est plus compté (navigateur actuel).' : 'Cet appareil est compté comme un visiteur.'}</p><p><a href="?moi=${nc ? 0 : 1}" style="color:#e8c977">${nc ? 'Compter de nouveau cet appareil' : 'Ne plus compter cet appareil'}</a></p><p>À faire une fois sur chaque appareil et chaque navigateur que tu utilises, y compris dans TikTok et Instagram, qui ont leur propre navigateur.</p></section>
 <p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant. Les robots (aperçus de liens, moteurs de recherche) ne sont pas comptés. Compteurs remis à zéro le 3 décembre 2026.</p></main></body></html>`);
 }
 

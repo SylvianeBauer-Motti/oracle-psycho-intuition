@@ -61,6 +61,8 @@ export default {
     }
     // Page de liens des réseaux sociaux (/tiktok, /insta → /liens) et ses compteurs (voir api/go.js).
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
+    // Appareil exclu des compteurs (réglage « Ne plus compter cet appareil » sur /visites).
+    const nc = /(?:^|;\s*)pi_nc=1(?:;|$)/.test(request.headers.get('cookie') || '');
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
     if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {
@@ -70,7 +72,7 @@ export default {
     // Adresses courtes des images (psycho-intuition.fr/avent) : seulement sur le site principal ;
     // sur oracle.psycho-intuition.fr, /avent reste la page du calendrier elle-même.
     if (go.COURTES[short] && url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr')) {
-      return go.short({ method: request.method, ua: request.headers.get('user-agent') || '', court: short }, adaptResponse());
+      return go.short({ method: request.method, ua: request.headers.get('user-agent') || '', court: short, nc }, adaptResponse());
     }
     if (short === 'techniques' || short.startsWith('techniques/')) {
       return techniquesPages({ method: request.method, slug: short.slice(10) }, adaptResponse());
@@ -81,10 +83,10 @@ export default {
     if (go.SOURCES[short] || short === 'visites' || short === 'liens' || short.startsWith('go/')) {
       const response = adaptResponse();
       const query = parse(url.search.slice(1));
-      if (short === 'visites') return go.stats({ method: request.method }, response);
+      if (short === 'visites') return go.stats({ method: request.method, query, nc }, response);
       if (short === 'liens') return go.links({ method: request.method, query }, response);
-      if (short.startsWith('go/')) return go.click({ method: request.method, ua: request.headers.get('user-agent') || '', dest: short.slice(3), query }, response);
-      return go.arrival({ method: request.method, ua: request.headers.get('user-agent') || '', source: short }, response);
+      if (short.startsWith('go/')) return go.click({ method: request.method, ua: request.headers.get('user-agent') || '', dest: short.slice(3), query, nc }, response);
+      return go.arrival({ method: request.method, ua: request.headers.get('user-agent') || '', source: short, nc }, response);
     }
     if (!handler) return env.ASSETS.fetch(request);
 

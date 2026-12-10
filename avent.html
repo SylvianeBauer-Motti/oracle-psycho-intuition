@@ -311,7 +311,8 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d
     // (adresse tapée ou appli, ton site, autre site). Rien d'autre n'est transmis.
     let ref = '';
     try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
-    const q = '?compter=1&adresse=' + (location.hostname === 'oracle.psycho-intuition.fr' ? 'oracle' : 'courte') + '&ref=' + encodeURIComponent(ref);
+    const moi = /(?:^|;\s*)pi_nc=1(?:;|$)/.test(document.cookie);
+    const q = '?compter=' + (moi ? '0' : '1') + '&adresse=' + (location.hostname === 'oracle.psycho-intuition.fr' ? 'oracle' : 'courte') + '&ref=' + encodeURIComponent(ref);
     const res = await fetch('https://oracle.psycho-intuition.fr/api/avent' + q, { cache: 'no-store' });
     const data = await res.json();
     cases = data.cases || []; today = data.aujourdhui;
