@@ -98,10 +98,12 @@ module.exports = async function handler(req, res) {
   }
 
   // Appel horaire de la tâche planifiée (?scheduled=1) : l'envoi part à l'heure prévue, et si
-  // la tournée a échoué ou a été interrompue, elle reprend aux deux passages suivants.
+  // la tournée a échoué ou a été interrompue, elle reprend à chaque passage horaire suivant,
+  // jusqu'à 21 h (heure de Paris) : l'oracle finit toujours par arriver dans la journée.
   const sendHour = Number.isFinite(Number(process.env.ORACLE_SEND_HOUR)) && process.env.ORACLE_SEND_HOUR !== '' ? Number(process.env.ORACLE_SEND_HOUR) : 9;
+  const DERNIERE_HEURE = 21;
   const hour = parisHour();
-  if (req.query && req.query.scheduled === '1' && (hour < sendHour || hour > sendHour + 2)) {
+  if (req.query && req.query.scheduled === '1' && (hour < sendHour || hour > Math.max(sendHour, DERNIERE_HEURE))) {
     return res.status(200).json({ ok: true, skipped: 'hors de la plage d’envoi', parisHour: hour, sendHour });
   }
 
