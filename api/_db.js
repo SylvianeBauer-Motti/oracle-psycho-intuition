@@ -170,6 +170,31 @@ async function claimDailySend(date) {
   return result === 'OK';
 }
 
+// Depuis le 10 décembre 2026 : l'envoi du jour se fait en deux temps, pour pouvoir reprendre
+// une tournée interrompue (coupure réseau, délai dépassé…) à la tâche planifiée suivante.
+// - dailySendDone / markDailySendDone : la tournée du jour est terminée (même clé qu'avant,
+//   posée maintenant à la fin et non plus au début).
+// - lockDailySend : verrou court (20 min) pendant qu'une tournée est en cours.
+// - claimDailyRecipient : chaque adresse ne reçoit l'oracle qu'une fois par jour, même si la
+//   tournée reprend après une interruption.
+async function dailySendDone(date) {
+  return Boolean(await redis.get('oracle_daily_sent:' + date));
+}
+async function markDailySendDone(date) {
+  await redis.set('oracle_daily_sent:' + date, Date.now(), { ex: 3 * 24 * 60 * 60 });
+}
+async function lockDailySend(date) {
+  const result = await redis.set('oracle_daily_lock:' + date, Date.now(), { nx: true, ex: 20 * 60 });
+  return result === 'OK';
+}
+async function releaseDailyRecipient(date, email) {
+  await redis.del('oracle_daily_to:' + date + ':' + String(email).toLowerCase());
+}
+async function claimDailyRecipient(date, email) {
+  const result = await redis.set('oracle_daily_to:' + date + ':' + String(email).toLowerCase(), 1, { nx: true, ex: 3 * 24 * 60 * 60 });
+  return result === 'OK';
+}
+
 // Compteur de visites par source (ex. /tiktok) : un simple total par jour, aucune donnée
 // personnelle (ni adresse IP, ni identifiant). Gardé 400 jours.
 // Préfixe versionné : le changer remet tous les compteurs à zéro (les anciens expirent seuls).
@@ -198,4 +223,5 @@ module.exports = {
   getSubscriber, updatePreferences, addNewsletterOnly, underLimit,
   newsletterConfirmToken, verifyNewsletterConfirmToken,
   unsubscribeToken, verifyUnsubscribeToken, claimDailySend,
+  dailySendDone, markDailySendDone, lockDailySend, claimDailyRecipient, releaseDailyRecipient,
 };

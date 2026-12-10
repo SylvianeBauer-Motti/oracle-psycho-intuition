@@ -18,7 +18,7 @@
 
 const biais = require('./_oracle_biais.json');
 const techniques = require('./_oracle_techniques.json');
-const { listAllSubscribers, unsubscribeToken, claimDailySend } = require('./_db');
+const { listAllSubscribers, unsubscribeToken, dailySendDone, markDailySendDone, lockDailySend, claimDailyRecipient, releaseDailyRecipient } = require('./_db');
 const { sendEmail, dailyOracleEmailHtml, dailySubject } = require('./_email');
 
 function parisHour(date = new Date()) {
@@ -97,15 +97,20 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: 'Non autorisé' });
   }
 
-  // Appel horaire de la tâche planifiée (?scheduled=1) : on n'envoie qu'à l'heure prévue.
+  // Appel horaire de la tâche planifiée (?scheduled=1) : l'envoi part à l'heure prévue, et si
+  // la tournée a échoué ou a été interrompue, elle reprend aux deux passages suivants.
   const sendHour = Number.isFinite(Number(process.env.ORACLE_SEND_HOUR)) && process.env.ORACLE_SEND_HOUR !== '' ? Number(process.env.ORACLE_SEND_HOUR) : 9;
-  if (req.query && req.query.scheduled === '1' && parisHour() !== sendHour) {
-    return res.status(200).json({ ok: true, skipped: 'pas encore l’heure', parisHour: parisHour(), sendHour });
+  const hour = parisHour();
+  if (req.query && req.query.scheduled === '1' && (hour < sendHour || hour > sendHour + 2)) {
+    return res.status(200).json({ ok: true, skipped: 'hors de la plage d’envoi', parisHour: hour, sendHour });
   }
 
   const today = todayUtcString();
-  if (!(await claimDailySend(today))) {
+  if (await dailySendDone(today)) {
     return res.status(200).json({ ok: true, skipped: 'déjà envoyé aujourd’hui', date: today });
+  }
+  if (!(await lockDailySend(today))) {
+    return res.status(200).json({ ok: true, skipped: 'envoi déjà en cours', date: today });
   }
   const { biaisEntry, techEntry } = cartesDuJour();
 
@@ -113,7 +118,9 @@ module.exports = async function handler(req, res) {
   let sent = 0;
   let failed = 0;
 
+  let already = 0;
   for (const { email, firstName } of subscribers) {
+    if (!(await claimDailyRecipient(today, email))) { already++; continue; }
     const unsubscribeUrl = `https://${req.headers.host}/api/unsubscribe?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
     const preferencesUrl = `https://${req.headers.host}/api/preferences?email=${encodeURIComponent(email)}&token=${unsubscribeToken(email)}`;
     const result = await sendEmail({
@@ -121,9 +128,10 @@ module.exports = async function handler(req, res) {
       subject: dailySubject(biaisEntry, techEntry),
       html: dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }),
     });
-    if (result.ok) sent++; else failed++;
+    if (result.ok) sent++; else { failed++; await releaseDailyRecipient(today, email); }
   }
 
-  return res.status(200).json({ ok: true, date: today, subscribers: subscribers.length, sent, failed });
+  await markDailySendDone(today);
+  return res.status(200).json({ ok: true, date: today, subscribers: subscribers.length, sent, failed, already });
 };
 module.exports.cartesDuJour = cartesDuJour;
