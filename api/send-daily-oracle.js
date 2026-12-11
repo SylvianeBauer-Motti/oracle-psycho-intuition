@@ -35,8 +35,8 @@ function todayUtcString() {
 // Tirage du jour « comme un paquet de cartes » : chaque liste est mélangée une fois pour toutes
 // (ordre fixe, mais d'apparence aléatoire), puis parcourue jour après jour à partir du
 // 6 décembre 2026. Aucun biais ne revient avant que tous soient sortis, aucune technique avant
-// que les 216 soient sorties ; et comme les deux paquets n'ont pas la même taille, un même duo
-// biais + technique ne revient pas avant ppcm(316, 218) = 34 444 jours (plus de 90 ans).
+// que les 218 soient sorties ; et comme les deux paquets n'ont pas la même taille, un même duo
+// biais + technique ne revient pas avant ppcm(319, 218) = 69 542 jours (plus de 190 ans).
 const DEPART = Date.UTC(2026, 11, 6);
 function melange(n, graine) {
   let a = graine >>> 0;
@@ -46,9 +46,10 @@ function melange(n, graine) {
   return ordre;
 }
 // Le paquet des biais a démarré le 6 décembre 2026 avec 311 fiches. Les fiches ajoutées le
-// 9 décembre (207, 313, 314, 315, 316) sont glissées plus loin dans le paquet, sans changer l'ordre
-// des cartes déjà sorties ; le paquet compte ensuite toutes les fiches.
-const AJOUTS_BIAIS = [[207, 20], [313, 90], [314, 170], [315, 250], [316, 290]];
+// 9 décembre (207, 313, 314, 315, 316) puis le 11 décembre (317, 318, 319) sont glissées plus loin
+// dans le paquet, sans changer l'ordre des cartes déjà sorties ; le paquet compte ensuite toutes
+// les fiches.
+const AJOUTS_BIAIS = [[207, 20], [313, 90], [314, 170], [315, 250], [316, 290], [317, 130], [318, 210], [319, 305]];
 const ORDRE_BIAIS = (() => {
   const ajouts = new Set(AJOUTS_BIAIS.map(([num]) => num));
   const anciens = biais.map((b) => b.num).filter((num) => !ajouts.has(num));
