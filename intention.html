@@ -593,18 +593,18 @@
     // 1. Se poser : trois respirations guidées
     vue.cible = 0.12; vue.bonus = false;
     $('consigne').textContent = e.temoin ? 'Essai témoin' : (essais.filter(x => !x.temoin).length > 1 ? `Essai ${numero} sur ${essais.filter(x => !x.temoin).length}` : 'Essai d’intention');
-    $('sous').textContent = e.temoin ? T('Cette fois, tu ne fais rien : tu regardes simplement ce que produit le hasard seul.', 'Cette fois, ne faites rien : regardez simplement ce que produit le hasard seul.') : T('Installe-toi, relâche les épaules, et suis le cercle du regard.', 'Installez-vous, relâchez les épaules, et suivez le cercle du regard.');
+    $('sous').textContent = e.temoin ? T('Essai témoin : pour celui-ci, tu ne cherches pas à influencer. Il sert de point de comparaison, pour voir ce que le hasard produit sans intention.', 'Essai témoin : pour celui-ci, ne cherchez pas à influencer. Il sert de point de comparaison, pour voir ce que le hasard produit sans intention.') : T('Installe-toi, relâche les épaules, et suis le cercle du regard.', 'Installez-vous, relâchez les épaules, et suivez le cercle du regard.');
     const souffle = $('souffle'); souffle.classList.add('actif');
     for (let i = 0; i < 2; i++) { souffle.style.transform = 'scale(1.7)'; $('consigne').textContent = 'Inspire…'.replace('Inspire', T('Inspire', 'Inspirez')); await attendre(4000); souffle.style.transform = 'scale(1)'; $('consigne').textContent = T('Expire…', 'Expirez…'); await attendre(4000); if (fini()) return; }
     souffle.classList.remove('actif');
     // 2. Tirage de la cible
     const bitCible = tirage(); const [pole, nomPole] = POLES[vue.theme][bitCible ? 0 : 1];
     vue.pole = pole; vue.cible = progression(0);
-    $('annonce-haut').textContent = e.temoin ? 'Le hasard tire une cible' : 'La cible de cet essai';
+    $('annonce-haut').textContent = e.temoin ? 'Essai témoin : le hasard tire une cible' : 'La cible de cet essai';
     $('annonce-cible').textContent = nomPole; $('annonce').classList.add('actif');
     son.cloche();
     $('consigne').textContent = e.temoin ? T('Laisse faire', 'Laissez faire') : vue.theme === 'herisson' ? T('Appelle Harry', 'Appelez Harry') : T('Appelle-le', 'Appelez-le');
-    $('sous').textContent = e.temoin ? T('Observe, sans chercher à influencer.', 'Observez, sans chercher à influencer.') : (vue.theme === 'herisson' ? T('Imagine Harry trottiner jusqu’à sa maison, ressens-le déjà arrivé.', 'Imaginez Harry trottiner jusqu’à sa maison, ressentez-le déjà arrivé.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.'));
+    $('sous').textContent = e.temoin ? T('Essai témoin : observe, sans chercher à influencer.', 'Essai témoin : observez, sans chercher à influencer.') : (vue.theme === 'herisson' ? T('Imagine Harry trottiner jusqu’à sa maison, ressens-le déjà arrivé.', 'Imaginez Harry trottiner jusqu’à sa maison, ressentez-le déjà arrivé.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.'));
     await attendre(3500); $('annonce').classList.remove('actif'); if (fini()) return;
     // 3. L'essai : 200 bits par seconde, comparés à la cible
     const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
