@@ -341,21 +341,32 @@
     const deux = Math.sin(time * .55) > .3 ? '2' : '', nomPose = nuit ? 'chouette-pose' : 'rougegorge-pose';
     const pose = imgs[nomPose + deux] || imgs[nomPose]; if (!pose) return;
     const vol = nuit ? (Math.sin(time * 8) > 0 ? imgs['chouette-vol1'] : imgs['chouette-vol2'] || imgs['chouette-vol1']) : imgs['rougegorge-vol'];
-    const cycle = 38, phase = time % cycle, traverse = !fete && phase < 7, sens = Math.floor(time / cycle) % 2 ? -1 : 1;
-    let cx, cy, enVol = true;
+    // Toutes les 38 s, un vol de 11 s : il décolle du rocher, fait une grande boucle dans le ciel
+    // (demi-tour au loin) et revient se poser en ralentissant. Jamais de saut d'un point à l'autre.
+    const cycle = 38, duree = 11, phase = time % cycle, k = phase / duree, enBoucle = !fete && k < 1;
+    const vers = perche.x < .5 ? 1 : -1, ampX = .62, haut0 = Math.max(.12, perche.y - .5);
+    let cx, cy;
     if (fete) { cx = maison.x + Math.cos(time * 1.4) * .07; cy = maison.y - .2 + Math.sin(time * 2.8) * .03; }
-    else if (traverse) { const k = phase / 7; cx = sens > 0 ? -.08 + k * 1.16 : 1.08 - k * 1.16; cy = .16 + Math.sin(k * Math.PI) * -.05 + Math.sin(time * 3) * .01; }
-    else { cx = perche.x; cy = perche.y; enVol = false; }
-    if (oiseau.x === null || (!enVol && traverse === false && Math.abs(oiseau.x - cx) > .5)) { oiseau.x = cx; oiseau.y = cy; }
-    const avant = oiseau.x; oiseau.x += (cx - oiseau.x) * (traverse ? 1 : .06); oiseau.y += (cy - oiseau.y) * (traverse ? 1 : .06);
-    const loin = Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) > .01; if (!enVol && loin) enVol = true;
-    if (Math.abs(oiseau.x - avant) > .0005) oiseau.dir = oiseau.x > avant ? 1 : -1; else if (!enVol) oiseau.dir = perche.x < .5 ? 1 : -1;
+    else if (enBoucle) {
+      const lisse = .5 - .5 * Math.cos(2 * Math.PI * k); // 0 → 1 → 0, avec départ et arrivée en douceur
+      cx = perche.x + vers * ampX * lisse;
+      cy = perche.y - (perche.y - haut0) * Math.pow(Math.sin(Math.PI * k), .7) - .05 * Math.sin(2 * Math.PI * k) + Math.sin(time * 3) * .006 * Math.sin(Math.PI * k);
+    } else { cx = perche.x; cy = perche.y; }
+    if (oiseau.x === null) { oiseau.x = cx; oiseau.y = cy; }
+    // sur la boucle, il suit le tracé ; s'il en est loin (fin de fête), il le rejoint en volant
+    const ecart = Math.hypot(cx - oiseau.x, cy - oiseau.y), suit = enBoucle && ecart < .03 ? 1 : .05;
+    const avant = oiseau.x; oiseau.x += (cx - oiseau.x) * suit; oiseau.y += (cy - oiseau.y) * suit;
+    const surRocher = Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) < .006, enVol = fete || !surRocher;
+    const dx = oiseau.x - avant;
+    if (Math.abs(dx) > .0004) oiseau.dir = dx > 0 ? 1 : -1; else if (!enVol) oiseau.dir = vers;
     const im = enVol ? vol : pose; if (!im) return;
     const haut = U * (enVol ? (nuit ? .085 : .07) : (nuit ? .07 : .05)), larg = haut * im.width / im.height;
-    // le rouge-gorge regarde vers la gauche dans l'image d'origine ; la chouette est de face
-    const retourne = nuit ? (enVol ? 1 : oiseau.dir) : -oiseau.dir;
+    // le rouge-gorge regarde vers la gauche dans les images d'origine ; la chouette, vers la droite
+    const retourne = nuit ? oiseau.dir : -oiseau.dir;
     const batte = enVol && !nuit ? .85 + .15 * Math.abs(Math.sin(time * 14)) : 1;
-    g.save(); g.translate(oiseau.x * w, oiseau.y * h); g.scale(retourne, batte); if (nuit) g.filter = 'brightness(.82) saturate(.9)';
+    // posé, il enfonce légèrement les pattes dans le haut arrondi du rocher (fondu à l'approche)
+    const pres = Math.max(0, 1 - Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) / .03), cale = enVol ? 0 : U * (nuit ? .005 : .009) * pres;
+    g.save(); g.translate(oiseau.x * w, oiseau.y * h + cale); g.scale(retourne, batte); if (nuit) g.filter = 'brightness(.82) saturate(.9)';
     g.drawImage(im, -larg / 2, -haut, larg, haut); g.restore();
   }
   const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
