@@ -337,7 +337,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'decor-nuit', 'decor-crepuscule', 'v-jour', 'v-nuit', 'v-crepuscule', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['decor-jour', 'decor-nuit', 'decor-crepuscule', 'v-jour', 'v-nuit', 'v-crepuscule', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau', 'gamelle']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-pose2', 'rougegorge-vol', 'chouette-pose', 'chouette-pose2', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
   const oiseau = { x: null, y: null, dir: 1, nuit: null, part: false };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et
@@ -529,6 +529,13 @@
     // panneau planté de l'autre côté de l'entrée (côté bord), pour laisser le rocher à l'oiseau
     const panX = decor ? perX((cote > 0 ? R.d : R.g) + (cote > 0 ? 1 : -1) * (decorsV ? .115 : .085)) : maisonX + (cote > 0 ? -.095 : .095);
     panneau(g, X(panX), Y(decor ? ouverture : sol) + U * (decorsV ? -.01 : .006), U, decor ? (decorsV ? .8 : .75) : 1);
+    // sa gamelle, posée devant l'entrée de sa maison, côté prairie
+    const gam = imgs['herisson-gamelle'];
+    if (gam && decor) {
+      const gl = U * (decorsV ? .07 : .058), gh = gl * gam.height / gam.width, gxp = X(maisonX + (cote > 0 ? -1 : 1) * (decorsV ? .1 : .06)), gyp = Y(sol) + U * .004;
+      g.save(); g.fillStyle = 'rgba(25,20,12,.22)'; g.beginPath(); g.ellipse(gxp, gyp - gh * .05, gl * .5, gh * .16, 0, 0, TAU); g.fill();
+      if (eclat < 1) g.filter = `brightness(${eclat})`; g.drawImage(gam, gxp - gl / 2, gyp - gh * .95, gl, gh); g.restore();
+    }
     // fleurs et herbes
     if (!decor) for (const f of deco.fleurs) { if (Math.abs(f.y - sol) < .015) continue; const x = X(f.x), y = Y(f.y), sz = U * .006 * f.s; g.strokeStyle = '#5c9e44'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - sz * 3); g.stroke(); g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff', '#7bdff2'][Math.floor(f.c * 5)]; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + f.ph; g.beginPath(); g.arc(x + Math.cos(a) * sz * .6, y - sz * 3 + Math.sin(a) * sz * .6, sz * .5, 0, TAU); g.fill(); } }
     // position : milieu = hasard pur ; vers le terrier à mesure que la série penche de son côté
