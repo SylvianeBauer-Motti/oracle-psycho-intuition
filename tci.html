@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio de transcommunication — Psycho-Intuition</title>
+<meta name="description" content="Un studio de transcommunication instrumentale, audio et visuel : bruits, voix fragmentées, images de bruit et de rétroaction, enregistrement, réécoute et écoute à l’aveugle.">
+<meta property="og:title" content="Studio de transcommunication">
+<meta property="og:description" content="Bruits, voix fragmentées, images de bruit et de rétroaction, enregistrement et écoute à l’aveugle.">
+<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png">
+<meta name="theme-color" content="#0a0d22">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap');
+  :root{ --ink:#0a0d22; --verre:rgba(18,22,52,.62); --bord:rgba(255,255,255,.14); --champ:rgba(255,255,255,.07); --creme:#f7f5ff; --lavande:#cbb8ff; --turquoise:#8be3d6; --peche:#ffd59e; --rose:#ff9bb8;
+    --degrade:linear-gradient(120deg,#ffd59e 0%,#ff9bb8 50%,#c7a4ff 100%); }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; background:radial-gradient(circle at 50% -10%,#2a1d5c,#0a0d22 60%) fixed; color:var(--creme); font-family:'Manrope',-apple-system,sans-serif; }
+  [hidden]{ display:none !important; }
+  .barre{ display:flex; align-items:center; gap:10px; padding:12px 16px; }
+  .marque{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:#fff; text-decoration:none; margin-right:auto; }
+  .pastille{ font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; background:var(--verre); border:1px solid var(--bord); white-space:nowrap; }
+  .pastille.quantique{ border-color:rgba(95,224,200,.7); color:#bff5e3; }
+  .pastille.panne{ border-color:#ff9f43; color:#ffd2a6; animation:clignote 1.1s ease-in-out infinite; }
+  @keyframes clignote{ 50%{ opacity:.35; } }
+  main{ max-width:1280px; margin:0 auto; padding:0 16px 40px; }
+  h1{ font-family:'Cormorant Garamond',serif; font-size:clamp(30px,5vw,44px); margin:4px 0 4px; line-height:1.05; }
+  h1 em{ background:var(--degrade); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h2{ font-size:15px; letter-spacing:.08em; text-transform:uppercase; color:var(--lavande); margin:0 0 10px; }
+  p{ line-height:1.5; margin:0 0 10px; }
+  .doux{ color:rgba(247,245,255,.72); font-size:14px; }
+  .grille{ display:grid; grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr); gap:16px; align-items:start; margin-top:14px; }
+  @media (max-width:900px){ .grille{ grid-template-columns:1fr; } }
+  .carte{ background:var(--verre); border:1px solid var(--bord); border-radius:20px; padding:16px; backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .ecran-cadre{ position:relative; border-radius:14px; overflow:hidden; background:#000; aspect-ratio:16/9; }
+  #ecran{ width:100%; height:100%; display:block; }
+  #spectre{ width:100%; height:90px; display:block; border-radius:10px; background:#05060f; margin-top:10px; }
+  .transport{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+  button, .btn{ font:inherit; cursor:pointer; border:0; border-radius:999px; padding:10px 16px; font-weight:700; font-size:15px; background:var(--degrade); color:#1c1238; }
+  button.secondaire, .btn.secondaire{ background:transparent; color:var(--creme); border:1px solid var(--bord); font-weight:600; }
+  button.actif{ box-shadow:0 0 0 2px #ff9bb8 inset; }
+  button.rec{ background:#ff5c7a; color:#fff; }
+  button.rec.enreg{ animation:clignote 1.2s infinite; }
+  button:disabled{ opacity:.45; cursor:default; }
+  #chrono{ font-variant-numeric:tabular-nums; font-weight:700; margin-left:auto; }
+  .onglets{ display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .onglets button{ padding:8px 12px; font-size:14px; }
+  .reglage{ margin:10px 0; }
+  .reglage label{ display:flex; justify-content:space-between; font-size:14px; margin-bottom:4px; }
+  .reglage label span{ color:rgba(247,245,255,.6); font-size:12px; }
+  input[type=range]{ width:100%; accent-color:#ff9bb8; }
+  .choix{ display:flex; align-items:center; gap:8px; font-size:14px; margin:6px 0; cursor:pointer; }
+  .choix input{ accent-color:#ff9bb8; width:16px; height:16px; }
+  select, input[type=text]{ font:inherit; background:#1b2048; color:var(--creme); border:1px solid var(--bord); border-radius:10px; padding:8px 10px; width:100%; }
+  .bloc{ border-top:1px solid rgba(255,255,255,.08); padding-top:10px; margin-top:12px; }
+  .bloc:first-child{ border-top:0; padding-top:0; margin-top:0; }
+  .journal{ max-height:220px; overflow:auto; font-size:13px; font-variant-numeric:tabular-nums; }
+  .journal div{ padding:4px 0; border-bottom:1px solid rgba(255,255,255,.06); cursor:pointer; }
+  .journal b{ color:var(--peche); }
+  .galerie{ display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; margin-top:8px; }
+  .galerie figure{ margin:0; position:relative; }
+  .galerie img{ width:100%; border-radius:8px; display:block; cursor:zoom-in; }
+  .galerie figcaption{ font-size:11px; color:rgba(247,245,255,.6); }
+  video#relecture{ width:100%; border-radius:12px; background:#000; display:block; }
+  .modal{ position:fixed; inset:0; background:rgba(6,8,24,.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; backdrop-filter:blur(4px); }
+  .modal .carte{ width:min(560px,100%); max-height:90vh; overflow:auto; }
+  .modal img{ max-width:100%; border-radius:10px; }
+  .mot-flash-inutilise{ position:absolute; left:50%; bottom:14%; transform:translateX(-50%); font-family:'Cormorant Garamond',serif; font-size:clamp(26px,5vw,48px); font-weight:700; color:#fff; text-shadow:0 2px 16px rgba(0,0,0,.9); pointer-events:none; opacity:0; transition:opacity .4s; }
+  .mot-flash.vu{ opacity:1; }
+  .aide{ font-size:12px; color:rgba(247,245,255,.55); margin-top:6px; }
+  kbd{ font:inherit; font-size:11px; border:1px solid var(--bord); border-radius:5px; padding:1px 5px; }
+  .code-ligne{ display:flex; gap:8px; } .code-ligne input{ text-transform:uppercase; }
+</style>
+</head>
+<body>
+<div class="barre">
+  <a class="marque" href="https://psycho-intuition.fr">Psycho-Intuition</a>
+  <span class="pastille" id="pastille">Hasard de l’ordinateur</span>
+</div>
+<main>
+  <h1>Studio de <em>transcommunication</em></h1>
+  <p class="doux">Des sources de bruit, de voix fragmentées et d’images où chercher des voix et des formes ; un enregistrement pour réécouter et revoir ; une écoute à l’aveugle pour comparer ce que chacun·e perçoit.</p>
+
+  <div class="grille">
+    <section class="carte">
+      <div class="ecran-cadre"><canvas id="ecran" width="1280" height="720"></canvas></div>
+      <canvas id="spectre" width="1200" height="180" aria-label="Spectrogramme du son"></canvas>
+      <div class="transport">
+        <button id="b-sources" type="button">Lancer les sources</button>
+        <button id="b-rec" class="rec" type="button" disabled>● Enregistrer</button>
+        <button id="b-entendu" class="secondaire" type="button" disabled title="Touche A">J’ai entendu <kbd>A</kbd></button>
+        <button id="b-vu" class="secondaire" type="button" disabled title="Touche V">J’ai vu <kbd>V</kbd></button>
+        <button id="b-capture" class="secondaire" type="button" title="Touche C">Capturer l’image <kbd>C</kbd></button>
+        <span id="chrono">00:00</span>
+      </div>
+      <div class="bloc" id="bloc-relecture" hidden>
+        <h2>Réécoute et revoir</h2>
+        <video id="relecture" controls playsinline></video>
+        <div class="transport">
+          <select id="vitesse" style="width:auto"><option value="0.25">× 0,25</option><option value="0.5">× 0,5</option><option value="0.75">× 0,75</option><option value="1" selected>× 1</option><option value="1.5">× 1,5</option></select>
+          <button class="secondaire" id="b-img-moins" type="button" title="Image précédente">◀ image</button>
+          <button class="secondaire" id="b-img-plus" type="button" title="Image suivante">image ▶</button>
+          <button class="secondaire" id="b-voixbande" type="button">Filtre voix</button>
+          <button class="secondaire" id="b-envers" type="button">Écouter à l’envers (5 s)</button>
+          <button class="secondaire" id="b-boucle" type="button">Boucle 4 s</button>
+          <button class="secondaire" id="b-repere-ici" type="button">Repère ici</button>
+          <a class="btn secondaire" id="b-telecharger" download="studio-tci.webm">Télécharger</a>
+        </div>
+        <p class="aide">Les filtres d’image de l’onglet « Image » s’appliquent aussi à la vidéo enregistrée.</p>
+      </div>
+    </section>
+
+    <aside class="carte">
+      <div class="onglets" role="tablist">
+        <button type="button" data-onglet="son" class="actif">Son</button>
+        <button type="button" data-onglet="image" class="secondaire">Image</button>
+        <button type="button" data-onglet="seance" class="secondaire">Séance</button>
+        <button type="button" data-onglet="reperes" class="secondaire">Repères</button>
+      </div>
+
+      <div data-panneau="son">
+        <div class="bloc">
+          <h2>Bruits de fond</h2>
+          <div class="reglage"><label>Bruit blanc <span id="v-blanc">0</span></label><input type="range" id="blanc" min="0" max="100" value="0"></div>
+          <div class="reglage"><label>Bruit rose (plus doux) <span id="v-rose">25</span></label><input type="range" id="rose" min="0" max="100" value="25"></div>
+          <div class="reglage"><label>Bruit brun (grave, comme un souffle) <span id="v-brun">0</span></label><input type="range" id="brun" min="0" max="100" value="0"></div>
+        </div>
+        <div class="bloc">
+          <h2>Matières vocales</h2>
+          <div class="reglage"><label>Bruit vocal (chuchotement sans mots) <span id="v-murmure">40</span></label><input type="range" id="murmure" min="0" max="100" value="40"></div>
+          <div class="reglage"><label>Voix fragmentée (syllabes synthétiques) <span id="v-voix">0</span></label><input type="range" id="voix" min="0" max="100" value="0"></div>
+          <div class="reglage"><label>Débit des fragments <span id="v-debit">50</span></label><input type="range" id="debit" min="0" max="100" value="50"></div>
+        </div>
+        <div class="bloc">
+          <h2>Mots tirés au hasard</h2>
+          <label class="choix"><input type="checkbox" id="mots"> Tirer des mots dans un dictionnaire</label>
+          <div class="reglage"><label>Un tirage toutes les <span id="v-rythme">10 s</span></label><input type="range" id="rythme" min="3" max="30" value="10"></div>
+          <label class="choix"><input type="checkbox" id="mots-ecran" checked> Afficher les mots sur l’image</label>
+          <label class="choix"><input type="checkbox" id="mots-voix"> Les prononcer (voix de l’appareil, non enregistrée)</label>
+        </div>
+        <div class="bloc">
+          <h2>Micro</h2>
+          <button class="secondaire" id="b-micro" type="button">Activer le micro</button>
+          <div class="reglage"><label>Niveau du micro dans l’enregistrement <span id="v-micgain">80</span></label><input type="range" id="micgain" min="0" max="150" value="80"></div>
+          <p class="aide">Le micro capte la pièce pendant que les sources jouent. Il n’est pas renvoyé dans les haut-parleurs, pour éviter l’effet Larsen. Un casque permet d’écouter sans que le micro réenregistre les sources.</p>
+        </div>
+      </div>
+
+      <div data-panneau="image" hidden>
+        <div class="bloc">
+          <h2>Source d’image</h2>
+          <label class="choix"><input type="radio" name="visuel" value="aucun"> Aucune</label>
+          <label class="choix"><input type="radio" name="visuel" value="neige" checked> Neige (bruit vidéo)</label>
+          <label class="choix"><input type="radio" name="visuel" value="nuees"> Nuées (brume, eau, fumée)</label>
+          <label class="choix"><input type="radio" name="visuel" value="retro"> Rétroaction (boucle vidéo)</label>
+          <label class="choix"><input type="radio" name="visuel" value="camera"> Caméra seule</label>
+          <button class="secondaire" id="b-camera" type="button" style="margin-top:6px">Activer la caméra</button>
+          <p class="aide">La rétroaction reprend la méthode de Klaus Schreiber : l’image se filme elle-même et se répète en boucle. Avec la caméra, l’image de la pièce s’y mêle ; sans caméra, c’est la neige qui tourne en boucle.</p>
+        </div>
+        <div class="bloc">
+          <div class="reglage"><label>Grain <span id="v-grain">2</span></label><input type="range" id="grain" min="1" max="12" value="2"></div>
+          <div class="reglage"><label>Vitesse <span id="v-vitesse-img">50</span></label><input type="range" id="vitesse-img" min="1" max="100" value="50"></div>
+          <div class="reglage"><label>Teinte</label><select id="teinte"><option value="gris">Gris</option><option value="sepia">Sépia</option><option value="bleu">Bleu nuit</option><option value="vert">Vert</option></select></div>
+        </div>
+        <div class="bloc">
+          <h2>Filtres pour révéler des formes</h2>
+          <div class="reglage"><label>Contraste <span id="v-contraste">100</span></label><input type="range" id="contraste" min="50" max="300" value="100"></div>
+          <div class="reglage"><label>Luminosité <span id="v-lumiere">100</span></label><input type="range" id="lumiere" min="40" max="200" value="100"></div>
+          <div class="reglage"><label>Flou <span id="v-flou">0</span></label><input type="range" id="flou" min="0" max="6" value="0" step="0.5"></div>
+          <label class="choix"><input type="checkbox" id="negatif"> Négatif</label>
+        </div>
+        <div class="bloc">
+          <h2>Images capturées</h2>
+          <div class="galerie" id="galerie"></div>
+        </div>
+      </div>
+
+      <div data-panneau="seance" hidden>
+        <div class="bloc">
+          <h2>Source du hasard</h2>
+          <p class="doux" id="explication-source"></p>
+          <div class="code-ligne"><input type="text" id="code" placeholder="Code d’accès quantique" autocomplete="off"><button class="secondaire" id="b-code" type="button">Valider</button></div>
+          <p class="aide" id="etat-code"></p>
+        </div>
+        <div class="bloc">
+          <h2>Journal de la séance</h2>
+          <p class="aide">Mots tirés, repères « entendu » et « vu », captures. Clique sur une ligne pour y revenir dans l’enregistrement.</p>
+          <div class="journal" id="journal"></div>
+          <div class="transport"><button class="secondaire" id="b-exporter" type="button">Exporter le journal</button></div>
+        </div>
+      </div>
+
+      <div data-panneau="reperes" hidden>
+        <div class="bloc">
+          <h2>Repères</h2>
+          <p>La transcommunication instrumentale cherche des voix ou des images dans des enregistrements et des signaux. Friedrich Jürgenson dit avoir entendu des voix en enregistrant des chants d’oiseaux en 1959 ; Konstantin Raudive en a recueilli des milliers dans les années 1960 ; dans les années 1980, Klaus Schreiber a exploré les images de rétroaction vidéo.</p>
+          <p>Notre perception cherche naturellement des voix dans le bruit et des visages dans les formes : c’est la paréidolie, auditive ou visuelle. Elle fait partie de l’expérience, et l’on peut en tenir compte sans se priver d’explorer.</p>
+          <p><b>L’écoute à l’aveugle</b> aide à faire la part des choses : chacun·e note ce qu’il ou elle entend dans un extrait, sans rien en dire aux autres, puis on compare. Une perception partagée sans concertation est plus parlante qu’une perception suggérée.</p>
+          <p class="doux">Les fragments de voix et les mots sont tirés par le générateur choisi dans l’onglet « Séance » : quantique de l’ANU avec un code d’accès, sinon le hasard de l’ordinateur.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div class="modal" id="modal" hidden><div class="carte" id="modal-contenu"></div></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s) => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); };
+
+  // ---------- Hasard : générateur quantique de l'ANU (avec code) ou ordinateur ----------
+  const H = {
+    code: '', anu: false, panne: false, tampon: [], enCours: null,
+    nom() { return this.anu && !this.panne ? 'Générateur quantique (ANU)' : this.anu ? 'Hasard de l’ordinateur (ANU indisponible)' : 'Hasard de l’ordinateur'; },
+    async verifier() {
+      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anu = !!(j.ready && j.code && j.code.ok); this.etat = j.code; } catch { this.anu = false; this.etat = null; }
+      this.panne = false; maj();
+    },
+    async remplir() {
+      if (this.enCours) return this.enCours;
+      this.enCours = (async () => {
+        const r = await fetch('/api/qrng?n=1024&code=' + encodeURIComponent(this.code), { cache: 'no-store' });
+        if (!r.ok) throw new Error('anu');
+        const j = await r.json(); for (const v of j.data) for (let b = 15; b >= 0; b--) this.tampon.push((v >> b) & 1);
+        if (this.etat && j.reste != null) { this.etat.reste = j.reste; majCode(); }
+      })().finally(() => { this.enCours = null; });
+      return this.enCours;
+    },
+    async bits(n) {
+      if (this.anu && !this.panne) {
+        try { if (this.tampon.length < n) await this.remplir(); return this.tampon.splice(0, n); }
+        catch { this.panne = true; maj(); }
+      }
+      const a = new Uint8Array(Math.ceil(n / 8)); crypto.getRandomValues(a); const out = [];
+      for (const o of a) for (let b = 7; b >= 0 && out.length < n; b--) out.push((o >> b) & 1); return out;
+    },
+    async entier(k) { const nb = Math.max(1, Math.ceil(Math.log2(k))); for (;;) { const b = await this.bits(nb); let v = 0; for (const x of b) v = v * 2 + x; if (v < k) return v; } },
+    async reel() { const b = await this.bits(16); let v = 0; for (const x of b) v = v * 2 + x; return v / 65536; },
+  };
+  function maj() {
+    const p = $('pastille'); p.textContent = H.nom(); p.classList.toggle('quantique', H.anu && !H.panne); p.classList.toggle('panne', H.anu && H.panne);
+    $('explication-source').textContent = H.anu ? 'Les fragments, les mots et les images sont tirés par le générateur quantique de l’ANU (Université nationale australienne). Une requête alimente plusieurs minutes de séance.' : 'Les fragments, les mots et les images sont tirés par le hasard de l’ordinateur. Avec un code d’accès, le studio utilise le générateur quantique de l’ANU.';
+  }
+  const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé tous ses essais.' };
+  function majCode() { const e = H.etat, el = $('etat-code'); if (!H.code) { el.textContent = ''; return; } el.textContent = e && e.ok ? 'Code valable : générateur quantique activé' + (e.reste != null ? ` · ${e.reste} requête${e.reste > 1 ? 's' : ''} restante${e.reste > 1 ? 's' : ''}` : '') + '.' : (e ? RAISONS[e.raison] || 'Code non valable.' : 'Vérification impossible.'); }
+  async function validerCode() { H.code = $('code').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); try { H.code ? localStorage.setItem('pi_intention_code', H.code) : localStorage.removeItem('pi_intention_code'); } catch { } H.tampon = []; await H.verifier(); majCode(); }
+
+  // ---------- Journal de séance ----------
+  const journal = [], galerie = [];
+  let t0Seance = null, t0Enreg = null;
+  const tSeance = () => t0Seance ? (performance.now() - t0Seance) / 1000 : 0;
+  const tEnreg = () => t0Enreg ? (performance.now() - t0Enreg) / 1000 : null;
+  function noter(type, texte) {
+    const e = { type, texte, t: tSeance(), tv: tEnreg() }; journal.push(e);
+    const d = document.createElement('div'); d.innerHTML = `<b>${fmt(e.t)}</b> · ${{ mot: 'Mot', entendu: 'Entendu', vu: 'Vu', capture: 'Capture', repere: 'Repère' }[type]}${texte ? ' : ' + texte.replace(/</g, '&lt;') : ''}${e.tv != null ? ' · <span style="opacity:.6">enreg. ' + fmt(e.tv) + '</span>' : ''}`;
+    d.addEventListener('click', () => { if (e.tv != null && relecture.src) { relecture.currentTime = Math.max(0, e.tv - 2); relecture.play(); } });
+    $('journal').prepend(d);
+    return e;
+  }
+
+  // ---------- Audio ----------
+  let ctx = null, maitre, analyseur, versEnreg, micGain = null, micFlux = null;
+  const sources = {};
+  function bruitBuffer(type) {
+    const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
+      if (type === 'blanc') d[i] = w * .5;
+      else if (type === 'rose') { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; }
+      else { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; } }
+    return buf;
+  }
+  function boucle(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; return s; }
+  function initAudio() {
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    maitre = ctx.createGain(); maitre.gain.value = .9;
+    analyseur = ctx.createAnalyser(); analyseur.fftSize = 1024; analyseur.smoothingTimeConstant = .2;
+    versEnreg = ctx.createMediaStreamDestination();
+    maitre.connect(ctx.destination); maitre.connect(analyseur); maitre.connect(versEnreg);
+    for (const c of ['blanc', 'rose', 'brun']) { const s = boucle(bruitBuffer(c)), g = ctx.createGain(); g.gain.value = 0; s.connect(g); g.connect(maitre); s.start(); sources[c] = g; }
+    // Matières vocales : banque de trois formants (F1, F2, F3), alimentée par un souffle (bruit vocal)
+    // ou par une vibration de cordes vocales (voix fragmentée), qui change de voyelle au hasard.
+    const souffle = boucle(bruitBuffer('blanc')); souffle.start();
+    const glotte = ctx.createOscillator(); glotte.type = 'sawtooth'; glotte.frequency.value = 150; glotte.start();
+    sources.murmure = banque(souffle, [9, 11, 13], 2.2); sources.voix = banque(glotte, [7, 9, 11], .9);
+    sources.voix.glotte = glotte;
+    // consonnes : petits souffles aigus
+    const sifflant = boucle(bruitBuffer('blanc')); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500; const cg = ctx.createGain(); cg.gain.value = 0;
+    sifflant.connect(hp); hp.connect(cg); cg.connect(maitre); sifflant.start(); sources.consonne = { gain: cg, filtre: hp };
+    appliquerVolumes();
+  }
+  function banque(source, qs, niveau) {
+    const sortie = ctx.createGain(); sortie.gain.value = 0; const volume = ctx.createGain(); volume.gain.value = 0;
+    const filtres = qs.map((q, i) => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.value = [500, 1500, 2500][i]; const g = ctx.createGain(); g.gain.value = [1, .55, .3][i] * niveau; source.connect(f); f.connect(g); g.connect(sortie); return f; });
+    sortie.connect(volume); volume.connect(maitre);
+    return { sortie, volume, filtres };
+  }
+  const VOYELLES = [[800, 1300, 2600], [400, 2000, 2600], [550, 1800, 2500], [280, 2250, 2900], [450, 800, 2400], [320, 800, 2300], [300, 1750, 2200], [400, 1450, 2300], [600, 1000, 2500], [450, 750, 2400], [650, 1600, 2500]];
+  const vol = (id) => Math.pow(+$(id).value / 100, 1.6);
+  function appliquerVolumes() {
+    if (!ctx) return; const t = ctx.currentTime;
+    for (const c of ['blanc', 'rose', 'brun']) sources[c].gain.setTargetAtTime(vol(c) * .7, t, .1);
+    sources.murmure.volume.gain.setTargetAtTime(vol('murmure'), t, .1);
+    sources.voix.volume.gain.setTargetAtTime(vol('voix') * .6, t, .1);
+  }
+  let actif = false;
+  // Fragments : à chaque pas, le hasard choisit une voyelle, une durée, un silence ou une consonne.
+  async function fragments() {
+    while (actif) {
+      const debit = +$('debit').value / 100, t = ctx.currentTime;
+      const v = VOYELLES[await H.entier(VOYELLES.length)], duree = (70 + (await H.entier(16)) * (14 - debit * 9)) / 1000;
+      const parle = (await H.entier(4)) > 0, consonne = (await H.entier(4)) === 0;
+      for (const b of [sources.murmure, sources.voix]) { b.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * (.94 + Math.random() * .12), t, .015)); b.sortie.gain.setTargetAtTime(parle ? 1 : 0, t, parle ? .02 : .04); }
+      sources.voix.glotte.frequency.setTargetAtTime(110 + (await H.entier(8)) * 14, t, .05);
+      if (consonne) { sources.consonne.filtre.frequency.setValueAtTime(2500 + (await H.entier(6)) * 700, t); const g = sources.consonne.gain.gain; const niv = .05 * (vol('murmure') + vol('voix')); g.setValueAtTime(0, t); g.linearRampToValueAtTime(niv, t + .01); g.linearRampToValueAtTime(0, t + .05); }
+      await new Promise((r) => setTimeout(r, duree * 1000));
+    }
+  }
+  // Mots tirés au hasard (à la manière de l'Ovilus) dans un petit dictionnaire français.
+  const MOTS = ('oui non peut-être ici là-bas maintenant demain hier toujours jamais encore merci pardon bonjour adieu aide écoute regarde attends viens reste pars ' +
+    'maison porte fenêtre jardin arbre fleur rivière mer montagne forêt chemin pont route ville village église école lumière ombre nuit jour soleil lune étoile ciel nuage pluie neige vent feu eau terre pierre ' +
+    'mère père enfant fille fils frère sœur ami amie femme homme grand-mère grand-père bébé famille voisin chat chien oiseau cheval papillon ' +
+    'amour paix joie peur colère tristesse espoir confiance pardon secret promesse rêve souvenir message signe voix chant musique silence prière ange âme esprit corps cœur ' +
+    'main yeux bouche tête nom lettre clé livre photo bague collier robe chapeau manteau table chaise lit miroir bougie horloge téléphone voiture train bateau avion ' +
+    'rouge bleu vert jaune blanc noir doré violet rose gris ' +
+    'un deux trois quatre cinq six sept huit neuf dix vingt cent mille ' +
+    'janvier février mars avril mai juin juillet août septembre octobre novembre décembre lundi mardi mercredi jeudi vendredi samedi dimanche printemps été automne hiver ' +
+    'Marie Jean Pierre Paul Louis Anne Jeanne Jacques Michel Claude Rose Lucie Henri Marcel Suzanne Paris Lyon ' +
+    'partir revenir rester aimer pleurer rire chanter danser dormir marcher parler écrire lire chercher trouver perdre donner recevoir ouvrir fermer guérir naître vivre mourir ' +
+    'doucement vite loin près haut bas dedans dehors avant après ensemble seul content fatigué tranquille calme froid chaud lourd léger ').trim().split(/\s+/);
+  let flashTimer = null, motAffiche = '', motDepuis = 0;
+  async function tirageMots() {
+    while (actif && $('mots').checked) {
+      await new Promise((r) => setTimeout(r, (+$('rythme').value * 1000) * (.6 + Math.random() * .8)));
+      if (!actif || !$('mots').checked) break;
+      const mot = MOTS[await H.entier(MOTS.length)];
+      noter('mot', mot);
+      motAffiche = $('mots-ecran').checked ? mot : ''; motDepuis = performance.now();
+      if ($('mots-voix').checked && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(mot); u.lang = 'fr-FR'; u.rate = .9; speechSynthesis.speak(u); }
+    }
+  }
+  async function activerMicro() {
+    initAudio();
+    try {
+      micFlux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const src = ctx.createMediaStreamSource(micFlux); micGain = ctx.createGain(); micGain.gain.value = +$('micgain').value / 100;
+      src.connect(micGain); micGain.connect(analyseur); micGain.connect(versEnreg);
+      $('b-micro').textContent = 'Micro activé'; $('b-micro').disabled = true;
+    } catch { alert('Le micro n’est pas accessible : vérifie l’autorisation du navigateur.'); }
+  }
+
+  // ---------- Image ----------
+  const ecran = $('ecran'), g = ecran.getContext('2d');
+  const bas = document.createElement('canvas'), gb = bas.getContext('2d');
+  const prec = document.createElement('canvas'), gp = prec.getContext('2d');
+  let video = null, graine = 1, derive = [0.3, 0.1], nuageT = 0;
+  const TEINTES = { gris: [1, 1, 1], sepia: [1.08, .92, .72], bleu: [.7, .85, 1.15], vert: [.75, 1.1, .8] };
+  async function activerCamera() {
+    try {
+      const flux = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360 } });
+      video = document.createElement('video'); video.srcObject = flux; video.muted = true; video.playsInline = true; await video.play();
+      $('b-camera').textContent = 'Caméra activée'; $('b-camera').disabled = true;
+    } catch { alert('La caméra n’est pas accessible : vérifie l’autorisation du navigateur.'); }
+  }
+  // Le hasard choisit régulièrement la graine de la neige et la dérive des nuées.
+  async function hasardImage() {
+    while (actif) {
+      graine = ((await H.entier(65536)) << 16 | (await H.entier(65536))) >>> 0 || 1;
+      derive = [((await H.reel()) - .5) * .8, ((await H.reel()) - .5) * .8];
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  }
+  function xorshift(s) { return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
+  // bruit de valeur lissé pour les nuées
+  const PERM = (() => { const p = Array.from({ length: 256 }, (_, i) => i); let s = 12345; for (let i = 255; i > 0; i--) { s = (s * 1103515245 + 12345) >>> 0; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } return p.concat(p); })();
+  function vbruit(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, h = (a, b) => PERM[(PERM[(a & 255)] + (b & 255)) & 511] / 255;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf); return (h(xi, yi) * (1 - u) + h(xi + 1, yi) * u) * (1 - v) + (h(xi, yi + 1) * (1 - u) + h(xi + 1, yi + 1) * u) * v; }
+  let derniere = 0;
+  function dessiner(ts) {
+    requestAnimationFrame(dessiner);
+    const mode = document.querySelector('input[name=visuel]:checked').value, vitesse = +$('vitesse-img').value / 100;
+    const W = ecran.width, Hh = ecran.height, grain = +$('grain').value, tint = TEINTES[$('teinte').value];
+    const dt = Math.min(.1, (ts - derniere) / 1000); derniere = ts;
+    if (!actif && mode !== 'camera' && !motAffiche) { if (!dessiner.repos) { g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(247,245,255,.55)'; g.font = '28px Manrope, sans-serif'; g.textAlign = 'center'; g.fillText('Lance les sources pour commencer', W / 2, Hh / 2); dessiner.repos = true; } dessinerSpectre(); return; }
+    dessiner.repos = false;
+    g.filter = `contrast(${$('contraste').value}%) brightness(${$('lumiere').value}%) blur(${$('flou').value}px)${$('negatif').checked ? ' invert(1)' : ''}`;
+    if (mode === 'aucun') { g.filter = 'none'; g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); }
+    else if (mode === 'neige' || (mode === 'retro' && !video)) {
+      const lw = Math.max(32, Math.round(W / (grain * 1.5))), lh = Math.round(lw * Hh / W);
+      if (bas.width !== lw) { bas.width = lw; bas.height = lh; }
+      if (Math.random() < .25 + vitesse * .75) { const img = gb.createImageData(lw, lh), d = img.data, r = xorshift((graine ^ (ts * 1000)) >>> 0 || 7);
+        for (let i = 0; i < d.length; i += 4) { const v = r() * 255; d[i] = v * tint[0]; d[i + 1] = v * tint[1]; d[i + 2] = v * tint[2]; d[i + 3] = 255; } gb.putImageData(img, 0, 0); }
+      if (mode === 'retro') retro(W, Hh, bas); else { g.imageSmoothingEnabled = grain > 6; g.drawImage(bas, 0, 0, W, Hh); }
+    } else if (mode === 'nuees') {
+      const lw = 160, lh = 90; if (bas.width !== lw) { bas.width = lw; bas.height = lh; }
+      nuageT += dt * (.15 + vitesse * .9); const img = gb.createImageData(lw, lh), d = img.data, ox = derive[0] * nuageT * 4, oy = derive[1] * nuageT * 4, ech = .02 + grain * .006;
+      for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) { let v = 0, a = .5, f = 1; for (let o = 0; o < 4; o++) { v += a * vbruit((x * ech * f) + ox * f + nuageT * .3 * o, (y * ech * f) + oy * f - nuageT * .2 * o); a *= .5; f *= 2.03; }
+        v = Math.max(0, Math.min(1, (v - .25) * 1.6)) * 255; const i = (y * lw + x) * 4; d[i] = v * tint[0]; d[i + 1] = v * tint[1]; d[i + 2] = v * tint[2]; d[i + 3] = 255; }
+      gb.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(bas, 0, 0, W, Hh);
+    } else if (mode === 'retro') { retro(W, Hh, video); }
+    else if (mode === 'camera') { if (video) g.drawImage(video, 0, 0, W, Hh); else { g.filter = 'none'; g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(247,245,255,.6)'; g.font = '28px Manrope, sans-serif'; g.textAlign = 'center'; g.fillText('Active la caméra dans l’onglet « Image »', W / 2, Hh / 2); } }
+    g.filter = 'none';
+    if (motAffiche && performance.now() - motDepuis < 2600) { g.save(); g.globalAlpha = Math.min(1, (2600 - (performance.now() - motDepuis)) / 600); g.font = '700 64px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 18; g.fillText(motAffiche, W / 2, Hh * .86); g.restore(); }
+    dessinerSpectre();
+  }
+  // Rétroaction : l'image précédente, légèrement agrandie et tournée, se mêle à la nouvelle.
+  function retro(W, Hh, source) {
+    if (prec.width !== W) { prec.width = W; prec.height = Hh; }
+    gp.drawImage(ecran, 0, 0);
+    const vitesse = +$('vitesse-img').value / 100;
+    g.save(); g.filter = 'none'; g.translate(W / 2, Hh / 2); g.rotate((.004 + vitesse * .012) * (derive[0] >= 0 ? 1 : -1)); g.scale(1.01 + vitesse * .02, 1.01 + vitesse * .02); g.globalAlpha = .9; g.drawImage(prec, -W / 2, -Hh / 2); g.restore();
+    g.globalAlpha = .18 + (1 - vitesse) * .1; g.imageSmoothingEnabled = true; g.drawImage(source, 0, 0, W, Hh); g.globalAlpha = 1;
+  }
+  const spectre = $('spectre'), gs = spectre.getContext('2d'); let freq = null;
+  function dessinerSpectre() {
+    if (!analyseur) return; if (!freq) freq = new Uint8Array(analyseur.frequencyBinCount);
+    analyseur.getByteFrequencyData(freq);
+    gs.drawImage(spectre, -2, 0); const h = spectre.height, n = Math.floor(freq.length * .45);
+    for (let y = 0; y < h; y++) { const v = freq[Math.floor((1 - y / h) * n)] / 255; gs.fillStyle = `hsl(${260 - v * 220},80%,${v * 62}%)`; gs.fillRect(spectre.width - 2, y, 2, 1); }
+  }
+  requestAnimationFrame(dessiner);
+
+  function capturer() {
+    const url = ecran.toDataURL('image/jpeg', .92), t = tSeance(); const e = noter('capture', ''); galerie.push({ url, t });
+    const f = document.createElement('figure'); f.innerHTML = `<img src="${url}" alt="Capture à ${fmt(t)}"><figcaption>${fmt(t)}</figcaption>`;
+    f.querySelector('img').addEventListener('click', () => ouvrir(`<h2>Capture à ${fmt(t)}</h2><img src="${url}" alt=""><div class="transport"><a class="btn" href="${url}" download="capture-${fmt(t).replace(':', 'h')}.jpg">Télécharger</a><button class="secondaire" data-fermer type="button">Fermer</button></div>`));
+    $('galerie').prepend(f);
+    if (document.querySelector('[data-panneau="image"]').hidden) { const b = $('b-capture'); b.textContent = 'Image capturée ✓'; setTimeout(() => { b.innerHTML = 'Capturer l’image <kbd>C</kbd>'; }, 1200); }
+  }
+
+  // ---------- Enregistrement ----------
+  let enregistreur = null, morceaux = [], chronoTimer = null;
+  function typeVideo() { for (const t of ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; return ''; }
+  function demarrerEnreg() {
+    const flux = new MediaStream([...ecran.captureStream(30).getVideoTracks(), ...versEnreg.stream.getAudioTracks()]);
+    const type = typeVideo(); morceaux = [];
+    try { enregistreur = new MediaRecorder(flux, type ? { mimeType: type, videoBitsPerSecond: 3e6 } : undefined); } catch { alert('L’enregistrement n’est pas possible sur ce navigateur.'); return; }
+    enregistreur.ondataavailable = (e) => { if (e.data.size) morceaux.push(e.data); };
+    enregistreur.onstop = () => {
+      const blob = new Blob(morceaux, { type: enregistreur.mimeType || 'video/webm' }), url = URL.createObjectURL(blob);
+      relecture.src = url; $('b-telecharger').href = url; $('b-telecharger').download = 'studio-tci.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'); dernierBlob = blob; tampAudio = null;
+      $('bloc-relecture').hidden = false; $('b-rec').textContent = '● Nouvel enregistrement'; $('b-rec').classList.remove('enreg');
+    };
+    enregistreur.start(1000); t0Enreg = performance.now();
+    $('b-rec').textContent = '■ Arrêter l’enregistrement'; $('b-rec').classList.add('enreg');
+  }
+  function arreterEnreg() { if (enregistreur && enregistreur.state !== 'inactive') enregistreur.stop(); t0Enreg = null; }
+
+  // ---------- Réécoute ----------
+  const relecture = $('relecture');
+  relecture.addEventListener('loadedmetadata', () => { if (relecture.duration === Infinity) { const remettre = () => { relecture.removeEventListener('timeupdate', remettre); relecture.currentTime = 0; }; relecture.addEventListener('timeupdate', remettre); relecture.currentTime = 1e101; } });
+  let dernierBlob = null, tampAudio = null, boucleActive = false, boucleDebut = 0, filtreVoix = null;
+  $('vitesse').addEventListener('change', () => { relecture.playbackRate = +$('vitesse').value; relecture.preservesPitch = false; });
+  $('b-img-moins').addEventListener('click', () => { relecture.pause(); relecture.currentTime = Math.max(0, relecture.currentTime - 1 / 30); });
+  $('b-img-plus').addEventListener('click', () => { relecture.pause(); relecture.currentTime += 1 / 30; });
+  $('b-boucle').addEventListener('click', () => { boucleActive = !boucleActive; boucleDebut = Math.max(0, relecture.currentTime - 2); $('b-boucle').classList.toggle('actif', boucleActive); if (boucleActive) { relecture.currentTime = boucleDebut; relecture.play(); } });
+  relecture.addEventListener('timeupdate', () => { if (boucleActive && relecture.currentTime > boucleDebut + 4) relecture.currentTime = boucleDebut; });
+  $('b-repere-ici').addEventListener('click', () => { const e = noter('repere', 'en réécoute'); e.tv = relecture.currentTime; });
+  $('b-voixbande').addEventListener('click', () => {
+    initAudio();
+    if (!filtreVoix) { const src = ctx.createMediaElementSource(relecture), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300; lp.type = 'lowpass'; lp.frequency.value = 3400; filtreVoix = { src, hp, lp, on: false }; src.connect(ctx.destination); }
+    const f = filtreVoix; f.src.disconnect(); f.hp.disconnect(); f.lp.disconnect(); f.on = !f.on;
+    if (f.on) { f.src.connect(f.hp); f.hp.connect(f.lp); f.lp.connect(ctx.destination); } else f.src.connect(ctx.destination);
+    $('b-voixbande').classList.toggle('actif', f.on);
+  });
+  $('b-envers').addEventListener('click', async () => {
+    if (!dernierBlob) return; initAudio(); const b = $('b-envers'); b.disabled = true; b.textContent = 'Préparation…';
+    try {
+      if (!tampAudio) tampAudio = await ctx.decodeAudioData(await dernierBlob.arrayBuffer());
+      const fin = Math.min(tampAudio.duration, relecture.currentTime + .5), debut = Math.max(0, fin - 5), sr = tampAudio.sampleRate, n = Math.floor((fin - debut) * sr);
+      const inv = ctx.createBuffer(tampAudio.numberOfChannels, n, sr);
+      for (let c = 0; c < tampAudio.numberOfChannels; c++) { const s = tampAudio.getChannelData(c).subarray(Math.floor(debut * sr), Math.floor(debut * sr) + n), dst = inv.getChannelData(c); for (let i = 0; i < n; i++) dst[i] = s[n - 1 - i]; }
+      relecture.pause(); const src = ctx.createBufferSource(); src.buffer = inv; src.playbackRate.value = +$('vitesse').value;
+      if (filtreVoix && filtreVoix.on) src.connect(filtreVoix.hp); else src.connect(ctx.destination); src.start();
+    } catch { alert('Ce navigateur ne permet pas de lire l’enregistrement à l’envers.'); }
+    b.disabled = false; b.textContent = 'Écouter à l’envers (5 s)';
+  });
+  // filtres d'image appliqués aussi à la vidéo enregistrée
+  function filtresVideo() { relecture.style.filter = `contrast(${$('contraste').value}%) brightness(${$('lumiere').value}%) blur(${$('flou').value}px)${$('negatif').checked ? ' invert(1)' : ''}`; }
+
+  // ---------- Écoute à l'aveugle ----------
+  function ouvrir(html) { $('modal-contenu').innerHTML = html; $('modal').hidden = false; for (const b of $('modal').querySelectorAll('[data-fermer]')) b.addEventListener('click', fermer); }
+  function fermer() { $('modal').hidden = true; }
+  $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) fermer(); });
+  function ecouteAveugle(tv) {
+    const reponses = [];
+    const etape = () => ouvrir(`<h2>Écoute à l’aveugle</h2><p class="doux">Extrait de 4 secondes autour de ${fmt(tv)}. Chacun·e écoute, note ce qu’il ou elle entend, valide, puis passe l’écran à la personne suivante, sans rien dire.</p>
+      <div class="transport"><button class="secondaire" id="av-jouer" type="button">▶ Écouter l’extrait</button></div>
+      <p style="margin-top:10px"><b>Personne ${reponses.length + 1}</b></p><input type="text" id="av-texte" placeholder="Ce que j’entends (ou « rien »)">
+      <div class="transport"><button id="av-valider" type="button">Valider et passer</button><button class="secondaire" id="av-reveler" type="button" ${reponses.length ? '' : 'disabled'}>Révéler les ${reponses.length} réponse${reponses.length > 1 ? 's' : ''}</button><button class="secondaire" data-fermer type="button">Fermer</button></div>`);
+    const brancher = () => {
+      $('av-jouer').addEventListener('click', () => { relecture.currentTime = Math.max(0, tv - 2); relecture.play(); setTimeout(() => relecture.pause(), 4000 / (+$('vitesse').value)); });
+      $('av-valider').addEventListener('click', () => { reponses.push($('av-texte').value.trim() || 'rien'); etape(); brancher(); });
+      $('av-reveler').addEventListener('click', () => { ouvrir(`<h2>Ce que chacun·e a entendu</h2>${reponses.map((r, i) => `<p><b>Personne ${i + 1}</b> : ${r.replace(/</g, '&lt;')}</p>`).join('')}<p class="doux">Des perceptions proches, obtenues sans concertation, sont plus parlantes qu’une perception isolée.</p><div class="transport"><button class="secondaire" data-fermer type="button">Fermer</button></div>`); noter('repere', `écoute à l’aveugle à ${fmt(tv)} : ` + reponses.join(' / ')); });
+    };
+    etape(); brancher();
+  }
+
+  // ---------- Commandes ----------
+  async function lancer() {
+    initAudio(); await ctx.resume();
+    if (!actif) {
+      actif = true; t0Seance = t0Seance || performance.now(); fragments(); hasardImage(); if ($('mots').checked) tirageMots();
+      $('b-sources').textContent = 'Arrêter les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu']) $(id).disabled = false;
+      chronoTimer = setInterval(() => { $('chrono').textContent = fmt(tEnreg() ?? tSeance()); }, 250);
+      maitre.gain.setTargetAtTime(.9, ctx.currentTime, .3);
+    } else {
+      actif = false; arreterEnreg(); maitre.gain.setTargetAtTime(0, ctx.currentTime, .2);
+      for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(0, ctx.currentTime, .05);
+      $('b-sources').textContent = 'Relancer les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu']) $(id).disabled = true; clearInterval(chronoTimer);
+    }
+  }
+  function marquer(type) {
+    if (!actif) return; const e = noter(type, '');
+    if (type === 'entendu' && e.tv != null) { const d = $('journal').firstChild; const b = document.createElement('button'); b.className = 'secondaire'; b.type = 'button'; b.textContent = 'Écoute à l’aveugle'; b.style.cssText = 'padding:2px 8px;font-size:12px;margin-left:6px'; b.addEventListener('click', (ev) => { ev.stopPropagation(); if (relecture.src && !enregistreur?.state?.startsWith('rec')) ecouteAveugle(e.tv); else alert('Arrête d’abord l’enregistrement pour pouvoir le réécouter.'); }); d.appendChild(b); }
+    const btn = $(type === 'entendu' ? 'b-entendu' : 'b-vu'); btn.classList.add('actif'); setTimeout(() => btn.classList.remove('actif'), 400);
+  }
+  $('b-sources').addEventListener('click', lancer);
+  $('b-rec').addEventListener('click', () => { if (enregistreur && enregistreur.state === 'recording') arreterEnreg(); else demarrerEnreg(); });
+  $('b-entendu').addEventListener('click', () => marquer('entendu'));
+  $('b-vu').addEventListener('click', () => marquer('vu'));
+  $('b-capture').addEventListener('click', capturer);
+  $('b-micro').addEventListener('click', activerMicro);
+  $('b-camera').addEventListener('click', activerCamera);
+  $('b-code').addEventListener('click', validerCode);
+  $('code').addEventListener('keydown', (e) => { if (e.key === 'Enter') validerCode(); });
+  $('b-exporter').addEventListener('click', () => {
+    const lignes = ['temps_seance;temps_enregistrement;type;texte', ...journal.map((e) => [fmt(e.t), e.tv != null ? fmt(e.tv) : '', e.type, '"' + (e.texte || '').replace(/"/g, '""') + '"'].join(';'))];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lignes.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'journal-tci.csv'; a.click();
+  });
+  for (const id of ['blanc', 'rose', 'brun', 'murmure', 'voix', 'debit', 'micgain', 'grain', 'vitesse-img', 'contraste', 'lumiere', 'flou', 'rythme']) {
+    const el = $(id); el.addEventListener('input', () => { const s = $('v-' + id); if (s) s.textContent = id === 'rythme' ? el.value + ' s' : el.value; appliquerVolumes(); if (id === 'micgain' && micGain) micGain.gain.value = el.value / 100; filtresVideo(); });
+  }
+  $('negatif').addEventListener('change', filtresVideo);
+  $('mots').addEventListener('change', () => { if (actif && $('mots').checked) tirageMots(); });
+  for (const b of document.querySelectorAll('[data-onglet]')) b.addEventListener('click', () => {
+    for (const x of document.querySelectorAll('[data-onglet]')) { x.classList.toggle('actif', x === b); x.classList.toggle('secondaire', x !== b); }
+    for (const p of document.querySelectorAll('[data-panneau]')) p.hidden = p.dataset.panneau !== b.dataset.onglet;
+  });
+  addEventListener('keydown', (e) => {
+    if (e.target.closest('input[type=text],select,textarea') || e.metaKey || e.ctrlKey) return;
+    const k = e.key.toLowerCase(); if (k === 'a') marquer('entendu'); else if (k === 'v') marquer('vu'); else if (k === 'c') capturer(); else if (k === 'escape') fermer();
+  });
+  try { H.code = localStorage.getItem('pi_intention_code') || ''; } catch { }
+  $('code').value = H.code; maj(); H.verifier().then(majCode);
+})();
+</script>
+</body>
+</html>
