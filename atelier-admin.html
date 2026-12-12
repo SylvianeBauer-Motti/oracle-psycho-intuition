@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Codes de l’Atelier — Psycho-Intuition</title>
+<style>
+  :root{ --ink:#14060c; --or:#e8b04b; --or-clair:#ffd98a; --creme:#fff6ea; --bord:rgba(255,217,138,.25); }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:radial-gradient(circle at 50% 0,#4a1626,#14060c 70%) fixed; color:var(--creme); font-family:-apple-system,'Segoe UI',Manrope,sans-serif; padding:24px 16px 40px; }
+  main{ max-width:760px; margin:0 auto; }
+  h1{ font-family:Georgia,serif; font-size:28px; margin:0 0 4px; color:var(--or-clair); }
+  h2{ font-size:17px; margin:0 0 10px; }
+  p{ line-height:1.5; margin:0 0 10px; }
+  .doux{ color:rgba(255,246,234,.7); font-size:14px; }
+  section{ background:rgba(20,8,16,.7); border:1px solid var(--bord); border-radius:16px; padding:16px; margin:16px 0; }
+  label{ display:block; font-size:13px; font-weight:600; color:var(--or-clair); margin:8px 0 4px; }
+  input{ font:inherit; width:100%; padding:9px 10px; border-radius:9px; border:1px solid var(--bord); background:#2a1420; color:var(--creme); }
+  .ligne{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  button{ font:inherit; cursor:pointer; border:0; border-radius:999px; padding:10px 18px; font-weight:700; background:linear-gradient(135deg,var(--or-clair),var(--or)); color:#2a0f12; margin-top:12px; }
+  button.petit{ padding:6px 12px; font-size:13px; margin:0; background:transparent; color:var(--creme); border:1px solid var(--bord); font-weight:600; }
+  button.petit.danger{ border-color:rgba(255,120,120,.5); color:#ffb3b3; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th,td{ text-align:left; padding:8px 6px; border-bottom:1px solid rgba(255,217,138,.12); vertical-align:top; }
+  th{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--or-clair); }
+  code{ font-size:15px; font-weight:700; color:var(--or-clair); letter-spacing:.04em; }
+  .off{ opacity:.45; }
+  .erreur{ color:#ffb3b3; font-weight:600; }
+  .jauge{ height:8px; border-radius:8px; background:rgba(255,255,255,.12); overflow:hidden; margin:6px 0 4px; }
+  .jauge i{ display:block; height:100%; background:linear-gradient(90deg,var(--or-clair),#ff7e6b); }
+  .actions{ display:flex; gap:6px; flex-wrap:wrap; }
+  @media (max-width:600px){ td:nth-child(3), th:nth-child(3){ display:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Codes de l’Atelier d’intention</h1>
+  <p class="doux">Sans code, l’Atelier utilise le hasard de l’ordinateur (version découverte, gratuite pour tous). Avec un code, il utilise le générateur quantique de l’ANU. Chaque essai consomme une requête (deux pour un essai de 2 minutes).</p>
+
+  <section id="connexion">
+    <h2>Connexion</h2>
+    <label for="mdp">Mot de passe</label>
+    <input type="password" id="mdp" autocomplete="current-password">
+    <button type="button" id="entrer">Entrer</button>
+    <p class="erreur" id="erreur-connexion"></p>
+  </section>
+
+  <div id="contenu" hidden>
+    <section>
+      <h2>Ce mois-ci</h2>
+      <div class="jauge"><i id="jauge"></i></div>
+      <p id="mois"></p>
+    </section>
+
+    <section>
+      <h2>Nouveau code</h2>
+      <div class="ligne">
+        <div><label for="label">Pour qui, pour quoi</label><input id="label" placeholder="Stage de mars à Lyon"></div>
+        <div><label for="code">Code (facultatif)</label><input id="code" placeholder="Créé automatiquement"></div>
+        <div><label for="expire">Valable jusqu’au (facultatif)</label><input type="date" id="expire"></div>
+        <div><label for="max">Nombre d’essais (facultatif)</label><input type="number" id="max" min="1" step="1" placeholder="Illimité"></div>
+      </div>
+      <button type="button" id="creer">Créer le code</button>
+      <p class="erreur" id="erreur-creer"></p>
+    </section>
+
+    <section>
+      <h2>Codes existants</h2>
+      <div id="liste"></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let mdp = '';
+  try { mdp = sessionStorage.getItem('atelier_admin') || ''; } catch {}
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const date = (d) => d ? d.split('-').reverse().join('/') : '—';
+  async function appel(corps) {
+    const r = await fetch('/api/atelier-admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-atelier-admin': mdp }, body: JSON.stringify(corps) });
+    const j = await r.json().catch(() => ({ error: 'Réponse illisible.' }));
+    if (!r.ok) throw Object.assign(new Error(j.error || 'Erreur'), { status: r.status });
+    return j;
+  }
+  function afficher(j) {
+    $('connexion').hidden = true; $('contenu').hidden = false;
+    $('jauge').style.width = Math.min(100, j.mois) + '%';
+    $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} envoyée${j.mois > 1 ? 's' : ''} à l’ANU ce mois-ci, sur 100 dans l’offre gratuite.` + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Essais</th><th></th></tr>' + j.codes.map((c) => {
+      const fini = !c.actif || (c.expire && aujourdhui > c.expire) || (c.max && c.utilises >= c.max);
+      return `<tr class="${fini ? 'off' : ''}"><td><code>${esc(c.code)}</code>${c.actif ? '' : '<br><small>désactivé</small>'}</td><td>${esc(c.label) || '—'}</td><td>${c.expire ? 'jusqu’au ' + date(c.expire) : 'sans limite'}</td><td>${c.utilises}${c.max ? ' / ' + c.max : ''}</td>
+        <td><div class="actions"><button class="petit" data-basculer="${esc(c.code)}" data-actif="${c.actif ? '0' : '1'}">${c.actif ? 'Désactiver' : 'Réactiver'}</button><button class="petit danger" data-supprimer="${esc(c.code)}">Supprimer</button></div></td></tr>`;
+    }).join('') + '</table>' : '<p class="doux">Aucun code pour l’instant.</p>';
+  }
+  async function entrer() {
+    mdp = $('mdp').value || mdp; $('erreur-connexion').textContent = '';
+    try { afficher(await appel({ action: 'lister' })); try { sessionStorage.setItem('atelier_admin', mdp); } catch {} }
+    catch (e) { $('erreur-connexion').textContent = e.message; try { sessionStorage.removeItem('atelier_admin'); } catch {} }
+  }
+  $('entrer').addEventListener('click', entrer);
+  $('mdp').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrer(); });
+  $('creer').addEventListener('click', async () => {
+    $('erreur-creer').textContent = '';
+    try { afficher(await appel({ action: 'creer', label: $('label').value, code: $('code').value, expire: $('expire').value, max: $('max').value })); for (const id of ['label', 'code', 'expire', 'max']) $(id).value = ''; }
+    catch (e) { $('erreur-creer').textContent = e.message; }
+  });
+  $('liste').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    try {
+      if (b.dataset.basculer) afficher(await appel({ action: 'basculer', code: b.dataset.basculer, actif: b.dataset.actif === '1' }));
+      if (b.dataset.supprimer && confirm(`Supprimer le code ${b.dataset.supprimer} ?`)) afficher(await appel({ action: 'supprimer', code: b.dataset.supprimer }));
+    } catch (err) { alert(err.message); }
+  });
+  if (mdp) entrer();
+})();
+</script>
+</body>
+</html>

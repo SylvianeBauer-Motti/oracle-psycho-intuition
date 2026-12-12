@@ -1,0 +1,87 @@
+// api/_atelier.js — codes d'accès au générateur quantique de l'Atelier d'intention.
+// La version découverte (hasard de l'ordinateur) est libre ; le générateur de l'ANU, limité à
+// 100 requêtes par mois dans l'offre gratuite, demande un code créé par Sylviane (stages,
+// formations, cadeaux) depuis la page /atelier-admin.
+//   atelier_code:<CODE> -> { code, label, expire (AAAA-MM-JJ ou null), max (essais ou null),
+//                           utilises, actif, cree }
+//   atelier_codes       -> ensemble des codes
+//   atelier_mois:<AAAA-MM> -> requêtes envoyées à l'ANU ce mois-là (tous codes confondus)
+const crypto = require('crypto');
+const { Redis } = require('@upstash/redis');
+
+const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
+const PREFIX = 'atelier_code:';
+const SET = 'atelier_codes';
+
+const normaliser = (code) => String(code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 32);
+const aujourdhui = () => new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date()); // AAAA-MM-JJ
+const moisCle = () => 'atelier_mois:' + aujourdhui().slice(0, 7);
+
+async function lireCode(code) {
+  const c = normaliser(code);
+  return c ? await redis.get(PREFIX + c) : null;
+}
+
+// Indique si le code permet encore un essai quantique, et pourquoi sinon.
+function etat(rec) {
+  if (!rec) return { ok: false, raison: 'inconnu' };
+  if (!rec.actif) return { ok: false, raison: 'desactive' };
+  if (rec.expire && aujourdhui() > rec.expire) return { ok: false, raison: 'expire' };
+  if (rec.max && rec.utilises >= rec.max) return { ok: false, raison: 'epuise' };
+  return { ok: true, label: rec.label, expire: rec.expire || null, reste: rec.max ? rec.max - rec.utilises : null };
+}
+
+async function compterRequete(rec) {
+  rec.utilises = (rec.utilises || 0) + 1;
+  await redis.set(PREFIX + rec.code, rec);
+  const n = await redis.incr(moisCle());
+  if (n === 1) await redis.expire(moisCle(), 400 * 24 * 60 * 60);
+}
+
+async function lister() {
+  const codes = await redis.smembers(SET);
+  if (!codes.length) return [];
+  const recs = await redis.mget(...codes.map((c) => PREFIX + c));
+  return recs.filter(Boolean).sort((a, b) => (b.cree || '').localeCompare(a.cree || ''));
+}
+
+async function creer({ code, label, expire, max }) {
+  let c = normaliser(code);
+  if (!c) {
+    const base = String(label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 12).replace(/-$/, '');
+    c = (base || 'ATELIER') + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
+  }
+  if (await redis.get(PREFIX + c)) throw new Error('existe');
+  const rec = {
+    code: c, label: String(label || '').slice(0, 80), expire: /^\d{4}-\d{2}-\d{2}$/.test(expire || '') ? expire : null,
+    max: Number.isInteger(+max) && +max > 0 ? +max : null, utilises: 0, actif: true, cree: new Date().toISOString(),
+  };
+  await redis.set(PREFIX + c, rec);
+  await redis.sadd(SET, c);
+  return rec;
+}
+
+async function basculer(code, actif) {
+  const rec = await lireCode(code);
+  if (!rec) return null;
+  rec.actif = Boolean(actif);
+  await redis.set(PREFIX + rec.code, rec);
+  return rec;
+}
+
+async function supprimer(code) {
+  const c = normaliser(code);
+  await redis.del(PREFIX + c);
+  await redis.srem(SET, c);
+}
+
+async function requetesDuMois() { return Number(await redis.get(moisCle())) || 0; }
+
+// Limite les essais de mot de passe (10 par heure et par adresse).
+async function sousLimite(cle, max, secondes) {
+  const n = await redis.incr('atelier_rl:' + cle);
+  if (n === 1) await redis.expire('atelier_rl:' + cle, secondes);
+  return n <= max;
+}
+
+module.exports = { lireCode, etat, compterRequete, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };

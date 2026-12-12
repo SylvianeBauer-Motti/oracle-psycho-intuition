@@ -77,7 +77,12 @@
   summary{ cursor:pointer; color:var(--or-clair); font-weight:600; font-size:14px; }
   table{ width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; font-variant-numeric:tabular-nums; }
   td,th{ padding:5px 4px; border-bottom:1px solid rgba(255,217,138,.12); text-align:left; }
-  .masque{ display:none !important; }
+  .masque, [hidden]{ display:none !important; }
+  .code-acces{ margin:6px 0 4px; }
+  .code-ligne{ display:flex; gap:8px; margin-top:6px; }
+  .code-ligne input{ flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:.06em; background:#2a1420; color:var(--creme); border:1px solid var(--bord); border-radius:999px; padding:10px 16px; }
+  .code-ligne .btn{ padding:10px 18px; }
+  #code-etat.ok{ color:#9ff0d0; } #code-etat.non{ color:#ffb3b3; }
   @media (max-width:520px){ .carte{ padding:20px 16px; } .marque{ font-size:17px; } }
 </style>
 </head>
@@ -122,6 +127,11 @@
         <label class="choix"><input type="checkbox" id="opt-chiffres"><span>Chiffres pendant l’essai</span></label>
         <label class="choix"><input type="checkbox" id="opt-son" checked><span>Ambiance sonore</span></label>
       </fieldset>
+    </div>
+    <div class="code-acces">
+      <label for="code-acces" class="doux">Tu as un code d’accès au générateur quantique (stage, formation) ?</label>
+      <div class="code-ligne"><input id="code-acces" autocomplete="off" spellcheck="false" placeholder="Ton code"><button class="btn secondaire" type="button" id="btn-code">Valider</button></div>
+      <p class="doux" id="code-etat" role="status"></p>
     </div>
     <details>
       <summary>Source du hasard</summary>
@@ -237,21 +247,22 @@
 
   // ---------- Sources du hasard ----------
   const sources = {
-    actuelle: 'ordi', anuPrete: false, anuPanne: false, forceOrdi: false, usbPort: null, usbTampon: [], anuTampon: [], anuEnCours: null,
+    actuelle: 'ordi', anuPrete: false, anuPanne: false, forceOrdi: false, code: '', raison: '', usbPort: null, usbTampon: [], anuTampon: [], anuEnCours: null,
     nom(s = this.actuelle) { return { usb: 'Générateur USB', anu: 'Générateur quantique (ANU)', ordi: 'Hasard de l’ordinateur', mixte: 'ANU, puis ordinateur' }[s] || s; },
     choisir() { this.actuelle = this.usbPort ? 'usb' : (this.anuPrete && !this.forceOrdi) ? 'anu' : 'ordi'; majPastille(); },
     // Vérifie que le générateur répond (au début d'une séance, ou après « Réessayer »).
     async testerAnu() { try { await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
     async verifierAnu() {
-      try { const r = await fetch('/api/qrng?check=1', { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!j.ready; } catch { this.anuPrete = false; }
-      this.choisir();
+      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.etatCode = j.code; } catch { this.anuPrete = false; this.etatCode = null; }
+      this.choisir(); majCode();
     },
     async remplirAnu() {
       if (this.anuEnCours) return this.anuEnCours;
       this.anuEnCours = (async () => {
-        const r = await fetch('/api/qrng?n=' + ANU_BLOC, { cache: 'no-store' });
-        if (!r.ok) throw new Error('anu ' + r.status);
-        const j = await r.json();
+        const r = await fetch('/api/qrng?n=' + ANU_BLOC + '&code=' + encodeURIComponent(this.code), { cache: 'no-store' });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { this.raison = j.error === 'code' ? j.raison : 'service'; throw new Error('anu ' + r.status); }
+        this.raison = ''; if (this.etatCode && j.reste != null) { this.etatCode.reste = j.reste; majCode(); }
         for (const v of j.data) for (let b = 15; b >= 0; b--) this.anuTampon.push((v >> b) & 1);
       })().finally(() => { this.anuEnCours = null; });
       return this.anuEnCours;
@@ -290,14 +301,29 @@
     p.title = sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU' : 'Source du hasard utilisée';
     p.classList.toggle('quantique', sources.actuelle !== 'ordi' && !panne); p.classList.toggle('panne', panne || (sources.forceOrdi && sources.anuPrete));
     $('source-explication').textContent = sources.actuelle === 'ordi'
-      ? 'Pour l’instant, le hasard vient de l’ordinateur (générateur cryptographique, non quantique). Dès que la clé du générateur quantique de l’ANU sera installée, il sera utilisé automatiquement. Un générateur USB branché passe en priorité.'
+      ? 'Version découverte : le hasard vient de l’ordinateur (générateur cryptographique, non quantique). Avec un code d’accès (stages, formations), l’Atelier utilise le générateur quantique de l’ANU. Un générateur USB branché passe en priorité.'
       : sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU (Université nationale australienne), à partir des fluctuations du vide quantique, demandés au fil de l’essai. L’Atelier n’est ni affilié à l’ANU ni approuvé par elle.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
+  }
+  const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé tous ses essais.' };
+  function majCode() {
+    const e = sources.etatCode, el = $('code-etat'); el.className = 'doux';
+    if (!sources.code) { el.textContent = ''; return; }
+    if (e && e.ok) { el.classList.add('ok'); el.textContent = `Code valable${e.label ? ' (' + e.label + ')' : ''} : générateur quantique activé` + (e.reste != null ? ` · ${e.reste} essai${e.reste > 1 ? 's' : ''} restant${e.reste > 1 ? 's' : ''}` : '') + (e.expire ? ` · jusqu’au ${e.expire.split('-').reverse().join('/')}` : '') + '.'; }
+    else { el.classList.add('non'); el.textContent = (e ? RAISONS[e.raison] || 'Code non valable.' : 'Vérification impossible pour le moment.') + ' L’Atelier utilise le hasard de l’ordinateur.'; }
+  }
+  async function validerCode() {
+    sources.code = $('code-acces').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    try { sources.code ? localStorage.setItem('pi_intention_code', sources.code) : localStorage.removeItem('pi_intention_code'); } catch { }
+    $('code-etat').className = 'doux'; $('code-etat').textContent = sources.code ? 'Vérification…' : '';
+    await sources.verifierAnu();
   }
   // Fenêtre « le générateur ne répond pas » : renvoie 'anu' (il répond de nouveau), 'ordi' ou 'arret'.
   function alertePanne(enCours) {
     $('alerte-texte').textContent = enCours
       ? 'L’essai est en pause. Tu peux réessayer, ou finir avec le hasard de l’ordinateur : l’essai sera alors noté « ANU, puis ordinateur » dans le bilan.'
       : 'Le service de l’Université nationale australienne ne répond pas pour le moment (ou le quota du mois est épuisé). Tu peux réessayer dans un instant, ou faire l’essai avec le hasard de l’ordinateur (non quantique).';
+    if (RAISONS[sources.raison]) { $('alerte-titre').textContent = 'Le code d’accès n’est plus valable'; $('alerte-texte').textContent = RAISONS[sources.raison] + ' Tu peux finir avec le hasard de l’ordinateur.'; $('alerte-reessayer').hidden = true; }
+    else { $('alerte-titre').textContent = 'Le générateur de l’ANU ne répond pas'; $('alerte-reessayer').hidden = false; }
     const fen = $('alerte'); fen.classList.add('actif'); son.arreter(); $('alerte-reessayer').focus();
     return new Promise((resolve) => {
       const fin = (v) => { fen.classList.remove('actif'); for (const [id, f] of liens) $(id).removeEventListener('click', f); resolve(v); };
@@ -412,13 +438,13 @@
     await attendre(3500); $('annonce').classList.remove('actif');
     // 3. L'essai : 200 bits par seconde, comparés à la cible
     const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
-    const source = sources.actuelle; let sourceChangee = false;
+    let source = sources.actuelle, sourceChangee = false;
     sources.anuTampon = []; // des bits neufs pour chaque essai, demandés à son lancement
     let t0 = performance.now();
     while (n < total && !arret) {
       let lot;
       try { lot = await sources.bits(Math.min(BITS_PAR_PAS, total - n)); }
-      catch { const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; montrer('accueil'); return; } if (choix === 'ordi') sourceChangee = true; t0 += performance.now() - pause0; continue; }
+      catch { const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; montrer('accueil'); return; } if (choix === 'ordi') { if (n > 0) sourceChangee = true; else source = 'ordi'; } t0 += performance.now() - pause0; continue; }
       for (const b of lot) { if (b === bitCible) coups++; n++; if (n % BITS_PAR_SECONDE === 0) serie.push(coups - n / 2); }
       const z = (coups - n / 2) / Math.sqrt(n / 4); maxZ = Math.max(maxZ, z);
       vue.cible = progression(z); son.intensite(vue.cible);
@@ -472,7 +498,7 @@
     const series = [{ serie: bout, couleur: '#ffd98a' }]; for (const t of temoins) series.push({ serie: t.serie, couleur: '#9ff0d0' });
     courbe($('bilan-courbe'), series);
     $('bilan-liste').innerHTML = seance.essais.map((e, i) => { const [vv, c] = verdict(e.z); return `<div class="resultat"><span>${e.temoin ? 'Témoin' : 'Essai ' + seance.essais.slice(0, i + 1).filter(x => !x.temoin).length} · ${POLES[seance.theme].find(p => p[0] === e.cible)[1].replace(/^Le /, '')}</span><span>z = ${fr(e.z, 2)} · <span class="verdict ${c}">${vv}</span></span></div>`; }).join('');
-    $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + ({ ordi: ' Source : hasard de l’ordinateur (non quantique).', anu: ' Nombres fournis par le générateur quantique de l’ANU.', mixte: ' Source : générateur quantique de l’ANU, puis hasard de l’ordinateur après une panne.', usb: ' Source : générateur USB.' }[seance.essais.some(e => e.source === 'mixte') ? 'mixte' : seance.source] || '');
+    $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + ({ ordi: ' Source : hasard de l’ordinateur (non quantique).', anu: ' Nombres fournis par le générateur quantique de l’ANU.', mixte: ' Source : générateur quantique de l’ANU, puis hasard de l’ordinateur après une interruption.', usb: ' Source : générateur USB.' }[seance.essais.some(e => e.source === 'mixte') ? 'mixte' : seance.source] || '');
     enregistrer(seance);
     montrer('bilan'); son.arreter();
     if (Z >= SEUIL_Z) son.carillon();
@@ -535,6 +561,10 @@
   $('musique').addEventListener('change', (ev) => { const f = ev.target.files[0]; if (!f) return; son.musique = new Audio(URL.createObjectURL(f)); son.musique.loop = true; $('musique-nom').textContent = 'Ambiance choisie : ' + f.name; });
   for (const r of document.querySelectorAll('input[name=theme]')) r.addEventListener('change', () => { vue.theme = r.value; vue.pole = POLES[r.value][0][0]; });
   addEventListener('keydown', (ev) => { if (ev.code !== 'Space' || ev.target.closest('select,input,button')) return; ev.preventDefault(); if ($('pause').classList.contains('actif')) suite(); else if ($('accueil').classList.contains('actif')) commencer(); });
+  $('btn-code').addEventListener('click', validerCode);
+  $('code-acces').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') validerCode(); });
+  try { sources.code = localStorage.getItem('pi_intention_code') || ''; } catch { }
+  $('code-acces').value = sources.code;
   vue.cible = 0.32; majPastille(); sources.verifierAnu();
 })();
 </script>

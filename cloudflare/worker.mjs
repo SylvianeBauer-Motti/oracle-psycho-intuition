@@ -11,6 +11,7 @@ import biaisPages from '../api/biais-pages.js';
 import techniquesPages from '../api/techniques-pages.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
+import atelierAdmin from '../api/atelier-admin.js';
 
 const routes = new Map([
   ['/api/draw', draw],
@@ -22,6 +23,7 @@ const routes = new Map([
   ['/api/avent', avent],
   ['/api/send-daily-oracle', sendDailyOracle],
   ['/api/qrng', qrng],
+  ['/api/atelier-admin', atelierAdmin],
 ]);
 
 function adaptResponse() {
@@ -100,7 +102,7 @@ export default {
     if (env.PSYCHO_ASSISTANT) globalThis.__PSYCHO_ASSISTANT_SERVICE = env.PSYCHO_ASSISTANT;
     const response = adaptResponse();
     let body;
-    if ((handler === subscribe || handler === deck || handler === preferences || handler === newsletter) && request.method === 'POST') {
+    if ((handler === subscribe || handler === deck || handler === preferences || handler === newsletter || handler === atelierAdmin) && request.method === 'POST') {
       try {
         body = await parseBody(request);
       } catch {

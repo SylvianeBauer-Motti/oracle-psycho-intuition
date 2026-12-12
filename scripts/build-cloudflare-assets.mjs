@@ -14,4 +14,5 @@ await copyFile(new URL('manifest.json', root), new URL('manifest.json', dist));
 await copyFile(new URL('avent.html', root), new URL('avent.html', dist));
 // « L'Atelier d'intention » (page /intention), avec le moteur visuel dans assets/intention/.
 await copyFile(new URL('intention.html', root), new URL('intention.html', dist));
+await copyFile(new URL('atelier-admin.html', root), new URL('atelier-admin.html', dist));
 await cp(new URL('assets/', root), new URL('assets/', dist), { recursive: true });
