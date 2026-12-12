@@ -71,6 +71,7 @@
   .verdict{ font-weight:700; }
   .verdict.dehors{ color:#9ff0d0; }
   .verdict.dedans{ color:var(--or-clair); }
+  .verdict.missing{ color:var(--lavande); }
   canvas.courbe{ width:100%; height:220px; display:block; background:rgba(0,0,0,.25); border-radius:12px; margin:10px 0; }
   .legende{ font-size:12px; color:rgba(255,246,234,.7); display:flex; gap:14px; flex-wrap:wrap; }
   .legende i{ display:inline-block; width:18px; height:3px; vertical-align:middle; margin-right:5px; border-radius:2px; }
@@ -197,12 +198,13 @@
         <option value="debut">L’effet se concentre dans les 20 premières secondes</option>
         <option value="fin">L’effet se concentre dans les 20 dernières secondes</option>
         <option value="milieu">L’effet se concentre au milieu de l’essai</option>
-        <option value="groupe">L’effet est plus net en groupe</option>
-        <option value="solo">L’effet est plus net seul·e</option>
-        <option value="mandala">L’effet est plus net avec le mandala</option>
-        <option value="jardin">L’effet est plus net avec le jardin</option>
-        <option value="anu">L’effet est plus net avec le générateur quantique</option>
-        <option value="ordi">L’effet est plus net avec le hasard de l’ordinateur</option>
+        <option value="groupe">En groupe, les résultats penchent vers la cible</option>
+        <option value="solo">Seul·e, les résultats penchent vers la cible</option>
+        <option value="mandala">Avec le mandala, les résultats penchent vers la cible</option>
+        <option value="jardin">Avec le jardin, les résultats penchent vers la cible</option>
+        <option value="anu">Avec le générateur quantique, les résultats penchent vers la cible</option>
+        <option value="ordi">Avec le hasard de l’ordinateur, les résultats penchent vers la cible</option>
+        <option value="missing">Mes résultats s’écartent à l’opposé de la cible (psi-missing)</option>
       </select><button class="btn secondaire" type="button" id="hyp-fixer">Fixer</button></div>
       <div id="hyp-resultat"></div>
     </div>
@@ -224,6 +226,7 @@
     <p>Ce dispositif s’inspire des expériences de « micro-psychokinèse » : des personnes tentent d’orienter, par l’intention, la sortie d’un générateur aléatoire. Au laboratoire PEAR de l’université de Princeton, douze années d’essais ont montré un écart très petit – de l’ordre d’un bit sur 10 000 – mais régulier dans la direction visée.</p>
     <p>Ces résultats restent discutés : une grande réplication menée avec deux laboratoires allemands n’a pas retrouvé l’effet, et une méta-analyse de 2006 suggère qu’il pourrait s’expliquer par les études restées non publiées, lecture elle-même contestée.</p>
     <p>Concrètement, sur un essai d’une minute, ce que l’on voit à l’écran tient surtout au hasard. L’essai témoin le montre : le hasard seul produit lui aussi de belles séries. C’est en cumulant de nombreux essais, dans le journal ou en groupe, qu’un écart éventuel peut apparaître. Le seuil « au-delà du hasard » correspond à un résultat que le hasard seul atteint environ une fois sur 40 dans la direction visée.</p>
+    <p>Un écart remarquable peut aussi apparaître à l’opposé de la cible : on parle alors de <i>psi-missing</i>. Le terme vient des travaux de J. B. Rhine ; Gertrude Schmeidler l’a notamment relié aux attitudes des participant·es (« effet moutons-chèvres »). L’Atelier le signale quand le résultat franchit le seuil dans ce sens.</p>
     <p>Source du hasard : les nombres sont fournis par le générateur quantique de l’ANU (Université nationale australienne) quand il est disponible ; sinon, par l’ordinateur, et l’écran l’indique. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public de nombres aléatoires.</p>
     <p class="doux">Sources : Jahn, Dunne et coll., <i>Journal of Scientific Exploration</i> (1997, 2000) ; Bösch, Steinkamp et Boller, <i>Psychological Bulletin</i> (2006) ; Radin, Nelson, Dobyns et Houtkooper, <i>Psychological Bulletin</i> (2006).</p>
     <div class="actions"><button class="btn" type="button" data-retour>Retour</button></div>
@@ -485,16 +488,18 @@
 
   // Probabilité que le hasard seul fasse aussi bien ou mieux (unilatérale), dite en mots simples.
   function phi(z) { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+  // Vers la cible : « fait aussi bien ou mieux » ; à l'opposé : « descend aussi bas ou plus bas ».
   function phraseHasard(z) {
-    const p = 1 - phi(z);
-    if (p >= .5) return 'Résultat ordinaire : le hasard seul fait aussi bien ou mieux au moins une fois sur deux.';
-    if (p >= .15) return `Le hasard seul fait aussi bien ou mieux environ ${Math.round(p * 10)} fois sur 10.`;
-    let n = 1 / p; n = n < 100 ? Math.round(n) : n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100;
-    return `Le hasard seul fait aussi bien ou mieux environ 1 fois sur ${fr(n)}.`;
+    if (Math.abs(z) < .005) return 'Résultat tout à fait ordinaire, au centre de ce que produit le hasard.';
+    const haut = z > 0, p = haut ? 1 - phi(z) : phi(z), verbe = haut ? 'fait aussi bien ou mieux' : 'descend aussi bas ou plus bas';
+    if (p >= .15) return `Le hasard seul ${verbe} environ ${Math.max(2, Math.round(p * 10))} fois sur 10.`;
+    if (p < 1e-6) return `Le hasard seul ${verbe} moins d’une fois sur un million.`;
+    let n = 1 / p; n = n < 100 ? Math.round(n) : n < 1000 ? Math.round(n / 10) * 10 : n < 10000 ? Math.round(n / 100) * 100 : Math.round(n / 1000) * 1000;
+    return `Le hasard seul ${verbe} environ 1 fois sur ${fr(n)}.`;
   }
   function verdict(z) {
     if (z >= SEUIL_Z) return ['Au-delà du hasard', 'dehors'];
-    if (z <= -SEUIL_Z) return ['Au-delà du hasard, dans l’autre sens', 'dehors'];
+    if (z <= -SEUIL_Z) return ['Psi-missing : au-delà du hasard, à l’opposé de la cible', 'missing'];
     return ['Dans les limites du hasard', 'dedans'];
   }
   function afficherPause(r) {
@@ -503,7 +508,8 @@
     $('pause-kicker').textContent = r.temoin ? 'Essai témoin terminé' : 'Essai terminé';
     $('pause-titre').textContent = v;
     $('pause-texte').innerHTML = `${fr(r.coups)} bits vers la cible sur ${fr(r.n)}, soit un écart de ${r.coups - r.n / 2 >= 0 ? '+' : ''}${fr(r.coups - r.n / 2)} (z = ${fr(r.z, 2)}). <b>${phraseHasard(r.z)}</b>` +
-      (r.temoin ? ` ${T('C’est ce que le hasard produit seul : garde-le en tête pour les essais suivants.', 'C’est ce que le hasard produit seul : gardez-le en tête pour les essais suivants.')}` : (r.bonusVu && r.z < SEUIL_Z ? ' La courbe a franchi le seuil en cours de route, puis y est revenue.' : ''));
+      (r.temoin ? ` ${T('C’est ce que le hasard produit seul : garde-le en tête pour les essais suivants.', 'C’est ce que le hasard produit seul : gardez-le en tête pour les essais suivants.')}` : (r.bonusVu && r.z < SEUIL_Z ? ' La courbe a franchi le seuil en cours de route, puis y est revenue.' : '')) +
+      (r.z <= -SEUIL_Z ? ' Un écart aussi net à l’opposé de la cible porte un nom en parapsychologie : le <i>psi-missing</i>.' : '');
     courbe($('pause-courbe'), [{ serie: r.serie, couleur: r.temoin ? '#9ff0d0' : '#ffd98a' }]);
     const dernier = indexEssai >= essais.length - 1;
     $('btn-suite').textContent = dernier ? 'Voir le bilan' : 'Essai suivant';
@@ -521,7 +527,7 @@
     const [v, cls] = verdict(Z);
     vue.bonus = Z >= SEUIL_Z; vue.cible = progression(Z);
     $('bilan-titre').textContent = intentions.length > 1 ? `${intentions.length} essais : ${v.toLowerCase()}` : v;
-    $('bilan-texte').textContent = `Sur l’ensemble des essais d’intention : ${fr(K)} bits vers la cible sur ${fr(N)}, écart ${K - N / 2 >= 0 ? '+' : ''}${fr(K - N / 2)} (z = ${fr(Z, 2)}). ${phraseHasard(Z)}`;
+    $('bilan-texte').textContent = `Sur l’ensemble des essais d’intention : ${fr(K)} bits vers la cible sur ${fr(N)}, écart ${K - N / 2 >= 0 ? '+' : ''}${fr(K - N / 2)} (z = ${fr(Z, 2)}). ${phraseHasard(Z)}${Z <= -SEUIL_Z ? ' Un écart aussi net à l’opposé de la cible correspond à ce qu’on appelle le psi-missing.' : ''}`;
     // séries mises bout à bout
     const bout = [0], bornes = []; let decal = 0; for (const e of intentions) { bornes.push(bout.length - 1); for (let i = 1; i < e.serie.length; i++) bout.push(decal + e.serie[i]); decal = bout[bout.length - 1]; }
     const series = [{ serie: bout, couleur: '#ffd98a' }]; for (const t of temoins) series.push({ serie: t.serie, couleur: '#9ff0d0' });
@@ -559,11 +565,12 @@
   function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
   function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
   const CLE_HYP = 'pi_intention_hypothese';
-  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin', anu: 'les essais avec le générateur quantique', ordi: 'les essais avec le hasard de l’ordinateur' };
+  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin', anu: 'les essais avec le générateur quantique', ordi: 'les essais avec le hasard de l’ordinateur', missing: 'psi-missing, tous les essais' };
   function lireHyp() { try { return JSON.parse(localStorage.getItem(CLE_HYP) || 'null'); } catch { return null; } }
   // Écart et nombre de bits retenus par l'hypothèse pour un essai (une valeur de la courbe par seconde).
   function fenetre(e, s, type) {
     const sr = e.serie, fin = sr ? sr.length - 1 : 0, b = BITS_PAR_SECONDE;
+    if (type === 'missing') return [e.coups - e.n / 2, e.n];
     if (['groupe', 'solo'].includes(type)) return s.mode === type ? [e.coups - e.n / 2, e.n] : null;
     if (['mandala', 'jardin'].includes(type)) return s.theme === type ? [e.coups - e.n / 2, e.n] : null;
     if (['anu', 'ordi'].includes(type)) return e.source === type ? [e.coups - e.n / 2, e.n] : null;
@@ -581,7 +588,12 @@
     const depuis = new Date(h.depuis).toLocaleDateString('fr-FR');
     if (!n) { zone.innerHTML = `<p class="doux">Hypothèse fixée le ${depuis} : ${NOMS_HYP[h.type]}. Aucun essai ne compte encore${['debut', 'fin', 'milieu'].includes(h.type) ? ' (il faut des essais d’au moins 1 minute)' : ''}.</p>`; return; }
     const z = dev / Math.sqrt(n / 4);
-    zone.innerHTML = `<div class="resultat"><span>Depuis le ${depuis} · ${NOMS_HYP[h.type]} · ${essaisPris} essai${essaisPris > 1 ? 's' : ''}, ${fr(n)} bits</span><span>z = ${fr(z, 2)}</span></div><p class="doux">${phraseHasard(z)}${essaisPris < 20 ? ' Avec si peu d’essais, attends d’en avoir davantage avant d’en tirer quoi que ce soit.' : ''}</p>`;
+    // Hypothèse orientée : vers la cible, ou à l'opposé pour le psi-missing ; seuil unilatéral de 5 %.
+    const sens = h.type === 'missing' ? -1 : 1, soutenue = sens * z >= 1.645;
+    const conclusion = essaisPris < 20 ? 'Avec si peu d’essais, attends d’en avoir au moins une vingtaine avant d’en tirer quoi que ce soit.'
+      : soutenue ? '<b>Les données vont dans le sens de ton hypothèse</b> (seuil de 5 %). Continue : si l’écart tient sur de nouveaux essais, il devient vraiment intéressant.'
+      : 'Pour l’instant, les données ne confirment pas ton hypothèse.';
+    zone.innerHTML = `<div class="resultat"><span>Depuis le ${depuis} · ${NOMS_HYP[h.type]} · ${essaisPris} essai${essaisPris > 1 ? 's' : ''}, ${fr(n)} bits</span><span>z = ${fr(z, 2)}</span></div><p class="doux">${phraseHasard(z)} ${conclusion}</p>`;
   }
   function afficherJournal() {
     const j = lireJournal(); let N = 0, K = 0, Nt = 0, Kt = 0; const cumul = [0];
