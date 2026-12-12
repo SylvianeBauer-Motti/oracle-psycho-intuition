@@ -163,7 +163,7 @@
         <p class="doux" id="univers-verrou" hidden style="font-size:13px;margin:8px 0 0">🔒 Les autres univers s’ouvrent avec les modules suivants de la formation (code d’accès).</p>
         <p class="doux" id="histoire-harry" hidden style="font-size:13px;margin:8px 0 0">Harry rentre chez lui, où l’attendent sa gamelle et son amie Rubis la rouge-gorge (Luna la chouette, la nuit). Dans l’autre maison, Basile le lapin fait la sieste : on ne le dérange pas.</p>
       </fieldset>
-      <fieldset>
+      <fieldset id="choix-seance" hidden>
         <legend>Séance</legend>
         <label class="choix"><input type="radio" name="mode" value="solo" checked><span>Seul·e</span></label>
         <label class="choix"><input type="radio" name="mode" value="groupe"><span>En groupe (stage)</span></label>
@@ -919,6 +919,10 @@
       const span = lab.querySelector('span'); span.textContent = span.textContent.replace(/^🔒 /, ''); if (!ok) span.textContent = '🔒 ' + span.textContent;
     }
     $('univers-verrou').hidden = !ferme;
+    // « seul·e ou en groupe » : réservé aux codes personnels (Sylviane) ; les stagiaires sont toujours seul·es
+    const perso = !!(sources.etatCode && sources.etatCode.perso);
+    $('choix-seance').hidden = !perso;
+    if (!perso) { const solo = document.querySelector('input[name=mode][value=solo]'); if (solo) solo.checked = true; }
     const coche = document.querySelector('input[name=theme]:checked');
     if (!coche || coche.disabled) { const v = ouverts.includes('herisson') ? 'herisson' : ouverts[0]; const x = document.querySelector(`input[name=theme][value="${v}"]`); if (x) { x.checked = true; vue.theme = v; vue.pole = POLES[v][0][0]; } }
     majHistoire();
