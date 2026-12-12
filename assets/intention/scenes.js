@@ -331,7 +331,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'pieds', 'arriere', 'arriere-loin', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'pieds', 'arriere', 'arriere-loin', 'avant-loin', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-pose2', 'rougegorge-vol', 'chouette-pose', 'chouette-pose2', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
   const oiseau = { x: null, y: null, dir: 1 };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et
@@ -500,7 +500,7 @@
         gr.addColorStop(0, `rgba(25,20,12,${a * reduit})`); gr.addColorStop(1, 'rgba(25,20,12,0)');
         g.save(); g.translate(cx, cy); g.scale(1, ry / rx); g.translate(-cx, -cy); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rx, 0, TAU); g.fill(); g.restore(); };
       ombre(.47, larg * .55 * reduit, U * .016 * reduit, nuit ? .32 : .26);
-      const PATTES = { marche: [[.10, 1], [.52, 1], [.39, .45], [.79, .3]], marche2: [[.10, 1], [.60, 1], [.36, .45], [.76, .3]], pieds: [[.087, 1], [.30, 1], [.53, 1], [.70, 1]], arriere: [[.05, .3], [.30, 1], [.53, 1], [.70, 1]], 'arriere-loin': [[.09, 1], [.265, .35], [.53, 1], [.70, 1]], renifle: [[.10, 1], [.30, .8], [.55, 1], [.68, .8]], assis: [[.18, 1], [.50, 1], [.72, .8]], saute: [] };
+      const PATTES = { marche: [[.10, 1], [.52, 1], [.39, .45], [.79, .3]], marche2: [[.10, 1], [.60, 1], [.36, .45], [.76, .3]], pieds: [[.087, 1], [.30, 1], [.53, 1], [.70, 1]], arriere: [[.05, .3], [.30, 1], [.53, 1], [.70, 1]], 'arriere-loin': [[.09, 1], [.265, .35], [.53, 1], [.70, 1]], 'avant-loin': [[.09, 1], [.30, 1], [.52, .35], [.70, 1]], renifle: [[.10, 1], [.30, .8], [.55, 1], [.68, .8]], assis: [[.18, 1], [.50, 1], [.72, .8]], saute: [] };
       if (!rebond) for (const [fx, a] of PATTES[nomPose] || []) ombre(fx, larg * .085, U * .006, (nuit ? .5 : .42) * a);
       g.restore();
       g.save(); g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (nuit) g.filter = 'brightness(.78) saturate(.9)';
