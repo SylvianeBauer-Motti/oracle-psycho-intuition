@@ -1,6 +1,6 @@
 {
   "name": "L’Atelier d’intention",
-  "short_name": "Atelier",
+  "short_name": "Atelier d’intention",
   "description": "Mobiliser son intention face à un générateur aléatoire.",
   "lang": "fr",
   "start_url": "/intention",
