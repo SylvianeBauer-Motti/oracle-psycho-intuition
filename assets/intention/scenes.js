@@ -348,9 +348,9 @@
     for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff'][i % 4]; g.beginPath(); g.arc(x + Math.cos(a) * U * .095, y + Math.sin(a) * U * .055, U * .007, 0, TAU); g.fill(); }
   }
   // Panneau en bois avec un cœur, planté devant la maison du hérisson.
-  function panneau(g, x, y, U) {
+  function panneau(g, x, y, U, echelle = 1) {
     const im = imgs['herisson-panneau'];
-    if (im) { const haut = U * .12, larg = haut * im.width / im.height; g.drawImage(im, x - larg / 2, y - haut, larg, haut); return; }
+    if (im) { const haut = U * .12 * echelle, larg = haut * im.width / im.height; g.drawImage(im, x - larg / 2, y - haut, larg, haut); return; }
     g.fillStyle = '#8a5a36'; g.fillRect(x - U * .003, y - U * .07, U * .006, U * .07);
     g.fillStyle = '#c8935f'; g.beginPath(); g.roundRect(x - U * .026, y - U * .095, U * .052, U * .034, U * .006); g.fill();
     const s = U * .009, cx = x, cy = y - U * .078; g.fillStyle = '#ff6f91';
@@ -418,7 +418,8 @@
     else { // halo doux sur la maison
       const p = .5 + .5 * Math.sin(time * 2.5), gr = g.createRadialGradient(X(maisonX), Y(ouverture) - U * .03, 0, X(maisonX), Y(ouverture) - U * .03, U * .13);
       gr.addColorStop(0, `rgba(255,236,170,${.28 + .2 * p})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(X(maisonX) - U * .14, Y(ouverture) - U * .17, U * .28, U * .28); g.globalCompositeOperation = 'source-over'; }
-    panneau(g, X(maisonX + (cote > 0 ? -.11 : .11)), Y(sol) + U * .01, U);
+    // panneau planté en retrait, à côté de l'entrée : le hérisson passe devant, sans être gêné
+    panneau(g, X(maisonX + (cote > 0 ? -.095 : .095)), Y(decor ? ouverture : sol) + U * .012, U, decor ? .8 : 1);
     // fleurs et herbes
     if (!decor) for (const f of deco.fleurs) { if (Math.abs(f.y - sol) < .015) continue; const x = X(f.x), y = Y(f.y), sz = U * .006 * f.s; g.strokeStyle = '#5c9e44'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - sz * 3); g.stroke(); g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff', '#7bdff2'][Math.floor(f.c * 5)]; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + f.ph; g.beginPath(); g.arc(x + Math.cos(a) * sz * .6, y - sz * 3 + Math.sin(a) * sz * .6, sz * .5, 0, TAU); g.fill(); } }
     // position : milieu = hasard pur ; vers le terrier à mesure que la série penche de son côté
