@@ -75,6 +75,9 @@ export default {
       return env.ASSETS.fetch(new Request(new URL('/' + short, request.url), request));
     }
     if (principal && url.pathname.startsWith('/assets/intention/')) return env.ASSETS.fetch(request);
+    // Les routes /intention* et /tci* (nécessaires pour les liens avec ?univers=…) attrapent aussi
+    // d'éventuelles pages WordPress commençant pareil : elles repartent telles quelles vers le site.
+    if (principal && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
     const atelier = short === 'api/qrng' || short === 'atelier-admin/api';
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
