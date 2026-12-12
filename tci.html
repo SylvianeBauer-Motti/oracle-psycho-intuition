@@ -86,6 +86,8 @@
       <canvas id="spectre" width="1200" height="180" aria-label="Spectrogramme du son"></canvas>
       <div class="transport">
         <button id="b-sources" type="button">Lancer les sources</button>
+        <label class="choix" title="Sons générés (bruits, voix, consonnes)"><input type="checkbox" id="avec-son" checked> Son</label>
+        <label class="choix" title="Images générées ou caméra"><input type="checkbox" id="avec-image" checked> Image</label>
         <button id="b-rec" class="rec" type="button" disabled>● Enregistrer</button>
         <button id="b-entendu" class="secondaire" type="button" disabled title="Touche A">J’ai entendu <kbd>A</kbd></button>
         <button id="b-vu" class="secondaire" type="button" disabled title="Touche V">J’ai vu <kbd>V</kbd></button>
@@ -121,7 +123,7 @@
       <div data-panneau="aide">
         <div class="bloc">
           <h2>En bref</h2>
-          <p>1. Clique sur <b>Lancer les sources</b> : le son et l’image démarrent.<br>2. Règle le son dans l’onglet « Son » et l’image dans l’onglet « Image ».<br>3. Clique sur <b>Enregistrer</b>, puis écoute et regarde.<br>4. Dès que tu entends ou vois quelque chose, appuie sur <b>J’ai entendu</b> (touche A) ou <b>J’ai vu</b> (touche V).<br>5. Arrête l’enregistrement et réécoute les moments marqués.</p>
+          <p>1. Clique sur <b>Lancer les sources</b> : le son et l’image démarrent. Les cases <b>Son</b> et <b>Image</b>, à côté du bouton, permettent de garder seulement l’un des deux.<br>2. Règle le son dans l’onglet « Son » et l’image dans l’onglet « Image ».<br>3. Clique sur <b>Enregistrer</b>, puis écoute et regarde.<br>4. Dès que tu entends ou vois quelque chose, appuie sur <b>J’ai entendu</b> (touche A) ou <b>J’ai vu</b> (touche V).<br>5. Arrête l’enregistrement et réécoute les moments marqués.</p>
           <p class="aide">Le navigateur te demandera l’autorisation d’utiliser le micro et la caméra. Le studio fonctionne mieux dans Chrome ou Edge, sur ordinateur, et avec un casque.</p>
         </div>
         <div class="bloc">
@@ -142,6 +144,21 @@
           <h2>L’enregistrement et la réécoute</h2>
           <p>L’enregistrement filme l’image avec le son, micro compris. Les repères « entendu », « vu », les mots et les captures s’inscrivent dans le <b>journal</b> (onglet « Séance »), avec leur moment exact ; il s’exporte en tableur.</p>
           <p>Après l’enregistrement, tu peux : ralentir jusqu’à × 0,25, avancer image par image, garder seulement la <b>bande de la voix</b>, écouter les 5 dernières secondes <b>à l’envers</b>, faire tourner 4 secondes <b>en boucle</b>, revenir à un moment en cliquant sur une ligne du journal, et <b>télécharger</b> la vidéo. Les filtres d’image s’appliquent aussi à la vidéo enregistrée.</p>
+        </div>
+        <div class="bloc">
+          <h2>La retranscription écrite</h2>
+          <p>Dans l’onglet « Son », <b>Activer la retranscription</b> fait écrire par la reconnaissance vocale du navigateur ce qu’elle croit entendre. Les phrases apparaissent en bas de l’image et dans le journal, avec leur moment. Elle écoute le micro : sans casque, elle entend les sources et la pièce ; avec un casque, seulement la pièce.</p>
+          <p>Un logiciel de reconnaissance cherche des mots à tout prix : dans du bruit, il en trouve régulièrement. C’est pour cela que le studio propose un témoin et un test à l’aveugle.</p>
+        </div>
+        <div class="bloc">
+          <h2>Le témoin et les questions</h2>
+          <p><b>Témoin automatique</b> (onglet « Séance ») : 3 minutes de sources et de retranscription sans poser de question. Le tableau compare ensuite le nombre de mots par minute pendant le témoin et pendant l’écoute qui suit les questions.</p>
+          <p><b>Questions</b> : écris ta question ou pose-la à voix haute, puis clique sur <b>Poser la question</b> (touche Q). Tout ce qui est retranscrit ou tiré pendant les secondes suivantes (20 par défaut) devient la réponse.</p>
+          <p><b>Test à l’aveugle</b> : à partir de 3 questions, le studio présente les réponses dans le désordre ; chacun·e doit retrouver à quelle question chaque réponse correspond. Le studio indique si les bonnes associations dépassent ce que donnerait le hasard. Plusieurs personnes peuvent faire le test à la suite : les résultats s’additionnent.</p>
+        </div>
+        <div class="bloc">
+          <h2>Les voix</h2>
+          <p>La voix fragmentée peut être <b>féminine</b>, <b>masculine</b>, ou <b>tirée au hasard</b> au début de chaque phrase de syllabes. La voix qui prononce les mots tirés se choisit parmi les voix françaises de l’appareil.</p>
         </div>
         <div class="bloc">
           <h2>L’écoute à l’aveugle</h2>
@@ -165,6 +182,7 @@
           <div class="reglage"><label>Bruit vocal (chuchotement sans mots) <span id="v-murmure">40</span></label><input type="range" id="murmure" min="0" max="100" value="40"></div>
           <div class="reglage"><label>Voix fragmentée (syllabes synthétiques) <span id="v-voix">0</span></label><input type="range" id="voix" min="0" max="100" value="0"></div>
           <div class="reglage"><label>Débit des fragments <span id="v-debit">50</span></label><input type="range" id="debit" min="0" max="100" value="50"></div>
+          <div class="reglage"><label>Voix des fragments</label><select id="voix-genre"><option value="f" selected>Féminine</option><option value="m">Masculine</option><option value="h">Tirée au hasard à chaque phrase</option></select></div>
         </div>
         <div class="bloc">
           <h2>Mots tirés au hasard</h2>
@@ -172,12 +190,18 @@
           <div class="reglage"><label>Un tirage toutes les <span id="v-rythme">10 s</span></label><input type="range" id="rythme" min="3" max="30" value="10"></div>
           <label class="choix"><input type="checkbox" id="mots-ecran" checked> Afficher les mots sur l’image</label>
           <label class="choix"><input type="checkbox" id="mots-voix"> Les prononcer (voix de l’appareil, non enregistrée)</label>
+          <div class="reglage"><label>Voix qui prononce les mots</label><select id="voix-mots"><option value="">Voix par défaut</option></select></div>
         </div>
         <div class="bloc">
           <h2>Micro</h2>
           <button class="secondaire" id="b-micro" type="button">Activer le micro</button>
           <div class="reglage"><label>Niveau du micro dans l’enregistrement <span id="v-micgain">80</span></label><input type="range" id="micgain" min="0" max="150" value="80"></div>
           <p class="aide">Le micro capte la pièce pendant que les sources jouent. Il n’est pas renvoyé dans les haut-parleurs, pour éviter l’effet Larsen. Un casque permet d’écouter sans que le micro réenregistre les sources.</p>
+        </div>
+        <div class="bloc">
+          <h2>Retranscription en direct</h2>
+          <button class="secondaire" id="b-transcrire" type="button">Activer la retranscription</button>
+          <p class="aide" id="etat-transcription">La reconnaissance vocale du navigateur écoute le micro et écrit ce qu’elle croit entendre ; les phrases s’affichent sur l’image et s’inscrivent dans le journal. Elle fonctionne dans Chrome et Edge ; le son est analysé par le service de reconnaissance du navigateur (Google pour Chrome). Avec un casque, elle n’entend que la pièce, pas les sources.</p>
         </div>
       </div>
 
@@ -195,7 +219,7 @@
         <div class="bloc">
           <div class="reglage"><label>Grain <span id="v-grain">2</span></label><input type="range" id="grain" min="1" max="12" value="2"></div>
           <div class="reglage"><label>Vitesse <span id="v-vitesse-img">50</span></label><input type="range" id="vitesse-img" min="1" max="100" value="50"></div>
-          <div class="reglage"><label>Teinte</label><select id="teinte"><option value="couleurs" selected>Couleurs vives</option><option value="aurore">Aurore</option><option value="couchant">Coucher de soleil</option><option value="ocean">Océan</option><option value="arc">Arc-en-ciel</option><option value="gris">Gris</option><option value="sepia">Sépia</option></select></div>
+          <div class="reglage"><label>Teinte</label><select id="teinte"><option value="pastel" selected>Pastel (doux)</option><option value="lavande">Lavande et rose</option><option value="aurore">Aurore</option><option value="ocean">Océan</option><option value="couchant">Coucher de soleil</option><option value="couleurs">Couleurs vives</option><option value="arc">Arc-en-ciel</option><option value="gris">Gris</option><option value="sepia">Sépia</option></select></div>
         </div>
         <div class="bloc">
           <h2>Filtres pour révéler des formes</h2>
@@ -216,6 +240,21 @@
           <p class="doux" id="explication-source"></p>
           <div class="code-ligne"><input type="text" id="code" placeholder="Code d’accès quantique" autocomplete="off"><button class="secondaire" id="b-code" type="button">Valider</button></div>
           <p class="aide" id="etat-code"></p>
+        </div>
+        <div class="bloc">
+          <h2>Témoin automatique</h2>
+          <p class="aide">Quelques minutes de sources et de retranscription, sans poser de question : on mesure combien de mots la machine « entend » d’elle-même, pour comparer ensuite avec les moments de questions.</p>
+          <div class="transport"><button class="secondaire" id="b-temoin" type="button">Lancer un témoin de 3 minutes</button><span id="temoin-reste" class="aide"></span></div>
+          <div id="stats-phases"></div>
+        </div>
+        <div class="bloc">
+          <h2>Questions et réponses</h2>
+          <p class="aide">Pose une question (écrite ou à voix haute) : tout ce qui est retranscrit ou tiré dans les secondes qui suivent est gardé comme réponse.</p>
+          <input type="text" id="question" placeholder="Ta question (facultatif si tu la poses à voix haute)">
+          <div class="reglage"><label>Durée d’écoute après chaque question <span id="v-fenetre">20 s</span></label><input type="range" id="fenetre" min="10" max="60" value="20"></div>
+          <div class="transport"><button id="b-question" type="button" disabled title="Touche Q">Poser la question <kbd>Q</kbd></button><button class="secondaire" id="b-test" type="button">Test à l’aveugle</button></div>
+          <div class="journal" id="liste-questions"></div>
+          <div id="resultats-tests"></div>
         </div>
         <div class="bloc">
           <h2>Journal de la séance</h2>
@@ -290,14 +329,14 @@
   const tEnreg = () => t0Enreg ? (performance.now() - t0Enreg) / 1000 : null;
   function noter(type, texte) {
     const e = { type, texte, t: tSeance(), tv: tEnreg() }; journal.push(e);
-    const d = document.createElement('div'); d.innerHTML = `<b>${fmt(e.t)}</b> · ${{ mot: 'Mot', entendu: 'Entendu', vu: 'Vu', capture: 'Capture', repere: 'Repère' }[type]}${texte ? ' : ' + texte.replace(/</g, '&lt;') : ''}${e.tv != null ? ' · <span style="opacity:.6">enreg. ' + fmt(e.tv) + '</span>' : ''}`;
+    const d = document.createElement('div'); d.innerHTML = `<b>${fmt(e.t)}</b> · ${{ mot: 'Mot', entendu: 'Entendu', vu: 'Vu', capture: 'Capture', repere: 'Repère', transcrit: 'Retranscrit', question: 'Question' }[type]}${texte ? ' : ' + texte.replace(/</g, '&lt;') : ''}${e.tv != null ? ' · <span style="opacity:.6">enreg. ' + fmt(e.tv) + '</span>' : ''}`;
     d.addEventListener('click', () => { if (e.tv != null && relecture.src) { relecture.currentTime = Math.max(0, e.tv - 2); relecture.play(); } });
     $('journal').prepend(d);
     return e;
   }
 
   // ---------- Audio ----------
-  let ctx = null, maitre, analyseur, versEnreg, micGain = null, micFlux = null;
+  let ctx = null, maitre, generes, analyseur, versEnreg, micGain = null, micFlux = null;
   const sources = {};
   function bruitBuffer(type) {
     const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
@@ -316,22 +355,30 @@
     analyseur = ctx.createAnalyser(); analyseur.fftSize = 1024; analyseur.smoothingTimeConstant = .2;
     versEnreg = ctx.createMediaStreamDestination();
     maitre.connect(ctx.destination); maitre.connect(analyseur); maitre.connect(versEnreg);
-    for (const c of ['blanc', 'rose', 'brun']) { const s = boucle(bruitBuffer(c)), g = ctx.createGain(); g.gain.value = 0; s.connect(g); g.connect(maitre); s.start(); sources[c] = g; }
+    // toutes les sources générées passent par « generes », que la case « Son » coupe ou rétablit
+    generes = ctx.createGain(); generes.gain.value = $('avec-son').checked ? 1 : 0; generes.connect(maitre);
+    for (const c of ['blanc', 'rose', 'brun']) { const s = boucle(bruitBuffer(c)), g = ctx.createGain(); g.gain.value = 0; s.connect(g); g.connect(generes); s.start(); sources[c] = g; }
     // Matières vocales : banque de trois formants (F1, F2, F3), alimentée par un souffle (bruit vocal)
     // ou par une vibration de cordes vocales (voix fragmentée), qui change de voyelle au hasard.
     const souffle = boucle(bruitBuffer('blanc')); souffle.start();
-    const glotte = ctx.createOscillator(); glotte.type = 'sawtooth'; glotte.frequency.value = 150; glotte.start();
-    sources.murmure = banque(souffle, [9, 11, 13], 2.2); sources.voix = banque(glotte, [7, 9, 11], .9);
-    sources.voix.glotte = glotte;
+    // voix plus douce : vibration arrondie (triangle, une pointe de dent de scie), léger vibrato, souffle
+    const glotte = ctx.createOscillator(); glotte.type = 'triangle'; glotte.frequency.value = 220; glotte.start();
+    const timbre = ctx.createOscillator(); timbre.type = 'sawtooth'; timbre.start();
+    const vib = ctx.createOscillator(); vib.frequency.value = 5.2; const vibG = ctx.createGain(); vibG.gain.value = 3.5; vib.connect(vibG); vibG.connect(glotte.frequency); vibG.connect(timbre.frequency); vib.start();
+    const melange = ctx.createGain(), tg = ctx.createGain(); tg.gain.value = .22; glotte.connect(melange); timbre.connect(tg); tg.connect(melange);
+    const souffleVoix = boucle(bruitBuffer('rose')), sg = ctx.createGain(); sg.gain.value = .12; souffleVoix.connect(sg); sg.connect(melange); souffleVoix.start();
+    const douceur = ctx.createBiquadFilter(); douceur.type = 'lowpass'; douceur.frequency.value = 3600; douceur.Q.value = .5; melange.connect(douceur);
+    sources.murmure = banque(souffle, [9, 11, 13], 2.2); sources.voix = banque(douceur, [5, 7, 9], 1.8);
+    sources.voix.glotte = glotte; sources.voix.timbre = timbre;
     // consonnes : petits souffles aigus
     const sifflant = boucle(bruitBuffer('blanc')); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500; const cg = ctx.createGain(); cg.gain.value = 0;
-    sifflant.connect(hp); hp.connect(cg); cg.connect(maitre); sifflant.start(); sources.consonne = { gain: cg, filtre: hp };
+    sifflant.connect(hp); hp.connect(cg); cg.connect(generes); sifflant.start(); sources.consonne = { gain: cg, filtre: hp };
     appliquerVolumes();
   }
   function banque(source, qs, niveau) {
     const sortie = ctx.createGain(); sortie.gain.value = 0; const volume = ctx.createGain(); volume.gain.value = 0;
     const filtres = qs.map((q, i) => { const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q; f.frequency.value = [500, 1500, 2500][i]; const g = ctx.createGain(); g.gain.value = [1, .55, .3][i] * niveau; source.connect(f); f.connect(g); g.connect(sortie); return f; });
-    sortie.connect(volume); volume.connect(maitre);
+    sortie.connect(volume); volume.connect(generes);
     return { sortie, volume, filtres };
   }
   const VOYELLES = [[800, 1300, 2600], [400, 2000, 2600], [550, 1800, 2500], [280, 2250, 2900], [450, 800, 2400], [320, 800, 2300], [300, 1750, 2200], [400, 1450, 2300], [600, 1000, 2500], [450, 750, 2400], [650, 1600, 2500]];
@@ -344,17 +391,40 @@
   }
   let actif = false;
   // Fragments : à chaque pas, le hasard choisit une voyelle, une durée, un silence ou une consonne.
+  // Les syllabes vont par « phrases » de 3 à 8 ; la voix (féminine ou masculine) peut être tirée
+  // au hasard au début de chaque phrase.
+  let resteSyllabes = 0, genre = 'f', hauteur = 220;
   async function fragments() {
     while (actif) {
       const debit = +$('debit').value / 100, t = ctx.currentTime;
+      if (resteSyllabes <= 0) {
+        resteSyllabes = 3 + await H.entier(6);
+        const choix = $('voix-genre').value; genre = choix === 'h' ? ((await H.entier(2)) ? 'f' : 'm') : choix;
+        hauteur = genre === 'f' ? 195 + (await H.entier(8)) * 9 : 105 + (await H.entier(8)) * 7;
+        for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(0, t, .05);
+        const pause = 250 + (await H.entier(8)) * 60; await new Promise((res) => setTimeout(res, pause)); continue;
+      }
+      resteSyllabes--;
       const v = VOYELLES[await H.entier(VOYELLES.length)], duree = (70 + (await H.entier(16)) * (14 - debit * 9)) / 1000;
-      const parle = (await H.entier(4)) > 0, consonne = (await H.entier(4)) === 0;
-      for (const b of [sources.murmure, sources.voix]) { b.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * (.94 + Math.random() * .12), t, .015)); b.sortie.gain.setTargetAtTime(parle ? 1 : 0, t, parle ? .02 : .04); }
-      sources.voix.glotte.frequency.setTargetAtTime(110 + (await H.entier(8)) * 14, t, .05);
+      const parle = (await H.entier(4)) > 0, consonne = (await H.entier(4)) === 0, decal = genre === 'f' ? 1.13 : 1;
+      sources.murmure.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * (.94 + Math.random() * .12), t, .015));
+      sources.voix.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * decal * (.96 + Math.random() * .08), t, .02));
+      for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(parle ? 1 : 0, t, parle ? .03 : .05);
+      const ton = hauteur * (1 + ((await H.entier(5)) - 2) * .03) * (1 - (8 - resteSyllabes) * .006);
+      sources.voix.glotte.frequency.setTargetAtTime(ton, t, .06); sources.voix.timbre.frequency.setTargetAtTime(ton, t, .06);
       if (consonne) { sources.consonne.filtre.frequency.setValueAtTime(2500 + (await H.entier(6)) * 700, t); const g = sources.consonne.gain.gain; const niv = .05 * (vol('murmure') + vol('voix')); g.setValueAtTime(0, t); g.linearRampToValueAtTime(niv, t + .01); g.linearRampToValueAtTime(0, t + .05); }
       await new Promise((r) => setTimeout(r, duree * 1000));
     }
   }
+  // voix françaises de l'appareil, en privilégiant une voix féminine douce
+  const VOIX_DOUCES = /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne|google français|thomas/i;
+  function listerVoix() {
+    if (!('speechSynthesis' in window)) return; const sel = $('voix-mots'), fr = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang)); if (!fr.length) return;
+    const avant = sel.value; sel.innerHTML = fr.map((v) => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}</option>`).join('');
+    const douce = fr.find((v) => /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne/i.test(v.name)) || fr.find((v) => VOIX_DOUCES.test(v.name)) || fr[0];
+    sel.value = avant && fr.some((v) => v.name === avant) ? avant : douce.name;
+  }
+  if ('speechSynthesis' in window) { listerVoix(); speechSynthesis.onvoiceschanged = listerVoix; }
   // Mots tirés au hasard (à la manière de l'Ovilus) dans un petit dictionnaire français.
   const MOTS = ('oui non peut-être ici là-bas maintenant demain hier toujours jamais encore merci pardon bonjour adieu aide écoute regarde attends viens reste pars ' +
     'maison porte fenêtre jardin arbre fleur rivière mer montagne forêt chemin pont route ville village église école lumière ombre nuit jour soleil lune étoile ciel nuage pluie neige vent feu eau terre pierre ' +
@@ -375,7 +445,8 @@
       const mot = MOTS[await H.entier(MOTS.length)];
       noter('mot', mot);
       motAffiche = $('mots-ecran').checked ? mot : ''; motDepuis = performance.now();
-      if ($('mots-voix').checked && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(mot); u.lang = 'fr-FR'; u.rate = .9; speechSynthesis.speak(u); }
+      if ($('mots-voix').checked && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(mot); u.lang = 'fr-FR'; u.rate = .85; u.pitch = 1.05; const vx = speechSynthesis.getVoices().find((x) => x.name === $('voix-mots').value); if (vx) u.voice = vx; speechSynthesis.speak(u); }
+      if (questionOuverte()) questionOuverte().reponse.push('[mot tiré] ' + mot), majQuestions();
     }
   }
   async function activerMicro() {
@@ -388,13 +459,88 @@
     } catch { alert('Le micro n’est pas accessible : vérifie l’autorisation du navigateur.'); }
   }
 
+  // ---------- Retranscription, témoin, questions ----------
+  let reco = null, transcrit = false, interim = '', finalAffiche = '', finalDepuis = 0;
+  function basculerTranscription() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert('La retranscription n’est pas disponible dans ce navigateur : utilise Chrome ou Edge sur ordinateur.'); return; }
+    if (transcrit) { transcrit = false; try { reco.stop(); } catch { } majTranscription(); return; }
+    reco = new SR(); reco.lang = 'fr-FR'; reco.continuous = true; reco.interimResults = true;
+    reco.onresult = (ev) => { let inter = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i]; if (res.isFinal) { const txt = res[0].transcript.trim(); if (txt) { noter('transcrit', txt); recu(txt); finalAffiche = txt; finalDepuis = performance.now(); } } else inter += res[0].transcript; } interim = inter.trim(); };
+    reco.onend = () => { interim = ''; if (transcrit) setTimeout(() => { try { reco.start(); } catch { } }, 250); };
+    reco.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { transcrit = false; majTranscription(); alert('La retranscription a besoin du micro : vérifie l’autorisation du navigateur.'); } };
+    transcrit = true; try { reco.start(); } catch { } majTranscription();
+  }
+  function majTranscription() { const b = $('b-transcrire'); b.textContent = transcrit ? 'Arrêter la retranscription' : 'Activer la retranscription'; b.classList.toggle('actif', transcrit); }
+  const nbMots = (txt) => txt.split(/\s+/).filter(Boolean).length;
+  const phases = { libre: { nom: 'Séance libre', mots: 0, duree: 0 }, temoin: { nom: 'Témoin (sans question)', mots: 0, duree: 0 }, questions: { nom: 'Écoute après les questions', mots: 0, duree: 0 } };
+  let phase = 'libre', phaseDepuis = performance.now(), temoinFin = 0, temoinTimer = null, retourPhase = 'libre';
+  function dureePhase(p) { return phases[p].duree + (p === phase && actif && transcrit ? (performance.now() - phaseDepuis) / 1000 : 0); }
+  function changerPhase(p) { if (actif && transcrit) phases[phase].duree += (performance.now() - phaseDepuis) / 1000; phase = p; phaseDepuis = performance.now(); majStats(); }
+  function recu(txt) { const q = questionOuverte(); if (q) { q.reponse.push(txt); majQuestions(); } phases[q ? 'questions' : phase === 'questions' ? 'libre' : phase].mots += nbMots(txt); majStats(); }
+  function majStats() {
+    const lignes = Object.entries(phases).filter(([k]) => dureePhase(k) > 0 || phases[k].mots).map(([k, v]) => { const d = dureePhase(k), m = d > 5 ? (v.mots / (d / 60)) : null; return `<tr><td>${v.nom}</td><td>${fmt(d)}</td><td>${v.mots}</td><td>${m != null ? m.toFixed(1).replace('.', ',') : '–'}</td></tr>`; });
+    $('stats-phases').innerHTML = lignes.length ? `<table style="width:100%;font-size:13px;border-collapse:collapse;margin-top:8px"><tr style="color:var(--lavande)"><td>Moment</td><td>Durée</td><td>Mots</td><td>Mots/min</td></tr>${lignes.join('')}</table><p class="aide">Seules les périodes où la retranscription est active sont comptées.</p>` : '';
+  }
+  setInterval(() => { if (transcrit && actif) majStats(); }, 2000);
+  function lancerTemoin() {
+    if (!actif) { alert('Lance d’abord les sources.'); return; }
+    if (!transcrit) basculerTranscription();
+    if (temoinFin) return;
+    retourPhase = phase === 'temoin' ? 'libre' : phase; changerPhase('temoin'); noter('repere', 'début du témoin (3 min, sans question)'); temoinFin = performance.now() + 180000;
+    temoinTimer = setInterval(() => { const reste = (temoinFin - performance.now()) / 1000; $('temoin-reste').textContent = reste > 0 ? 'Témoin en cours : encore ' + fmt(reste) + ' — ne pose pas de question.' : ''; if (reste <= 0) { clearInterval(temoinTimer); temoinFin = 0; changerPhase(retourPhase); noter('repere', 'fin du témoin'); } }, 500);
+  }
+  const questions = [];
+  const questionOuverte = () => questions.find((q) => performance.now() < q.fin);
+  function poserQuestion() {
+    if (!actif) return; if (temoinFin) { alert('Un témoin est en cours : attends sa fin pour poser des questions.'); return; }
+    const texte = $('question').value.trim() || `Question ${questions.length + 1} (posée à voix haute)`, fenetre = +$('fenetre').value;
+    const q = { n: questions.length + 1, texte, t: tSeance(), reponse: [], fin: performance.now() + fenetre * 1000 }; questions.push(q);
+    noter('question', texte); $('question').value = ''; if (phase !== 'questions') changerPhase('questions');
+    majQuestions(); setTimeout(majQuestions, fenetre * 1000 + 200);
+  }
+  function majQuestions() {
+    $('liste-questions').innerHTML = questions.slice().reverse().map((q) => `<div><b>${q.n}.</b> ${q.texte.replace(/</g, '&lt;')}<br><span style="opacity:.75">${performance.now() < q.fin ? '⏳ écoute en cours… ' : ''}${q.reponse.length ? q.reponse.join(' · ').replace(/</g, '&lt;') : (performance.now() < q.fin ? '' : 'aucune réponse')}</span></div>`).join('');
+  }
+  function queueBinomiale(n, k, p) { let s = 0; for (let i = k; i <= n; i++) { let c = 1; for (let j = 0; j < i; j++) c = c * (n - j) / (j + 1); s += c * Math.pow(p, i) * Math.pow(1 - p, n - i); } return Math.min(1, s); }
+  function phraseProba(p) { if (p >= .5) return 'Résultat ordinaire : le hasard seul fait aussi bien au moins une fois sur deux.'; if (p >= .15) return `Le hasard seul fait aussi bien environ ${Math.round(p * 10)} fois sur 10.`; return `Le hasard seul fait aussi bien environ 1 fois sur ${Math.round(1 / p)}.`; }
+  const tests = [];
+  function testAveugle() {
+    const avec = questions.filter((q) => q.reponse.length && performance.now() >= q.fin);
+    if (avec.length < 3) { alert('Il faut au moins 3 questions terminées ayant reçu une réponse.'); return; }
+    const ordre = avec.map((q, i) => i); const a = new Uint32Array(ordre.length); crypto.getRandomValues(a);
+    for (let i = ordre.length - 1; i > 0; i--) { const j = a[i] % (i + 1); [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; }
+    const choix = []; let qui = '';
+    const listeQ = avec.map((q, i) => `<option value="${i}">${i + 1}. ${q.texte.replace(/</g, '&lt;')}</option>`).join('');
+    const etape = () => {
+      if (choix.length === ordre.length) {
+        const justes = choix.filter((c, i) => c === ordre[i]).length, N = ordre.length, p = queueBinomiale(N, justes, 1 / N);
+        tests.push({ qui, justes, N }); noter('repere', `test à l’aveugle${qui ? ' (' + qui + ')' : ''} : ${justes} sur ${N}`);
+        const totJ = tests.reduce((s, t) => s + t.justes, 0), totN = tests.reduce((s, t) => s + t.N, 0), pTot = queueBinomiale(totN, totJ, 1 / N);
+        $('resultats-tests').innerHTML = `<p class="aide" style="margin-top:8px">Tests à l’aveugle : ${tests.map((t) => `${t.qui || 'participant·e'} ${t.justes}/${t.N}`).join(' · ')}. Total : ${totJ} sur ${totN}. ${phraseProba(pTot)}</p>`;
+        ouvrir(`<h2>Résultat</h2><p><b>${justes} bonne${justes > 1 ? 's' : ''} association${justes > 1 ? 's' : ''} sur ${N}.</b> Au hasard, on en attend environ ${(1).toFixed(0)} sur ${N}.</p><p>${phraseProba(p)}</p>
+          ${avec.map((q, i) => `<p class="aide"><b>${i + 1}. ${q.texte.replace(/</g, '&lt;')}</b><br>${q.reponse.join(' · ').replace(/</g, '&lt;')}</p>`).join('')}
+          <p class="doux">Un seul test reste fragile. D’autres participant·es peuvent refaire le test : les résultats s’additionnent ci-dessous, dans l’onglet « Séance ».</p><div class="transport"><button class="secondaire" data-fermer type="button">Fermer</button></div>`);
+        return;
+      }
+      const rep = avec[ordre[choix.length]];
+      ouvrir(`<h2>Test à l’aveugle</h2>${choix.length ? '' : `<p class="doux">Les réponses sont présentées dans le désordre. Pour chacune, choisis la question à laquelle elle te semble répondre. Au hasard, on trouve en moyenne une bonne association.</p><input type="text" id="tq" placeholder="Ton prénom (facultatif)" value="${qui.replace(/"/g, '&quot;')}" style="margin-bottom:10px">`}
+        <p><b>Réponse ${choix.length + 1} sur ${ordre.length}</b></p><p style="font-size:18px">« ${rep.reponse.join(' · ').replace(/</g, '&lt;')} »</p>
+        <select id="tc">${listeQ}</select><div class="transport"><button id="tv" type="button">Valider</button><button class="secondaire" data-fermer type="button">Abandonner</button></div>`);
+      $('tv').addEventListener('click', () => { if ($('tq')) qui = $('tq').value.trim(); choix.push(+$('tc').value); etape(); });
+    };
+    etape();
+  }
+
   // ---------- Image ----------
   const ecran = $('ecran'), g = ecran.getContext('2d');
   const bas = document.createElement('canvas'), gb = bas.getContext('2d');
   const prec = document.createElement('canvas'), gp = prec.getContext('2d');
   let video = null, graine = 1, derive = [0.3, 0.1], nuageT = 0;
+  const brume = { a: [0, 0], b: [40, 17], vent: [.3, .1] }; // deux voiles de brume qui glissent lentement
   // Palettes : chaque niveau de gris (0-255) devient une couleur ; « couleurs vives » fait tourner les teintes.
   const DEGRADES = {
+    pastel: ['#1b1d3d', '#4d5a9c', '#9fb6e8', '#d9c2f0', '#f8d6e6', '#fff4f0'], lavande: ['#1c1533', '#5b4a8f', '#a98ad6', '#f0b6d4', '#fde9f2'],
     aurore: ['#070b26', '#16507a', '#2fd1a0', '#b98cff', '#ffe6ff'], couchant: ['#12061e', '#6a1b5a', '#e2506b', '#ffa64d', '#fff1b3'],
     ocean: ['#020a1c', '#0e4a7a', '#22a6c9', '#7ff0e6', '#f0fffd'], gris: ['#000000', '#ffffff'], sepia: ['#140c05', '#8a6a44', '#f5e6c8'],
   };
@@ -424,7 +570,7 @@
     while (actif) {
       graine = ((await H.entier(65536)) << 16 | (await H.entier(65536))) >>> 0 || 1;
       derive = [((await H.reel()) - .5) * .8, ((await H.reel()) - .5) * .8];
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, 4000));
     }
   }
   function xorshift(s) { return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
@@ -435,7 +581,7 @@
   let derniere = 0;
   function dessiner(ts) {
     requestAnimationFrame(dessiner);
-    const mode = document.querySelector('input[name=visuel]:checked').value, vitesse = +$('vitesse-img').value / 100;
+    const mode = $('avec-image').checked ? document.querySelector('input[name=visuel]:checked').value : 'aucun', vitesse = +$('vitesse-img').value / 100;
     const W = ecran.width, Hh = ecran.height, grain = +$('grain').value, P = palette(ts), vives = $('teinte').value === 'couleurs';
     const dt = Math.min(.1, (ts - derniere) / 1000); derniere = ts;
     if (!actif && mode !== 'camera' && !motAffiche) { if (!dessiner.repos) { g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(247,245,255,.55)'; g.font = '28px Manrope, sans-serif'; g.textAlign = 'center'; g.fillText('Lance les sources pour commencer', W / 2, Hh / 2); dessiner.repos = true; } dessinerSpectre(); return; }
@@ -451,14 +597,25 @@
         gb.putImageData(img, 0, 0); }
       if (mode === 'retro') retro(W, Hh, bas); else { g.imageSmoothingEnabled = grain > 6; g.drawImage(bas, 0, 0, W, Hh); }
     } else if (mode === 'nuees') {
-      const lw = 160, lh = 90; if (bas.width !== lw) { bas.width = lw; bas.height = lh; }
-      nuageT += dt * (.15 + vitesse * .9); const img = gb.createImageData(lw, lh), d = img.data, ox = derive[0] * nuageT * 4, oy = derive[1] * nuageT * 4, ech = .02 + grain * .006;
-      for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) { let v = 0, a = .5, f = 1; for (let o = 0; o < 4; o++) { v += a * vbruit((x * ech * f) + ox * f + nuageT * .3 * o, (y * ech * f) + oy * f - nuageT * .2 * o); a *= .5; f *= 2.03; }
-        v = (Math.max(0, Math.min(1, (v - .25) * 1.6)) * 255) | 0; const i = (y * lw + x) * 4; d[i] = P[v * 3]; d[i + 1] = P[v * 3 + 1]; d[i + 2] = P[v * 3 + 2]; d[i + 3] = 255; }
+      // Brume : deux voiles superposés qui dérivent lentement, en sens différents ; le hasard oriente
+      // doucement le vent (le changement de direction se fait en douceur, sans saut).
+      const lw = 192, lh = 108; if (bas.width !== lw) { bas.width = lw; bas.height = lh; }
+      const allure = .015 + vitesse * .06;
+      brume.vent[0] += (derive[0] - brume.vent[0]) * Math.min(1, dt * .15); brume.vent[1] += (derive[1] - brume.vent[1]) * Math.min(1, dt * .15);
+      brume.a[0] += brume.vent[0] * dt * allure * 6; brume.a[1] += brume.vent[1] * dt * allure * 6;
+      brume.b[0] -= brume.vent[1] * dt * allure * 4; brume.b[1] += brume.vent[0] * dt * allure * 4; nuageT += dt * allure;
+      const img = gb.createImageData(lw, lh), d = img.data, ech = .012 + grain * .0025;
+      for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+        let v1 = 0, v2 = 0, a = .55, f = 1;
+        for (let o = 0; o < 4; o++) { v1 += a * vbruit(x * ech * f + brume.a[0] * f, y * ech * f + brume.a[1] * f + nuageT * o * .2); v2 += a * vbruit(x * ech * 1.6 * f + brume.b[0] * f, y * ech * 1.6 * f + brume.b[1] * f - nuageT * o * .15); a *= .5; f *= 2.03; }
+        let v = v1 * .62 + v2 * .38; v = v * v * (3 - 2 * v); // contraste adouci
+        v = (Math.max(0, Math.min(1, (v - .18) * 1.45)) * 255) | 0; const i = (y * lw + x) * 4; d[i] = P[v * 3]; d[i + 1] = P[v * 3 + 1]; d[i + 2] = P[v * 3 + 2]; d[i + 3] = 255; }
       gb.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(bas, 0, 0, W, Hh);
     } else if (mode === 'retro') { retro(W, Hh, video); }
     else if (mode === 'camera') { if (video) g.drawImage(video, 0, 0, W, Hh); else { g.filter = 'none'; g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(247,245,255,.6)'; g.font = '28px Manrope, sans-serif'; g.textAlign = 'center'; g.fillText('Active la caméra dans l’onglet « Image »', W / 2, Hh / 2); } }
     g.filter = 'none';
+    const phrase = interim || (performance.now() - finalDepuis < 3500 ? finalAffiche : '');
+    if (phrase) { g.save(); g.font = 'italic 600 34px Manrope, sans-serif'; g.textAlign = 'center'; g.fillStyle = interim ? 'rgba(255,213,158,.75)' : '#ffd59e'; g.shadowColor = '#000'; g.shadowBlur = 12; g.fillText('« ' + phrase.slice(-60) + ' »', W / 2, Hh * .95); g.restore(); }
     if (motAffiche && performance.now() - motDepuis < 2600) { g.save(); g.globalAlpha = Math.min(1, (2600 - (performance.now() - motDepuis)) / 600); g.font = '700 64px "Cormorant Garamond", serif'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 18; g.fillText(motAffiche, W / 2, Hh * .86); g.restore(); }
     dessinerSpectre();
   }
@@ -560,13 +717,13 @@
     initAudio(); await ctx.resume();
     if (!actif) {
       actif = true; t0Seance = t0Seance || performance.now(); fragments(); hasardImage(); if ($('mots').checked) tirageMots();
-      $('b-sources').textContent = 'Arrêter les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu']) $(id).disabled = false;
+      $('b-sources').textContent = 'Arrêter les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu', 'b-question']) $(id).disabled = false; phaseDepuis = performance.now();
       chronoTimer = setInterval(() => { $('chrono').textContent = fmt(tEnreg() ?? tSeance()); }, 250);
       maitre.gain.setTargetAtTime(.9, ctx.currentTime, .3);
     } else {
       actif = false; arreterEnreg(); maitre.gain.setTargetAtTime(0, ctx.currentTime, .2);
       for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(0, ctx.currentTime, .05);
-      $('b-sources').textContent = 'Relancer les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu']) $(id).disabled = true; clearInterval(chronoTimer);
+      $('b-sources').textContent = 'Relancer les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu', 'b-question']) $(id).disabled = true; clearInterval(chronoTimer); if (transcrit) phases[phase].duree += (performance.now() - phaseDepuis) / 1000;
     }
   }
   function marquer(type) {
@@ -579,6 +736,12 @@
   $('b-entendu').addEventListener('click', () => marquer('entendu'));
   $('b-vu').addEventListener('click', () => marquer('vu'));
   $('b-capture').addEventListener('click', capturer);
+  $('b-transcrire').addEventListener('click', basculerTranscription);
+  $('b-temoin').addEventListener('click', lancerTemoin);
+  $('b-question').addEventListener('click', poserQuestion);
+  $('b-test').addEventListener('click', testAveugle);
+  $('question').addEventListener('keydown', (e) => { if (e.key === 'Enter') poserQuestion(); });
+  $('fenetre').addEventListener('input', () => { $('v-fenetre').textContent = $('fenetre').value + ' s'; });
   $('b-micro').addEventListener('click', activerMicro);
   $('b-camera').addEventListener('click', activerCamera);
   $('b-code').addEventListener('click', validerCode);
@@ -591,6 +754,7 @@
     const el = $(id); el.addEventListener('input', () => { const s = $('v-' + id); if (s) s.textContent = id === 'rythme' ? el.value + ' s' : el.value; appliquerVolumes(); if (id === 'micgain' && micGain) micGain.gain.value = el.value / 100; filtresVideo(); });
   }
   $('negatif').addEventListener('change', filtresVideo);
+  $('avec-son').addEventListener('change', () => { if (generes) generes.gain.setTargetAtTime($('avec-son').checked ? 1 : 0, ctx.currentTime, .1); });
   $('mots').addEventListener('change', () => { if (actif && $('mots').checked) tirageMots(); });
   for (const b of document.querySelectorAll('[data-onglet]')) b.addEventListener('click', () => {
     for (const x of document.querySelectorAll('[data-onglet]')) { x.classList.toggle('actif', x === b); x.classList.toggle('secondaire', x !== b); }
@@ -598,7 +762,7 @@
   });
   addEventListener('keydown', (e) => {
     if (e.target.closest('input[type=text],select,textarea') || e.metaKey || e.ctrlKey) return;
-    const k = e.key.toLowerCase(); if (k === 'a') marquer('entendu'); else if (k === 'v') marquer('vu'); else if (k === 'c') capturer(); else if (k === 'escape') fermer();
+    const k = e.key.toLowerCase(); if (k === 'a') marquer('entendu'); else if (k === 'v') marquer('vu'); else if (k === 'c') capturer(); else if (k === 'q') poserQuestion(); else if (k === 'escape') fermer();
   });
   try { H.code = localStorage.getItem('pi_intention_code') || ''; } catch { }
   $('code').value = H.code; maj(); H.verifier().then(majCode);
