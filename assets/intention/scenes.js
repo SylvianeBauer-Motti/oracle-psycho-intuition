@@ -289,9 +289,9 @@
     im.src = '/assets/intention/' + fichier;
     return null;
   }
-  for (const p of ['jour', 'nuit']) for (const e of ['ebauche', 'intermediaire', 'significatif']) charger(p + '-' + e);
+  for (const p of ['jour', 'nuit']) for (const e of ['ebauche', 'jeune', 'intermediaire', 'significatif']) charger(p + '-' + e);
   // versions verticales (téléphone tenu droit), utilisées dès qu'une série jour ou nuit est complète
-  const JARDIN_V = ['jour-significatif', 'nuit-significatif', 'nuit-intermediaire'];
+  const JARDIN_V = ['jour-jeune', 'jour-significatif', 'nuit-significatif', 'nuit-intermediaire'];
   for (const n of JARDIN_V) charger(n + '-v', 'jardin-' + n + '-v.webp');
   let melangeBonus = 0;
   const motes = Array.from({ length: 90 }, (_, i) => { const r = rng(900 + i); return { x: r(), y: r(), ph: r() * TAU, sp: .2 + r() * .8, s: r(), c: r() }; });
@@ -303,13 +303,15 @@
   function drawGardenArt(g, w, h, t, time, bonus, pole = 'jour') {
     const night = pole === 'nuit';
     const v = w < h * .95 && ['ebauche', 'intermediaire', 'significatif'].every((e) => imgs[pole + '-' + e + '-v']) ? '-v' : '';
-    const eb = imgs[pole + '-ebauche' + v], mid = imgs[pole + '-intermediaire' + v], sig = imgs[pole + '-significatif' + v];
+    const eb = imgs[pole + '-ebauche' + v], jeune = imgs[pole + '-jeune' + v], mid = imgs[pole + '-intermediaire' + v], sig = imgs[pole + '-significatif' + v];
     if (!eb || !sig) return drawGarden(g, w, h, t, time, bonus, pole);
     melangeBonus += ((bonus ? 1 : 0) - melangeBonus) * .025;
     const e = ease(t), zoom = 1.025 + Math.sin(time * .045) * .015;
     g.fillStyle = night ? '#141a3c' : '#bfe0f5'; g.fillRect(0, 0, w, h);
     couvrir(g, eb, w, h, zoom, 1);
-    if (mid) couvrir(g, mid, w, h, zoom, clamp((e - .12) / .55));
+    // la petite pousse devient un jeune arbre, puis le grand arbre : fondus successifs
+    if (jeune && mid) { couvrir(g, jeune, w, h, zoom, clamp((e - .3) / .25)); couvrir(g, mid, w, h, zoom, clamp((e - .56) / .29)); }
+    else if (mid) couvrir(g, mid, w, h, zoom, clamp((e - .12) / .55));
     else couvrir(g, sig, w, h, zoom, clamp((e - .3) / .7) * .75); // en attendant l'image intermédiaire
     couvrir(g, sig, w, h, zoom, melangeBonus);
     const U = Math.min(w, h * 1.6);
