@@ -310,7 +310,9 @@
     g.fillStyle = night ? '#141a3c' : '#bfe0f5'; g.fillRect(0, 0, w, h);
     couvrir(g, eb, w, h, zoom, 1);
     // la petite pousse devient un jeune arbre, puis le grand arbre : fondus successifs
-    if (jeune && mid) { couvrir(g, jeune, w, h, zoom, clamp((e - .3) / .25)); couvrir(g, mid, w, h, zoom, clamp((e - .56) / .29)); }
+    // repères : z = 0 (hasard pur) → jeune arbre à 36 % ; z = 1 → jeune arbre entier, grand arbre à 39 % ;
+    // z = 1,96 (seuil) → grand arbre entier ; au-delà → pleine floraison
+    if (jeune && mid) { couvrir(g, jeune, w, h, zoom, clamp((e - .1) / .4)); couvrir(g, mid, w, h, zoom, clamp((e - .5) / .4)); }
     else if (mid) couvrir(g, mid, w, h, zoom, clamp((e - .12) / .55));
     else couvrir(g, sig, w, h, zoom, clamp((e - .3) / .7) * .75); // en attendant l'image intermédiaire
     couvrir(g, sig, w, h, zoom, melangeBonus);
