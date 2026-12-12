@@ -331,7 +331,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'renifle', 'saute', 'assis']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
   const deco = (() => { const r = rng(77); return {
     fleurs: Array.from({ length: 70 }, () => ({ x: r(), y: .70 + r() * .28, c: r(), s: .6 + r() * .8, ph: r() * TAU })),
@@ -349,6 +349,8 @@
   }
   // Panneau en bois avec un cœur, planté devant la maison du hérisson.
   function panneau(g, x, y, U) {
+    const im = imgs['herisson-panneau'];
+    if (im) { const haut = U * .12, larg = haut * im.width / im.height; g.drawImage(im, x - larg / 2, y - haut, larg, haut); return; }
     g.fillStyle = '#8a5a36'; g.fillRect(x - U * .003, y - U * .07, U * .006, U * .07);
     g.fillStyle = '#c8935f'; g.beginPath(); g.roundRect(x - U * .026, y - U * .095, U * .052, U * .034, U * .006); g.fill();
     const s = U * .009, cx = x, cy = y - U * .078; g.fillStyle = '#ff6f91';
