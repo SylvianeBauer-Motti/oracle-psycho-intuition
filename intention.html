@@ -80,6 +80,8 @@
   td,th{ padding:5px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; }
   .masque, [hidden]{ display:none !important; }
   .code-acces{ margin:6px 0 4px; }
+  .hypothese select{ flex:1; min-width:0; border-radius:999px; padding:10px 14px; }
+  #hyp-resultat .resultat{ font-size:14px; }
   .code-ligne{ display:flex; gap:8px; margin-top:6px; }
   .code-ligne input{ flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:.06em; background:var(--champ); color:var(--creme); border:1px solid var(--bord); border-radius:999px; padding:10px 16px; }
   .code-ligne .btn{ padding:10px 18px; }
@@ -187,6 +189,21 @@
     <h2 id="journal-titre">Mon journal</h2>
     <p class="doux">Chaque séance s’ajoute ici, sur cet appareil. Sur une séance, le hasard domine ; c’est en cumulant les essais que l’on peut voir si quelque chose se dessine.</p>
     <div id="journal-total"></div>
+    <div class="hypothese">
+      <p class="kicker" style="margin-top:14px">Mon hypothèse</p>
+      <p class="doux">Une impression (« ça monte surtout au début ») se vérifie sur les séances <b>suivantes</b>, jamais sur celles qui l’ont fait naître. Choisis-la, puis seules les séances faites à partir de maintenant comptent.</p>
+      <div class="code-ligne"><select id="hyp-type">
+        <option value="">Aucune hypothèse</option>
+        <option value="debut">L’effet se concentre dans les 20 premières secondes</option>
+        <option value="fin">L’effet se concentre dans les 20 dernières secondes</option>
+        <option value="milieu">L’effet se concentre au milieu de l’essai</option>
+        <option value="groupe">L’effet est plus net en groupe</option>
+        <option value="solo">L’effet est plus net seul·e</option>
+        <option value="mandala">L’effet est plus net avec le mandala</option>
+        <option value="jardin">L’effet est plus net avec le jardin</option>
+      </select><button class="btn secondaire" type="button" id="hyp-fixer">Fixer</button></div>
+      <div id="hyp-resultat"></div>
+    </div>
     <canvas class="courbe" id="journal-courbe" width="1200" height="440"></canvas>
     <details><summary>Détail des séances</summary><div id="journal-table"></div></details>
     <div class="actions">
@@ -464,6 +481,15 @@
     afficherPause(seance.essais[seance.essais.length - 1]);
   }
 
+  // Probabilité que le hasard seul fasse aussi bien ou mieux (unilatérale), dite en mots simples.
+  function phi(z) { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+  function phraseHasard(z) {
+    const p = 1 - phi(z);
+    if (p >= .5) return 'Résultat ordinaire : le hasard seul fait aussi bien ou mieux au moins une fois sur deux.';
+    if (p >= .15) return `Le hasard seul fait aussi bien ou mieux environ ${Math.round(p * 10)} fois sur 10.`;
+    let n = 1 / p; n = n < 100 ? Math.round(n) : n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 100) * 100;
+    return `Le hasard seul fait aussi bien ou mieux environ 1 fois sur ${fr(n)}.`;
+  }
   function verdict(z) {
     if (z >= SEUIL_Z) return ['Au-delà du hasard', 'dehors'];
     if (z <= -SEUIL_Z) return ['Au-delà du hasard, dans l’autre sens', 'dehors'];
@@ -474,7 +500,7 @@
     const [v] = verdict(r.z);
     $('pause-kicker').textContent = r.temoin ? 'Essai témoin terminé' : 'Essai terminé';
     $('pause-titre').textContent = v;
-    $('pause-texte').innerHTML = `${fr(r.coups)} bits vers la cible sur ${fr(r.n)}, soit un écart de ${r.coups - r.n / 2 >= 0 ? '+' : ''}${fr(r.coups - r.n / 2)} (z = ${fr(r.z, 2)}).` +
+    $('pause-texte').innerHTML = `${fr(r.coups)} bits vers la cible sur ${fr(r.n)}, soit un écart de ${r.coups - r.n / 2 >= 0 ? '+' : ''}${fr(r.coups - r.n / 2)} (z = ${fr(r.z, 2)}). <b>${phraseHasard(r.z)}</b>` +
       (r.temoin ? ` ${T('C’est ce que le hasard produit seul : garde-le en tête pour les essais suivants.', 'C’est ce que le hasard produit seul : gardez-le en tête pour les essais suivants.')}` : (r.bonusVu && r.z < SEUIL_Z ? ' La courbe a franchi le seuil en cours de route, puis y est revenue.' : ''));
     courbe($('pause-courbe'), [{ serie: r.serie, couleur: r.temoin ? '#9ff0d0' : '#ffd98a' }]);
     const dernier = indexEssai >= essais.length - 1;
@@ -493,7 +519,7 @@
     const [v, cls] = verdict(Z);
     vue.bonus = Z >= SEUIL_Z; vue.cible = progression(Z);
     $('bilan-titre').textContent = intentions.length > 1 ? `${intentions.length} essais : ${v.toLowerCase()}` : v;
-    $('bilan-texte').textContent = `Sur l’ensemble des essais d’intention : ${fr(K)} bits vers la cible sur ${fr(N)}, écart ${K - N / 2 >= 0 ? '+' : ''}${fr(K - N / 2)} (z = ${fr(Z, 2)}).`;
+    $('bilan-texte').textContent = `Sur l’ensemble des essais d’intention : ${fr(K)} bits vers la cible sur ${fr(N)}, écart ${K - N / 2 >= 0 ? '+' : ''}${fr(K - N / 2)} (z = ${fr(Z, 2)}). ${phraseHasard(Z)}`;
     // séries mises bout à bout
     const bout = [0]; let decal = 0; for (const e of intentions) { for (let i = 1; i < e.serie.length; i++) bout.push(decal + e.serie[i]); decal = bout[bout.length - 1]; }
     const series = [{ serie: bout, couleur: '#ffd98a' }]; for (const t of temoins) series.push({ serie: t.serie, couleur: '#9ff0d0' });
@@ -523,12 +549,36 @@
   // ---------- Journal (sur cet appareil) ----------
   const CLE = 'pi_intention_journal';
   function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
-  function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map(({ serie, ...e }) => e) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
+  function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
+  const CLE_HYP = 'pi_intention_hypothese';
+  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin' };
+  function lireHyp() { try { return JSON.parse(localStorage.getItem(CLE_HYP) || 'null'); } catch { return null; } }
+  // Écart et nombre de bits retenus par l'hypothèse pour un essai (une valeur de la courbe par seconde).
+  function fenetre(e, s, type) {
+    const sr = e.serie, fin = sr ? sr.length - 1 : 0, b = BITS_PAR_SECONDE;
+    if (['groupe', 'solo'].includes(type)) return s.mode === type ? [e.coups - e.n / 2, e.n] : null;
+    if (['mandala', 'jardin'].includes(type)) return s.theme === type ? [e.coups - e.n / 2, e.n] : null;
+    if (!sr || fin < 40) return null;
+    if (type === 'debut') return [sr[20], 20 * b];
+    if (type === 'fin') return [sr[fin] - sr[fin - 20], 20 * b];
+    if (type === 'milieu') return [sr[fin - 20] - sr[20], (fin - 40) * b];
+    return null;
+  }
+  function afficherHyp(j) {
+    const h = lireHyp(), zone = $('hyp-resultat'); $('hyp-type').value = h ? h.type : '';
+    if (!h) { zone.innerHTML = ''; return; }
+    let dev = 0, n = 0, essaisPris = 0;
+    for (const s of j) { if (s.date < h.depuis) continue; for (const e of s.essais) { if (e.temoin) continue; const f = fenetre(e, s, h.type); if (f) { dev += f[0]; n += f[1]; essaisPris++; } } }
+    const depuis = new Date(h.depuis).toLocaleDateString('fr-FR');
+    if (!n) { zone.innerHTML = `<p class="doux">Hypothèse fixée le ${depuis} : ${NOMS_HYP[h.type]}. Aucun essai ne compte encore${['debut', 'fin', 'milieu'].includes(h.type) ? ' (il faut des essais d’au moins 1 minute)' : ''}.</p>`; return; }
+    const z = dev / Math.sqrt(n / 4);
+    zone.innerHTML = `<div class="resultat"><span>Depuis le ${depuis} · ${NOMS_HYP[h.type]} · ${essaisPris} essai${essaisPris > 1 ? 's' : ''}, ${fr(n)} bits</span><span>z = ${fr(z, 2)}</span></div><p class="doux">${phraseHasard(z)}${essaisPris < 20 ? ' Avec si peu d’essais, attends d’en avoir davantage avant d’en tirer quoi que ce soit.' : ''}</p>`;
+  }
   function afficherJournal() {
     const j = lireJournal(); let N = 0, K = 0, Nt = 0, Kt = 0; const cumul = [0];
     for (const s of j) for (const e of s.essais) { if (e.temoin) { Nt += e.n; Kt += e.coups; } else { N += e.n; K += e.coups; cumul.push(K - N / 2); } }
     const Z = N ? (K - N / 2) / Math.sqrt(N / 4) : 0, Zt = Nt ? (Kt - Nt / 2) / Math.sqrt(Nt / 4) : 0;
-    $('journal-total').innerHTML = j.length ? `<div class="resultat"><span>${j.length} séance${j.length > 1 ? 's' : ''} · ${fr(N)} bits d’intention</span><span>z = ${fr(Z, 2)} · <span class="verdict ${verdict(Z)[1]}">${verdict(Z)[0]}</span></span></div>` + (Nt ? `<div class="resultat"><span>Essais témoins · ${fr(Nt)} bits</span><span>z = ${fr(Zt, 2)}</span></div>` : '') : '<p>Aucune séance pour l’instant.</p>';
+    $('journal-total').innerHTML = j.length ? `<div class="resultat"><span>${j.length} séance${j.length > 1 ? 's' : ''} · ${fr(N)} bits d’intention</span><span>z = ${fr(Z, 2)} · <span class="verdict ${verdict(Z)[1]}">${verdict(Z)[0]}</span></span></div><p class="doux">${phraseHasard(Z)}</p>` + (Nt ? `<div class="resultat"><span>Essais témoins · ${fr(Nt)} bits</span><span>z = ${fr(Zt, 2)}</span></div>` : '') : '<p>Aucune séance pour l’instant.</p>';
     // courbe par essai (chaque point = un essai)
     const c = $('journal-courbe'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
     if (cumul.length > 1) { const nEssais = []; let n = 0; for (const s of j) for (const e of s.essais) if (!e.temoin) { n += e.n; nEssais.push(n); }
@@ -536,6 +586,7 @@
       x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.beginPath(); x.moveTo(40, h / 2); x.lineTo(w - 20, h / 2); x.stroke();
       x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; for (const s of [1, -1]) { x.beginPath(); for (let i = 0; i <= 60; i++) { const k = N * i / 60; const X = px(k), Y = py(s * SEUIL_Z * Math.sqrt(k / 4)); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } x.setLineDash([]);
       x.strokeStyle = '#ffd98a'; x.lineWidth = 4; x.beginPath(); x.moveTo(px(0), py(0)); nEssais.forEach((k, i) => x.lineTo(px(k), py(cumul[i + 1]))); x.stroke(); }
+    afficherHyp(j);
     $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${s.theme === 'mandala' ? 'Mandala' : 'Jardin'}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td></tr>`; }).join('') + '</table>' : '';
     montrer('journal');
   }
@@ -555,6 +606,12 @@
   $('btn-apropos').addEventListener('click', () => { retourVers = 'accueil'; montrer('apropos'); });
   for (const b of document.querySelectorAll('[data-retour]')) b.addEventListener('click', () => montrer(retourVers));
   $('btn-export').addEventListener('click', exporter);
+  $('hyp-fixer').addEventListener('click', () => {
+    const type = $('hyp-type').value, h = lireHyp();
+    if (h && h.type !== type && !confirm('Changer d’hypothèse remet son compteur à zéro : seules les séances faites à partir de maintenant compteront. Continuer ?')) { $('hyp-type').value = h.type; return; }
+    try { type ? localStorage.setItem(CLE_HYP, JSON.stringify({ type, depuis: new Date().toISOString() })) : localStorage.removeItem(CLE_HYP); } catch { }
+    afficherHyp(lireJournal());
+  });
   $('btn-effacer').addEventListener('click', () => { if (confirm('Effacer toutes les séances enregistrées sur cet appareil ?')) { try { localStorage.removeItem(CLE); } catch { } afficherJournal(); } });
   $('btn-usb').addEventListener('click', () => sources.connecterUsb());
   $('btn-plein').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
