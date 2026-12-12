@@ -129,7 +129,7 @@
         <div class="bloc">
           <h2>Le son</h2>
           <p><b>Bruits de fond</b> : blanc (vif), rose (plus doux) et brun (grave, comme un souffle), réglables séparément.</p>
-          <p><b>Bruit vocal</b> : un chuchotement sans mots, filtré sur les fréquences de la voix, qui change de voyelle plusieurs fois par seconde selon le hasard. C’est la matière qui se prête le mieux à l’écoute de voix.</p>
+          <p><b>Chuchotement sans mots</b> : un souffle filtré sur les fréquences de la voix, qui change de voyelle plusieurs fois par seconde selon le hasard. Il est coupé au départ ; à monter doucement si tu veux une matière proche du chuchotement. Il ne dépend pas des menus de voix.</p>
           <p><b>Voix fragmentée</b> : des syllabes synthétiques tirées au hasard. Le <b>débit</b> règle leur rapidité.</p>
           <p><b>Mots tirés au hasard</b> : le générateur choisit un mot dans un dictionnaire français, à intervalles réguliers. Il s’affiche sur l’image (et s’enregistre avec elle) ; il peut aussi être prononcé par la voix de l’appareil, qui, elle, n’est pas enregistrée.</p>
           <p><b>Micro</b> : il capte la pièce pendant que les sources jouent, sans renvoyer le son dans les haut-parleurs. Tu peux aussi couper toutes les sources et n’enregistrer que le silence de la pièce.</p>
@@ -158,7 +158,8 @@
         </div>
         <div class="bloc">
           <h2>Les voix</h2>
-          <p>La voix fragmentée peut être <b>féminine</b>, <b>masculine</b>, ou <b>tirée au hasard</b> au début de chaque phrase de syllabes. La voix qui prononce les mots tirés se choisit parmi les voix françaises de l’appareil.</p>
+          <p>La <b>voix fragmentée</b> existe en deux versions. La <b>voix de l’appareil</b>, plus naturelle, prononce des syllabes inventées avec une des voix françaises de ton ordinateur ou de ton téléphone ; l’enregistrement ne la capte que par le micro. La <b>voix synthétique du studio</b>, plus robotique, s’enregistre directement ; elle peut être féminine, masculine ou tirée au hasard à chaque phrase.</p>
+          <p>Le menu <b>Voix de l’appareil</b> liste les voix françaises disponibles, avec « féminine » ou « masculine » quand c’est connu ; le bouton ▶ la fait entendre avant de la choisir. Sur Mac et iPhone, des voix de meilleure qualité se téléchargent dans Réglages, Accessibilité, Contenu énoncé, Voix.</p>
         </div>
         <div class="bloc">
           <h2>L’écoute à l’aveugle</h2>
@@ -179,10 +180,12 @@
         </div>
         <div class="bloc">
           <h2>Matières vocales</h2>
-          <div class="reglage"><label>Bruit vocal (chuchotement sans mots) <span id="v-murmure">40</span></label><input type="range" id="murmure" min="0" max="100" value="40"></div>
-          <div class="reglage"><label>Voix fragmentée (syllabes synthétiques) <span id="v-voix">0</span></label><input type="range" id="voix" min="0" max="100" value="0"></div>
+          <div class="reglage"><label>Chuchotement sans mots <span id="v-murmure">0</span></label><input type="range" id="murmure" min="0" max="100" value="0"></div>
+          <div class="reglage"><label>Voix fragmentée (syllabes inventées) <span id="v-voix">0</span></label><input type="range" id="voix" min="0" max="100" value="0"></div>
           <div class="reglage"><label>Débit des fragments <span id="v-debit">50</span></label><input type="range" id="debit" min="0" max="100" value="50"></div>
-          <div class="reglage"><label>Voix des fragments</label><select id="voix-genre"><option value="f" selected>Féminine</option><option value="m">Masculine</option><option value="h">Tirée au hasard à chaque phrase</option></select></div>
+          <div class="reglage"><label>Type de voix fragmentée</label><select id="voix-type"><option value="appareil" selected>Voix de l’appareil (naturelle)</option><option value="synthese">Voix synthétique du studio</option></select></div>
+          <div class="reglage" id="reglage-genre" hidden><label>Voix synthétique</label><select id="voix-genre"><option value="f" selected>Féminine</option><option value="m">Masculine</option><option value="h">Tirée au hasard à chaque phrase</option></select></div>
+          <p class="aide" id="aide-voix-type">La voix de l’appareil prononce des syllabes inventées tirées au hasard, avec la voix choisie dans « Voix de l’appareil ». Elle est plus naturelle, mais l’enregistrement ne la capte que par le micro.</p>
         </div>
         <div class="bloc">
           <h2>Mots tirés au hasard</h2>
@@ -190,7 +193,7 @@
           <div class="reglage"><label>Un tirage toutes les <span id="v-rythme">10 s</span></label><input type="range" id="rythme" min="3" max="30" value="10"></div>
           <label class="choix"><input type="checkbox" id="mots-ecran" checked> Afficher les mots sur l’image</label>
           <label class="choix"><input type="checkbox" id="mots-voix"> Les prononcer (voix de l’appareil, non enregistrée)</label>
-          <div class="reglage"><label>Voix qui prononce les mots</label><select id="voix-mots"><option value="">Voix par défaut</option></select></div>
+          <div class="reglage"><label>Voix de l’appareil (mots et syllabes)</label><div class="code-ligne"><select id="voix-mots"><option value="">Voix par défaut</option></select><button class="secondaire" id="b-ecouter-voix" type="button" title="Écouter cette voix">▶</button></div></div>
         </div>
         <div class="bloc">
           <h2>Micro</h2>
@@ -360,15 +363,17 @@
     for (const c of ['blanc', 'rose', 'brun']) { const s = boucle(bruitBuffer(c)), g = ctx.createGain(); g.gain.value = 0; s.connect(g); g.connect(generes); s.start(); sources[c] = g; }
     // Matières vocales : banque de trois formants (F1, F2, F3), alimentée par un souffle (bruit vocal)
     // ou par une vibration de cordes vocales (voix fragmentée), qui change de voyelle au hasard.
-    const souffle = boucle(bruitBuffer('blanc')); souffle.start();
+    // souffle du chuchotement : bruit rose sans les graves, pour éviter l'effet « d'outre-tombe »
+    const souffleBrut = boucle(bruitBuffer('rose')); souffleBrut.start();
+    const souffle = ctx.createBiquadFilter(); souffle.type = 'highpass'; souffle.frequency.value = 700; souffle.Q.value = .5; souffleBrut.connect(souffle);
     // voix plus douce : vibration arrondie (triangle, une pointe de dent de scie), léger vibrato, souffle
     const glotte = ctx.createOscillator(); glotte.type = 'triangle'; glotte.frequency.value = 220; glotte.start();
     const timbre = ctx.createOscillator(); timbre.type = 'sawtooth'; timbre.start();
     const vib = ctx.createOscillator(); vib.frequency.value = 5.2; const vibG = ctx.createGain(); vibG.gain.value = 3.5; vib.connect(vibG); vibG.connect(glotte.frequency); vibG.connect(timbre.frequency); vib.start();
-    const melange = ctx.createGain(), tg = ctx.createGain(); tg.gain.value = .22; glotte.connect(melange); timbre.connect(tg); tg.connect(melange);
+    const melange = ctx.createGain(), tg = ctx.createGain(); tg.gain.value = .15; glotte.connect(melange); timbre.connect(tg); tg.connect(melange);
     const souffleVoix = boucle(bruitBuffer('rose')), sg = ctx.createGain(); sg.gain.value = .12; souffleVoix.connect(sg); sg.connect(melange); souffleVoix.start();
     const douceur = ctx.createBiquadFilter(); douceur.type = 'lowpass'; douceur.frequency.value = 3600; douceur.Q.value = .5; melange.connect(douceur);
-    sources.murmure = banque(souffle, [9, 11, 13], 2.2); sources.voix = banque(douceur, [5, 7, 9], 1.8);
+    sources.murmure = banque(souffle, [4, 5, 6], 1.1); sources.voix = banque(douceur, [5, 7, 9], 1.8);
     sources.voix.glotte = glotte; sources.voix.timbre = timbre;
     // consonnes : petits souffles aigus
     const sifflant = boucle(bruitBuffer('blanc')); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500; const cg = ctx.createGain(); cg.gain.value = 0;
@@ -386,8 +391,8 @@
   function appliquerVolumes() {
     if (!ctx) return; const t = ctx.currentTime;
     for (const c of ['blanc', 'rose', 'brun']) sources[c].gain.setTargetAtTime(vol(c) * .7, t, .1);
-    sources.murmure.volume.gain.setTargetAtTime(vol('murmure'), t, .1);
-    sources.voix.volume.gain.setTargetAtTime(vol('voix') * .6, t, .1);
+    sources.murmure.volume.gain.setTargetAtTime(vol('murmure') * .7, t, .1);
+    sources.voix.volume.gain.setTargetAtTime($('voix-type').value === 'synthese' ? vol('voix') * .6 : 0, t, .1);
   }
   let actif = false;
   // Fragments : à chaque pas, le hasard choisit une voyelle, une durée, un silence ou une consonne.
@@ -400,14 +405,14 @@
       if (resteSyllabes <= 0) {
         resteSyllabes = 3 + await H.entier(6);
         const choix = $('voix-genre').value; genre = choix === 'h' ? ((await H.entier(2)) ? 'f' : 'm') : choix;
-        hauteur = genre === 'f' ? 195 + (await H.entier(8)) * 9 : 105 + (await H.entier(8)) * 7;
+        hauteur = genre === 'f' ? 225 + (await H.entier(8)) * 10 : 110 + (await H.entier(8)) * 7;
         for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(0, t, .05);
         const pause = 250 + (await H.entier(8)) * 60; await new Promise((res) => setTimeout(res, pause)); continue;
       }
       resteSyllabes--;
       const v = VOYELLES[await H.entier(VOYELLES.length)], duree = (70 + (await H.entier(16)) * (14 - debit * 9)) / 1000;
-      const parle = (await H.entier(4)) > 0, consonne = (await H.entier(4)) === 0, decal = genre === 'f' ? 1.13 : 1;
-      sources.murmure.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * (.94 + Math.random() * .12), t, .015));
+      const parle = (await H.entier(4)) > 0, consonne = (await H.entier(4)) === 0, decal = genre === 'f' ? 1.2 : 1;
+      sources.murmure.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * 1.2 * (.96 + Math.random() * .08), t, .04));
       sources.voix.filtres.forEach((f, i) => f.frequency.setTargetAtTime(v[i] * decal * (.96 + Math.random() * .08), t, .02));
       for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(parle ? 1 : 0, t, parle ? .03 : .05);
       const ton = hauteur * (1 + ((await H.entier(5)) - 2) * .03) * (1 - (8 - resteSyllabes) * .006);
@@ -416,11 +421,27 @@
       await new Promise((r) => setTimeout(r, duree * 1000));
     }
   }
+  // Voix de l'appareil : des syllabes inventées, tirées au hasard, prononcées par la voix choisie.
+  const CONS = ['', 'b', 'd', 'f', 'j', 'l', 'm', 'n', 'p', 'r', 's', 't', 'v', 'ch', 'k', 'z', 'gn'], VOY = ['a', 'é', 'è', 'i', 'o', 'ou', 'u', 'eu', 'an', 'on', 'in', 'oi'];
+  function voixAppareil() { return speechSynthesis.getVoices().find((x) => x.name === $('voix-mots').value) || null; }
+  async function syllabesAppareil() {
+    while (actif && 'speechSynthesis' in window) {
+      if ($('voix-type').value !== 'appareil' || vol('voix') <= 0 || !$('avec-son').checked) { await new Promise((res) => setTimeout(res, 500)); continue; }
+      const nb = 1 + await H.entier(3); let mot = '';
+      for (let i = 0; i < nb; i++) mot += CONS[await H.entier(CONS.length)] + VOY[await H.entier(VOY.length)];
+      const debit = +$('debit').value / 100, u = new SpeechSynthesisUtterance(mot);
+      u.lang = 'fr-FR'; const vx = voixAppareil(); if (vx) u.voice = vx;
+      u.rate = .9 + debit * .9 + (await H.entier(4)) * .05; u.pitch = .95 + (await H.entier(5)) * .06; u.volume = Math.min(1, vol('voix') * 1.2);
+      await new Promise((res) => { u.onend = res; u.onerror = res; speechSynthesis.speak(u); setTimeout(res, 2500); });
+      const pause = (1 - debit) * 500 + (await H.entier(6)) * 60; await new Promise((res) => setTimeout(res, pause));
+    }
+  }
   // voix françaises de l'appareil, en privilégiant une voix féminine douce
   const VOIX_DOUCES = /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne|google français/i;
   function listerVoix() {
     if (!('speechSynthesis' in window)) return; const sel = $('voix-mots'), fr = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang)); if (!fr.length) return;
-    const avant = sel.value; sel.innerHTML = fr.map((v) => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}</option>`).join('');
+    const MASC = /thomas|nicolas|paul|henri|rémy|remy|daniel|jacques|claude|antoine|jérôme|jerome|mathieu|fabrice|alain|gérard/i, FEM = /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne|joséphine|brigitte|coralie|charlotte|mathilde/i;
+    const avant = sel.value; sel.innerHTML = fr.map((v) => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}${FEM.test(v.name) ? ' (féminine)' : MASC.test(v.name) ? ' (masculine)' : ''}</option>`).join('');
     const douce = fr.find((v) => /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne/i.test(v.name)) || fr.find((v) => VOIX_DOUCES.test(v.name)) || fr[0];
     sel.value = avant && fr.some((v) => v.name === avant) ? avant : douce.name;
   }
@@ -716,7 +737,7 @@
   async function lancer() {
     initAudio(); await ctx.resume();
     if (!actif) {
-      actif = true; t0Seance = t0Seance || performance.now(); fragments(); hasardImage(); if ($('mots').checked) tirageMots();
+      actif = true; t0Seance = t0Seance || performance.now(); fragments(); syllabesAppareil(); hasardImage(); if ($('mots').checked) tirageMots();
       $('b-sources').textContent = 'Arrêter les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu', 'b-question']) $(id).disabled = false; phaseDepuis = performance.now();
       chronoTimer = setInterval(() => { $('chrono').textContent = fmt(tEnreg() ?? tSeance()); }, 250);
       maitre.gain.setTargetAtTime(.9, ctx.currentTime, .3);
@@ -737,6 +758,8 @@
   $('b-vu').addEventListener('click', () => marquer('vu'));
   $('b-capture').addEventListener('click', capturer);
   $('b-transcrire').addEventListener('click', basculerTranscription);
+  $('b-ecouter-voix').addEventListener('click', () => { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Bonjour, je suis la voix que tu as choisie.'); u.lang = 'fr-FR'; const vx = voixAppareil(); if (vx) u.voice = vx; speechSynthesis.speak(u); });
+  $('voix-type').addEventListener('change', () => { const synth = $('voix-type').value === 'synthese'; $('reglage-genre').hidden = !synth; $('aide-voix-type').textContent = synth ? 'La voix synthétique est fabriquée par le studio : elle s’enregistre directement, mais elle reste plus robotique.' : 'La voix de l’appareil prononce des syllabes inventées tirées au hasard, avec la voix choisie dans « Voix de l’appareil ». Elle est plus naturelle, mais l’enregistrement ne la capte que par le micro.'; appliquerVolumes(); });
   $('b-temoin').addEventListener('click', lancerTemoin);
   $('b-question').addEventListener('click', poserQuestion);
   $('b-test').addEventListener('click', testAveugle);
