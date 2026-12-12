@@ -49,6 +49,14 @@
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px; padding:13px 22px; font-weight:700; font-size:16px; background:var(--degrade); color:#1c1238; box-shadow:0 10px 30px -10px rgba(255,155,184,.75); }
   .btn.secondaire{ background:transparent; color:var(--creme); border:1px solid var(--bord); box-shadow:none; font-weight:600; }
   .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .btn-arret{ border-radius:999px; border:1px solid var(--bord); background:var(--verre); color:var(--creme); font:inherit; font-size:14px; font-weight:600; padding:8px 14px; backdrop-filter:blur(6px); }
+  .btn-arret[hidden]{ display:none; }
+  .reprise{ border:1px solid var(--bord); border-radius:16px; padding:12px 14px; margin:0 0 14px; background:rgba(255,217,138,.08); }
+  .reprise p{ margin:0 0 8px; }
+  .reprise .actions{ margin-top:6px; }
+  #maj{ position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:8; display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; max-width:calc(100vw - 32px); padding:10px 12px 10px 18px; border-radius:999px; background:rgba(28,18,56,.92); border:1px solid var(--bord); color:var(--creme); font-size:14px; box-shadow:0 10px 30px -10px rgba(0,0,0,.6); backdrop-filter:blur(8px); }
+  #maj[hidden]{ display:none; }
+  #maj .btn{ padding:8px 16px; font-size:14px; }
   .lien{ background:none; border:0; color:var(--lavande); text-decoration:underline; padding:0; font-size:14px; }
   /* Pendant la séance */
   #hud{ position:fixed; left:0; right:0; bottom:0; display:none; flex-direction:column; align-items:center; padding:70px 16px calc(22px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none; text-align:center; background:linear-gradient(180deg, rgba(8,10,30,0), rgba(8,10,30,.6) 55%); }
@@ -96,6 +104,7 @@
 <div class="barre">
   <a class="marque" href="https://psycho-intuition.fr">Psycho-Intuition</a>
   <span class="pastille" id="source-pastille" title="Source du hasard utilisée" role="status">Hasard de l’ordinateur</span>
+  <button class="btn-arret" id="btn-arreter" type="button" hidden>■ Arrêter</button>
   <button class="icone" id="btn-son" type="button" aria-label="Couper le son" title="Son">♪</button>
   <button class="icone" id="btn-plein" type="button" aria-label="Plein écran" title="Plein écran">⤢</button>
 </div>
@@ -105,6 +114,7 @@
   <div class="carte">
     <p class="kicker">Module de l’intention</p>
     <h1 id="titre-accueil">L’Atelier <em>d’intention</em></h1>
+    <div class="reprise" id="reprise" hidden><p id="reprise-texte"></p><div class="actions"><button class="btn" type="button" id="btn-reprendre-seance">Reprendre la séance</button><button class="btn secondaire" type="button" id="btn-abandonner">Abandonner</button></div></div>
     <p>Un générateur aléatoire produit des 0 et des 1, comme une pièce qu’on lance des centaines de fois par seconde. À chaque essai, il désigne une cible, et l’image se forme à mesure que le hasard penche de son côté. Ton rôle : mobiliser ton intention pour l’y aider.</p>
     <p class="doux">À la fin, une courbe montre honnêtement si les résultats restent dans les limites du hasard ou s’ils en sortent.</p>
     <div class="grille">
@@ -164,6 +174,20 @@
     <canvas class="courbe" id="pause-courbe" width="1200" height="440"></canvas>
     <div class="legende"><span><i style="background:#ffd98a"></i>Écart cumulé vers la cible</span><span><i style="background:rgba(255,255,255,.5)"></i>Limites du hasard (95 %)</span></div>
     <div class="actions"><button class="btn" type="button" id="btn-suite">Essai suivant</button></div>
+  </div>
+</section>
+
+<!-- Séance arrêtée -->
+<section class="panneau" id="arret" aria-live="polite">
+  <div class="carte">
+    <p class="kicker">Séance arrêtée</p>
+    <h2 id="arret-titre">La séance est en pause</h2>
+    <p id="arret-texte"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="btn-arret-reprendre">Reprendre</button>
+      <button class="btn secondaire" type="button" id="btn-arret-bilan">Voir le bilan des essais terminés</button>
+      <button class="btn secondaire" type="button" id="btn-accueil">Revenir à l’accueil</button>
+    </div>
   </div>
 </section>
 
@@ -255,6 +279,8 @@
   <div class="jauge"><i id="jauge"></i></div>
   <div id="chiffres"></div>
 </div>
+
+<div id="maj" hidden role="status"><span id="maj-texte">Une nouvelle version de l’Atelier est disponible.</span><button class="btn" type="button" id="btn-maj">Rafraîchir la page</button></div>
 
 <script src="/assets/intention/scenes.js"></script>
 <script>
@@ -414,7 +440,8 @@
 
   // ---------- Séance ----------
   const POLES = { mandala: [['soleil', 'Le mandala Soleil'], ['lotus', 'Le mandala Lotus']], jardin: [['jour', 'Le jardin de jour'], ['nuit', 'Le jardin de nuit']], herisson: [['droite', 'Le terrier de droite'], ['gauche', 'Le terrier de gauche']] };
-  let reglages, essais, indexEssai, seance, arret = false;
+  let reglages, essais, indexEssai, seance, arret = false, generation = 0, etapeSeance = 'essai';
+  const CLE_ENCOURS = 'pi_intention_encours'; // séance en cours, pour la reprendre après un rechargement
   const vous = () => reglages.mode === 'groupe';
   const T = (tu, vs) => vous() ? vs : tu;
   function lireReglages() {
@@ -425,7 +452,7 @@
       temoin: $('opt-temoin').checked, chiffres: $('opt-chiffres').checked,
     };
   }
-  function montrer(id) { for (const p of document.querySelectorAll('.panneau')) p.classList.toggle('actif', p.id === id); $('hud').classList.toggle('actif', id === 'hud'); }
+  function montrer(id) { for (const p of document.querySelectorAll('.panneau')) p.classList.toggle('actif', p.id === id); $('hud').classList.toggle('actif', id === 'hud'); $('btn-arreter').hidden = !(id === 'hud' || id === 'pause'); if (id === 'accueil') majReprise(); }
   const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   function tirage() { const a = new Uint8Array(1); crypto.getRandomValues(a); return a[0] & 1; } // la cible est tirée à part, hors de la source testée
 
@@ -438,11 +465,11 @@
     seance = { date: new Date().toISOString(), theme: reglages.theme, mode: reglages.mode, duree: reglages.duree, essais: [] };
     son.demarrer();
     if (reglages.mode === 'groupe' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-    indexEssai = 0; await lancerEssai();
+    effacerEncours(); indexEssai = 0; await lancerEssai();
   }
 
   async function lancerEssai() {
-    const e = essais[indexEssai]; arret = false;
+    const e = essais[indexEssai]; arret = false; const moi = ++generation, fini = () => arret || moi !== generation; etapeSeance = 'essai';
     const numero = e.temoin ? 0 : essais.slice(0, indexEssai + 1).filter((x) => !x.temoin).length;
     montrer('hud'); son.reprendre();
     $('chiffres').style.display = 'none'; $('jauge').style.width = '0%';
@@ -451,7 +478,7 @@
     $('consigne').textContent = e.temoin ? 'Essai témoin' : (essais.filter(x => !x.temoin).length > 1 ? `Essai ${numero} sur ${essais.filter(x => !x.temoin).length}` : 'Essai d’intention');
     $('sous').textContent = e.temoin ? T('Cette fois, tu ne fais rien : tu regardes simplement ce que produit le hasard seul.', 'Cette fois, ne faites rien : regardez simplement ce que produit le hasard seul.') : T('Installe-toi, relâche les épaules, et suis le cercle du regard.', 'Installez-vous, relâchez les épaules, et suivez le cercle du regard.');
     const souffle = $('souffle'); souffle.classList.add('actif');
-    for (let i = 0; i < 2; i++) { souffle.style.transform = 'scale(1.7)'; $('consigne').textContent = 'Inspire…'.replace('Inspire', T('Inspire', 'Inspirez')); await attendre(4000); souffle.style.transform = 'scale(1)'; $('consigne').textContent = T('Expire…', 'Expirez…'); await attendre(4000); if (arret) return; }
+    for (let i = 0; i < 2; i++) { souffle.style.transform = 'scale(1.7)'; $('consigne').textContent = 'Inspire…'.replace('Inspire', T('Inspire', 'Inspirez')); await attendre(4000); souffle.style.transform = 'scale(1)'; $('consigne').textContent = T('Expire…', 'Expirez…'); await attendre(4000); if (fini()) return; }
     souffle.classList.remove('actif');
     // 2. Tirage de la cible
     const bitCible = tirage(); const [pole, nomPole] = POLES[vue.theme][bitCible ? 0 : 1];
@@ -461,16 +488,16 @@
     son.cloche();
     $('consigne').textContent = e.temoin ? T('Laisse faire', 'Laissez faire') : T('Appelle-le', 'Appelez-le');
     $('sous').textContent = e.temoin ? T('Observe, sans chercher à influencer.', 'Observez, sans chercher à influencer.') : (vue.theme === 'herisson' ? T('Imagine-le trottiner jusqu’à son terrier, ressens-le déjà arrivé.', 'Imaginez-le trottiner jusqu’à son terrier, ressentez-le déjà arrivé.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.'));
-    await attendre(3500); $('annonce').classList.remove('actif');
+    await attendre(3500); $('annonce').classList.remove('actif'); if (fini()) return;
     // 3. L'essai : 200 bits par seconde, comparés à la cible
     const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
     let source = sources.actuelle, sourceChangee = false;
     sources.anuTampon = []; // des bits neufs pour chaque essai, demandés à son lancement
     let t0 = performance.now();
-    while (n < total && !arret) {
+    while (n < total && !fini()) {
       let lot;
       try { lot = await sources.bits(Math.min(BITS_PAR_PAS, total - n)); }
-      catch { const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; montrer('accueil'); return; } if (choix === 'ordi') { if (n > 0) sourceChangee = true; else source = 'ordi'; } t0 += performance.now() - pause0; continue; }
+      catch { const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; son.arreter(); montrer('accueil'); return; } if (choix === 'ordi') { if (n > 0) sourceChangee = true; else source = 'ordi'; } t0 += performance.now() - pause0; continue; }
       for (const b of lot) { if (b === bitCible) coups++; n++; if (n % BITS_PAR_SECONDE === 0) serie.push(coups - n / 2); }
       const z = (coups - n / 2) / Math.sqrt(n / 4); maxZ = Math.max(maxZ, z);
       vue.cible = progression(z); son.intensite(vue.cible);
@@ -482,9 +509,10 @@
       if (reglages.chiffres) { $('chiffres').style.display = 'inline-block'; $('chiffres').textContent = `${fr(coups)} vers la cible sur ${fr(n)} · écart ${coups - n / 2 >= 0 ? '+' : ''}${fr(coups - n / 2)} · z = ${fr(z, 2)}`; }
       const prochain = t0 + (n / BITS_PAR_SECONDE) * 1000; const reste = prochain - performance.now(); if (reste > 0) await attendre(reste);
     }
-    if (arret) return;
+    if (fini()) return;
     const z = (coups - n / 2) / Math.sqrt(n / 4);
     seance.essais.push({ temoin: e.temoin, cible: pole, n, coups, z, serie, source: sourceChangee ? 'mixte' : source, bonusVu });
+    sauverEncours(indexEssai + 1);
     son.cloche();
     afficherPause(seance.essais[seance.essais.length - 1]);
   }
@@ -516,7 +544,7 @@
     courbe($('pause-courbe'), [{ serie: r.serie, couleur: r.temoin ? '#9ff0d0' : '#ffd98a' }]);
     const dernier = indexEssai >= essais.length - 1;
     $('btn-suite').textContent = dernier ? 'Voir le bilan' : 'Essai suivant';
-    montrer('pause'); son.arreter();
+    montrer('pause'); son.arreter(); etapeSeance = 'pause';
   }
   async function suite() {
     if (indexEssai >= essais.length - 1) return bilan();
@@ -537,7 +565,8 @@
     courbe($('bilan-courbe'), series, bornes);
     $('bilan-liste').innerHTML = seance.essais.map((e, i) => { const [vv, c] = verdict(e.z); return `<div class="resultat"><span>${e.temoin ? 'Témoin' : 'Essai ' + seance.essais.slice(0, i + 1).filter(x => !x.temoin).length} · ${POLES[seance.theme].find(p => p[0] === e.cible)[1].replace(/^Le /, '')}</span><span>z = ${fr(e.z, 2)} · <span class="verdict ${c}">${vv}</span></span></div>`; }).join('');
     $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + ({ ordi: ' Source : hasard de l’ordinateur (non quantique).', anu: ' Nombres fournis par le générateur quantique de l’ANU.', mixte: ' Source : générateur quantique de l’ANU, puis hasard de l’ordinateur après une interruption.', usb: ' Source : générateur USB.' }[seance.essais.some(e => e.source === 'mixte') ? 'mixte' : seance.source] || '');
-    enregistrer(seance);
+    if (seance.arretee) $('bilan-note').textContent += ' Séance arrêtée avant la fin : seuls les essais terminés sont comptés.';
+    effacerEncours(); enregistrer(seance);
     montrer('bilan'); son.arreter();
     if (Z >= SEUIL_Z) son.carillon();
   }
@@ -623,9 +652,69 @@
 
   // ---------- Branchements ----------
   let retourVers = 'accueil';
+  // ---------- Arrêter, reprendre, revenir à l'accueil ----------
+  // Un essai interrompu n'est jamais compté (s'arrêter quand ça va mal fausserait les statistiques) ;
+  // les essais terminés sont gardés, même si la page est rechargée.
+  function sauverEncours(prochain) { try { localStorage.setItem(CLE_ENCOURS, JSON.stringify({ reglages, essais, seance, prochain, t: Date.now() })); } catch { } }
+  function effacerEncours() { try { localStorage.removeItem(CLE_ENCOURS); } catch { } }
+  function lireEncours() { try { const x = JSON.parse(localStorage.getItem(CLE_ENCOURS) || 'null'); return x && Date.now() - x.t < 12 * 3600e3 && x.seance && x.seance.essais.length ? x : null; } catch { return null; } }
+  const nbIntentions = (liste) => liste.filter((e) => !e.temoin).length;
+  function majReprise() {
+    const x = lireEncours(); $('reprise').hidden = !x; if (!x) return;
+    const faits = x.seance.essais.length, total = x.essais.length;
+    $('reprise-texte').textContent = `Une séance n’est pas terminée : ${faits} essai${faits > 1 ? 's' : ''} sur ${total} déjà fait${faits > 1 ? 's' : ''}${x.essais[0]?.temoin ? ' (témoin compris)' : ''}. Tu peux la reprendre là où elle s’est arrêtée.`;
+    $('btn-reprendre-seance').textContent = x.prochain >= total ? 'Voir le bilan' : 'Reprendre la séance';
+  }
+  function reprendreSeance() {
+    const x = lireEncours(); if (!x) return majReprise();
+    reglages = x.reglages; essais = x.essais; seance = x.seance; indexEssai = x.prochain;
+    for (const [nom, val] of [['theme', reglages.theme], ['mode', reglages.mode]]) { const el = document.querySelector(`input[name=${nom}][value="${val}"]`); if (el) el.checked = true; }
+    sources.forceOrdi = false; sources.choisir();
+    son.actif = $('opt-son').checked; $('btn-son').textContent = son.actif ? '♪' : '×';
+    vue.theme = reglages.theme; vue.pole = POLES[vue.theme][0][0]; vue.cible = 0; vue.bonus = false;
+    if (indexEssai >= essais.length) return bilan();
+    son.demarrer(); lancerEssai();
+  }
+  function arreterSeance() {
+    const pendantEssai = etapeSeance === 'essai';
+    if (pendantEssai) { arret = true; generation++; $('souffle').classList.remove('actif'); $('annonce').classList.remove('actif'); vue.bonus = false; }
+    son.arreter();
+    const faits = seance ? seance.essais.length : 0, intentions = seance ? nbIntentions(seance.essais) : 0;
+    $('arret-texte').textContent = (pendantEssai ? T('L’essai en cours n’est pas compté : un essai interrompu fausserait les statistiques. ', 'L’essai en cours n’est pas compté : un essai interrompu fausserait les statistiques. ') : '') +
+      (faits ? `${faits === 1 ? 'L’essai terminé est gardé' : `Les ${faits} essais terminés sont gardés`}.` : 'Aucun essai n’a encore été terminé.') +
+      (pendantEssai ? T(' « Reprendre » relance cet essai depuis le début.', ' « Reprendre » relance cet essai depuis le début.') : '');
+    $('btn-arret-bilan').hidden = intentions === 0;
+    $('btn-arret-reprendre').textContent = pendantEssai ? 'Reprendre l’essai' : 'Reprendre';
+    montrer('arret');
+  }
+  $('btn-arreter').addEventListener('click', arreterSeance);
+  $('btn-arret-reprendre').addEventListener('click', () => { if (etapeSeance === 'essai') { son.reprendre(); lancerEssai(); } else montrer('pause'); });
+  $('btn-arret-bilan').addEventListener('click', () => { seance.arretee = true; bilan(); });
+  $('btn-accueil').addEventListener('click', () => { montrer('accueil'); vue.bonus = false; vue.cible = 0.32; });
+  $('btn-reprendre-seance').addEventListener('click', reprendreSeance);
+  $('btn-abandonner').addEventListener('click', () => { effacerEncours(); majReprise(); });
+  majReprise();
+
+  // ---------- Bulle « nouvelle version » : compare la page et les scènes toutes les 90 s ----------
+  async function signature() {
+    const [page, scenes] = await Promise.all([
+      fetch(location.pathname, { cache: 'no-store' }).then((r) => r.ok ? r.text() : ''),
+      fetch('/assets/intention/scenes.js', { cache: 'no-store', method: 'HEAD' }).then((r) => r.headers.get('etag') || r.headers.get('content-length') || ''),
+    ]);
+    let h = 0; for (let i = 0; i < page.length; i++) h = (h * 31 + page.charCodeAt(i)) | 0;
+    return page ? h + '|' + scenes : null;
+  }
+  let signatureDepart = null;
+  signature().then((x) => { signatureDepart = x; }).catch(() => {});
+  setInterval(async () => {
+    if (document.hidden || !signatureDepart || !$('maj').hidden) return;
+    try { const x = await signature(); if (x && x !== signatureDepart) { $('maj-texte').textContent = lireEncours() ? 'Une nouvelle version de l’Atelier est disponible. Les essais terminés seront gardés.' : 'Une nouvelle version de l’Atelier est disponible.'; $('maj').hidden = false; } } catch { }
+  }, 90000);
+  $('btn-maj').addEventListener('click', () => location.reload());
+
   $('btn-commencer').addEventListener('click', commencer);
   $('btn-suite').addEventListener('click', suite);
-  $('btn-recommencer').addEventListener('click', () => { montrer('accueil'); vue.bonus = false; vue.cible = 0.32; });
+  $('btn-recommencer').addEventListener('click', () => { effacerEncours(); montrer('accueil'); vue.bonus = false; vue.cible = 0.32; });
   for (const b of ['btn-journal', 'btn-journal2']) $(b).addEventListener('click', (ev) => { retourVers = ev.target.id === 'btn-journal2' ? 'bilan' : 'accueil'; afficherJournal(); });
   $('btn-apropos').addEventListener('click', () => { retourVers = 'accueil'; montrer('apropos'); });
   for (const b of document.querySelectorAll('[data-retour]')) b.addEventListener('click', () => montrer(retourVers));
