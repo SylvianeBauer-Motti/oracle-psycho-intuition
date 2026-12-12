@@ -527,8 +527,11 @@
       gr.addColorStop(0, `rgba(255,236,170,${.28 + .2 * p})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(X(maisonX) - U * .14, Y(ouverture) - U * .17, U * .28, U * .28); g.globalCompositeOperation = 'source-over'; }
     // panneau planté en retrait, à côté de l'entrée : le hérisson passe devant, sans être gêné
     // panneau planté de l'autre côté de l'entrée (côté bord), pour laisser le rocher à l'oiseau
-    const panX = decor ? perX((cote > 0 ? R.d : R.g) + (cote > 0 ? 1 : -1) * (decorsV ? .115 : .085)) : maisonX + (cote > 0 ? -.095 : .095);
-    panneau(g, X(panX), Y(decor ? ouverture : sol) + U * (decorsV ? -.01 : .006), U, decor ? (decorsV ? .8 : .75) : 1);
+    // panneau planté en arrière, côté prairie, au-dessus de l'épaule du terrier : bien visible,
+    // sans gêner l'oiseau sur son rocher ni le hérisson devant sa gamelle
+    const panX = decor ? perX((cote > 0 ? R.d : R.g) - cote * (decorsV ? .1 : .075)) : maisonX + (cote > 0 ? -.095 : .095);
+    const panY = decor ? perY(R.ouv - (decorsV ? .045 : .06)) : sol;
+    panneau(g, X(panX), Y(panY), U, decor ? (decorsV ? .8 : .72) : 1);
     // sa gamelle, posée devant l'entrée de sa maison, côté prairie
     const gam = imgs['herisson-gamelle'];
     // gamelle : même taille que celle de l'image « il mange », pour que l'une prenne la place de l'autre
