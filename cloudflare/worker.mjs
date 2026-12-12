@@ -57,6 +57,11 @@ async function parseBody(request) {
   if (type === 'application/x-www-form-urlencoded') return parse(await request.text());
 }
 
+const MIGRATION_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Psycho-Intuition</title><script>
+(function(){var u=new URL(location.href);u.protocol='https:';var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('pi_')===0)d[k]=localStorage.getItem(k);}}catch(e){}
+if(Object.keys(d).length){u.hash='migrer='+encodeURIComponent(JSON.stringify(d));}location.replace(u.toString());})();
+</script>`;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -73,7 +78,12 @@ export default {
     // (psycho-intuition.fr/intention et /atelier-admin), avec leurs images et leurs appels.
     const principal = url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr');
     // toujours en https (sinon le navigateur affiche « non sécurisé », le triangle avant l'adresse)
-    if (url.protocol === 'http:' && url.hostname.endsWith('psycho-intuition.fr')) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
+    if (url.protocol === 'http:' && url.hostname.endsWith('psycho-intuition.fr')) {
+      // Atelier et studio : la version http avait sa propre mémoire (code, journal, séances) ;
+      // une petite page la transporte vers la version https, qui la fusionne avec la sienne.
+      if (['intention', 'tci'].includes(short)) return new Response(MIGRATION_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      url.protocol = 'https:'; return Response.redirect(url.toString(), 301);
+    }
     // la page de gestion s'appelle désormais /intention-admin ; l'ancienne adresse y renvoie
     if (principal && short === 'atelier-admin') return Response.redirect(new URL('/intention-admin', request.url).toString(), 301);
     if (principal && (short === 'intention' || short === 'intention-admin' || short === 'tci')) {

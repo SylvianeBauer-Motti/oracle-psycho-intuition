@@ -334,6 +334,29 @@
 
 <script src="/assets/intention/scenes.js"></script>
 <script>
+// Reprise de la mémoire de l'ancienne version http (code, journal, séances), transmise une fois
+// par l'adresse : les listes sont fusionnées, les réglages déjà présents ici sont gardés.
+(() => {
+  if (!location.hash.startsWith('#migrer=')) return;
+  try {
+    const d = JSON.parse(decodeURIComponent(location.hash.slice(8)));
+    for (const [k, v] of Object.entries(d)) {
+      if (!k.startsWith('pi_') || typeof v !== 'string') continue;
+      const ici = localStorage.getItem(k);
+      if (ici === null) { localStorage.setItem(k, v); continue; }
+      let a, b; try { a = JSON.parse(ici); b = JSON.parse(v); } catch { continue; }
+      if (Array.isArray(a) && Array.isArray(b)) {
+        const vus = new Set(a.map((x) => JSON.stringify(x && x.date ? x.date : x)));
+        const tout = a.concat(b.filter((x) => !vus.has(JSON.stringify(x && x.date ? x.date : x))));
+        tout.sort((x, y) => String(x && x.date || '').localeCompare(String(y && y.date || '')));
+        localStorage.setItem(k, JSON.stringify(k === 'pi_tci_seances' ? tout.reverse().slice(0, 30) : tout));
+      }
+    }
+  } catch { }
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+</script>
+<script>
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
