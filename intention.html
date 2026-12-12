@@ -131,6 +131,7 @@
   #code-etat.ok{ color:#9ff0d0; } #code-etat.non{ color:#ffb3b3; }
   .choix-source{ display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:4px 0 2px; font-size:14px; }
   .choix-source[hidden]{ display:none; }
+  .choix.verrou{ opacity:.45; cursor:not-allowed; }
   @media (max-width:520px){ .carte{ padding:20px 16px; } .marque{ font-size:17px; } }
 </style>
 </head>
@@ -159,6 +160,7 @@
         <label class="choix"><input type="radio" name="theme" value="mandala" checked><span>Mandala (Soleil ou Lotus)</span></label>
         <label class="choix"><input type="radio" name="theme" value="jardin"><span>Jardin (jour ou nuit)</span></label>
         <label class="choix"><input type="radio" name="theme" value="herisson"><span>Harry le hérisson (vers sa maison)</span></label>
+        <p class="doux" id="univers-verrou" hidden style="font-size:13px;margin:8px 0 0">🔒 Les autres univers s’ouvrent avec les modules suivants de la formation (code d’accès).</p>
         <p class="doux" id="histoire-harry" hidden style="font-size:13px;margin:8px 0 0">Harry rentre chez lui, où l’attendent sa gamelle et son amie Rubis la rouge-gorge (Luna la chouette, la nuit). Dans l’autre maison, Basile le lapin fait la sieste : on ne le dérange pas.</p>
       </fieldset>
       <fieldset>
@@ -394,8 +396,8 @@
     async testerAnu() { try { await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
     async verifierAnu() {
       const avant = this.anuPrete;
-      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.plafond = !!j.plafond; this.etatCode = j.code; this.resteMois = j.resteMois ?? null; this.quotaMois = j.quotaMois ?? null; } catch { this.anuPrete = false; this.etatCode = null; }
-      this.choisir(); majCode();
+      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.plafond = !!j.plafond; this.etatCode = j.code; this.resteMois = j.resteMois ?? null; this.quotaMois = j.quotaMois ?? null; this.univers = Array.isArray(j.univers) ? j.univers : null; } catch { this.anuPrete = false; this.etatCode = null; }
+      this.choisir(); majCode(); majUnivers();
       // le générateur quantique n'est plus accessible avec ce code : on le dit, au lieu de basculer en silence
       if (avant && !this.anuPrete && this.pref() !== 'ordi') bulle(this.plafond ? 'Quota quantique du mois atteint : le hasard vient maintenant de l’ordinateur.' : ((this.etatCode && RAISONS[this.etatCode.raison]) || 'Le générateur quantique n’est plus accessible avec ce code.') + ' Le hasard vient maintenant de l’ordinateur.', 9000);
     },
@@ -908,6 +910,19 @@
   $('btn-plein').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
   $('btn-son').addEventListener('click', () => { son.actif = !son.actif; $('btn-son').textContent = son.actif ? '♪' : '×'; $('btn-son').setAttribute('aria-label', son.actif ? 'Couper le son' : 'Activer le son'); son.actif ? son.reprendre() : son.arreter(); });
   $('musique').addEventListener('change', (ev) => { const f = ev.target.files[0]; if (!f) return; son.musique = new Audio(URL.createObjectURL(f)); son.musique.loop = true; $('musique-nom').textContent = 'Ambiance choisie : ' + f.name; });
+  // univers ouverts selon le code (ou sans code) : les autres sont grisés, avec un cadenas
+  function majUnivers() {
+    const ouverts = sources.univers || ['herisson', 'jardin', 'mandala'];
+    let ferme = false;
+    for (const x of document.querySelectorAll('input[name=theme]')) {
+      const ok = ouverts.includes(x.value), lab = x.closest('label'); x.disabled = !ok; lab.classList.toggle('verrou', !ok); if (!ok) ferme = true;
+      const span = lab.querySelector('span'); span.textContent = span.textContent.replace(/^🔒 /, ''); if (!ok) span.textContent = '🔒 ' + span.textContent;
+    }
+    $('univers-verrou').hidden = !ferme;
+    const coche = document.querySelector('input[name=theme]:checked');
+    if (!coche || coche.disabled) { const v = ouverts.includes('herisson') ? 'herisson' : ouverts[0]; const x = document.querySelector(`input[name=theme][value="${v}"]`); if (x) { x.checked = true; vue.theme = v; vue.pole = POLES[v][0][0]; } }
+    majHistoire();
+  }
   const majHistoire = () => { $('histoire-harry').hidden = document.querySelector('input[name=theme]:checked')?.value !== 'herisson'; };
   for (const r of document.querySelectorAll('input[name=theme]')) r.addEventListener('change', () => { vue.theme = r.value; vue.pole = POLES[r.value][0][0]; majHistoire(); });
   addEventListener('keydown', (ev) => { if (ev.code !== 'Space' || ev.target.closest('select,input,button')) return; ev.preventDefault(); if ($('pause').classList.contains('actif')) suite(); else if ($('accueil').classList.contains('actif')) commencer(); });

@@ -30,6 +30,11 @@
   .jauge{ height:8px; border-radius:8px; background:rgba(255,255,255,.12); overflow:hidden; margin:6px 0 4px; }
   .jauge i{ display:block; height:100%; background:linear-gradient(90deg,#ffd59e,#ff9bb8,#c7a4ff); }
   .actions{ display:flex; gap:6px; flex-wrap:wrap; }
+  .univers-choix{ display:flex; gap:14px; flex-wrap:wrap; margin:6px 0 4px; }
+  .univers-choix label{ display:flex; gap:6px; align-items:center; font-weight:600; margin:0; }
+  .univers-choix input{ width:auto; margin:0; }
+  .puce{ display:inline-block; border-radius:999px; padding:3px 9px; margin:2px 3px 2px 0; font-size:12px; border:1px solid rgba(255,255,255,.25); background:transparent; color:inherit; cursor:pointer; font-weight:600; }
+  .puce.on{ background:rgba(199,164,255,.3); border-color:#c7a4ff; }
   @media (max-width:600px){ td:nth-child(3), th:nth-child(3){ display:none; } }
 </style>
 </head>
@@ -60,6 +65,12 @@
     </section>
 
     <section>
+      <h2>Univers ouverts sans code</h2>
+      <p class="doux">Pour toute personne qui utilise l’Atelier sans code (découverte, module 1…). Chaque code peut ensuite ouvrir d’autres univers.</p>
+      <div class="univers-choix" id="sans-code"></div>
+    </section>
+
+    <section>
       <h2>Nouveau code</h2>
       <div class="ligne">
         <div><label for="label">Pour qui, pour quoi</label><input id="label" placeholder="Stage de mars à Lyon"></div>
@@ -68,6 +79,8 @@
         <div><label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" id="perso" style="width:auto"> Code personnel (pour moi)</label></div>
         <div><label for="max">Nombre de séances (facultatif)</label><input type="number" id="max" min="1" step="1" placeholder="Illimité"></div>
       </div>
+      <label style="margin-top:10px">Univers ouverts avec ce code</label>
+      <div class="univers-choix" id="nouveau-univers"></div>
       <button type="button" id="creer">Créer le code</button>
       <p class="erreur" id="erreur-creer"></p>
     </section>
@@ -84,6 +97,10 @@
   let mdp = '';
   try { mdp = sessionStorage.getItem('atelier_admin') || ''; } catch {}
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const UNIV = [['herisson', 'Harry'], ['jardin', 'Jardin'], ['mandala', 'Mandala']];
+  const cases = (id, actifs, nom) => { $(id).innerHTML = UNIV.map(([v, l]) => `<label><input type="checkbox" name="${nom}" value="${v}"${actifs.includes(v) ? ' checked' : ''}> ${l}</label>`).join(''); };
+  const coches = (nom) => [...document.querySelectorAll(`input[name=${nom}]:checked`)].map((x) => x.value);
+  cases('nouveau-univers', ['herisson'], 'nu');
   const date = (d) => d ? d.split('-').reverse().join('/') : '—';
   async function appel(corps) {
     const r = await fetch(location.pathname.replace(/\/$/, '') + '/api', { method: 'POST', headers: { 'content-type': 'application/json', 'x-atelier-admin': mdp }, body: JSON.stringify(corps) });
@@ -91,17 +108,20 @@
     if (!r.ok) throw Object.assign(new Error(j.error || 'Erreur'), { status: r.status });
     return j;
   }
+  let dernier = { codes: [] };
   function afficher(j) {
+    dernier = j;
     $('connexion').hidden = true; $('contenu').hidden = false;
     const plafond = j.plafond || 100;
     $('jauge').style.width = Math.min(100, 100 * j.mois / plafond) + '%';
     $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} sur <b>${plafond}</b> ce mois-ci (quota de l’offre gratuite de l’ANU), soit environ ${Math.max(0, plafond - j.mois)} séance${plafond - j.mois > 1 ? 's' : ''} quantique${plafond - j.mois > 1 ? 's' : ''} encore possible${plafond - j.mois > 1 ? 's' : ''}.` + (j.mois >= plafond ? ' <span class="erreur">Plafond atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.</span>' : '') + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
     $('reserve').checked = j.reserve !== false;
+    cases('sans-code', j.universSansCode || ['herisson'], 'sc');
     $('reserve-texte').textContent = j.reserve !== false ? 'Seuls les codes marqués « personnel » utilisent l’ANU ; les autres codes, et tout le monde sans code, ont le hasard de l’ordinateur. Avec ton code, le nombre de séances restantes du mois s’affiche en haut de l’Atelier.' : 'Tous les codes actifs peuvent utiliser l’ANU, dans la limite du quota du mois.';
     const aujourdhui = new Date().toISOString().slice(0, 10);
-    $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Séances</th><th></th></tr>' + j.codes.map((c) => {
+    $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Séances</th><th>Univers</th><th></th></tr>' + j.codes.map((c) => {
       const fini = !c.actif || (c.expire && aujourdhui > c.expire) || (c.max && c.utilises >= c.max);
-      return `<tr class="${fini ? 'off' : ''}"><td><code>${esc(c.code)}</code>${c.perso ? '<br><small>personnel</small>' : ''}${c.actif ? '' : '<br><small>désactivé</small>'}</td><td>${esc(c.label) || '—'}</td><td>${c.expire ? 'jusqu’au ' + date(c.expire) : 'sans limite'}</td><td>${c.utilises}${c.max ? ' / ' + c.max : ''}</td>
+      return `<tr class="${fini ? 'off' : ''}"><td><code>${esc(c.code)}</code>${c.perso ? '<br><small>personnel</small>' : ''}${c.actif ? '' : '<br><small>désactivé</small>'}</td><td>${esc(c.label) || '—'}</td><td>${c.expire ? 'jusqu’au ' + date(c.expire) : 'sans limite'}</td><td>${c.utilises}${c.max ? ' / ' + c.max : ''}</td><td>${UNIV.map(([v, l]) => { const on = !c.univers || c.univers.includes(v); return `<button class="puce${on ? ' on' : ''}" data-uc="${esc(c.code)}" data-u="${v}" title="${on ? 'Fermer' : 'Ouvrir'} cet univers pour ce code">${on ? '' : '🔒 '}${l}</button>`; }).join('')}</td>
         <td><div class="actions"><button class="petit" data-perso="${esc(c.code)}" data-valeur="${c.perso ? '0' : '1'}">${c.perso ? 'Retirer « personnel »' : 'Rendre personnel'}</button><button class="petit" data-basculer="${esc(c.code)}" data-actif="${c.actif ? '0' : '1'}">${c.actif ? 'Désactiver' : 'Réactiver'}</button><button class="petit danger" data-supprimer="${esc(c.code)}">Supprimer</button></div></td></tr>`;
     }).join('') + '</table>' : '<p class="doux">Aucun code pour l’instant.</p>';
   }
@@ -114,17 +134,19 @@
   $('mdp').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrer(); });
   $('creer').addEventListener('click', async () => {
     $('erreur-creer').textContent = '';
-    try { afficher(await appel({ action: 'creer', label: $('label').value, code: $('code').value, expire: $('expire').value, max: $('max').value, perso: $('perso').checked })); for (const id of ['label', 'code', 'expire', 'max']) $(id).value = ''; $('perso').checked = false; }
+    try { afficher(await appel({ action: 'creer', label: $('label').value, code: $('code').value, expire: $('expire').value, max: $('max').value, perso: $('perso').checked, univers: coches('nu') })); for (const id of ['label', 'code', 'expire', 'max']) $(id).value = ''; $('perso').checked = false; }
     catch (e) { $('erreur-creer').textContent = e.message; }
   });
   $('liste').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     try {
       if (b.dataset.basculer) afficher(await appel({ action: 'basculer', code: b.dataset.basculer, actif: b.dataset.actif === '1' }));
+      if (b.dataset.uc) { const c = dernier.codes.find((x) => x.code === b.dataset.uc); const actuels = c.univers || UNIV.map((u) => u[0]); const suivant = actuels.includes(b.dataset.u) ? actuels.filter((u) => u !== b.dataset.u) : [...actuels, b.dataset.u]; if (!suivant.length) return alert('Garde au moins un univers ouvert.'); afficher(await appel({ action: 'univers', code: c.code, univers: suivant })); }
       if (b.dataset.perso) afficher(await appel({ action: 'perso', code: b.dataset.perso, perso: b.dataset.valeur === '1' }));
       if (b.dataset.supprimer && confirm(`Supprimer le code ${b.dataset.supprimer} ?`)) afficher(await appel({ action: 'supprimer', code: b.dataset.supprimer }));
     } catch (err) { alert(err.message); }
   });
+  $('sans-code').addEventListener('change', async () => { const u = coches('sc'); if (!u.length) { alert('Garde au moins un univers ouvert.'); return afficher(dernier); } try { afficher(await appel({ action: 'univers-sans-code', univers: u })); } catch (err) { alert(err.message); } });
   $('reserve').addEventListener('change', async () => { try { afficher(await appel({ action: 'reserve', valeur: $('reserve').checked })); } catch (err) { alert(err.message); } });
   if (mdp) entrer();
 })();

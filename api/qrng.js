@@ -16,10 +16,12 @@ module.exports = async function handler(req, res) {
   const key = process.env.ANU_QRNG_KEY;
   const code = req.query.code;
   if (req.query.check) {
-    const etat = code ? atelier.etat(await atelier.lireCode(code), await atelier.reserve()) : null;
+    const rec = code ? await atelier.lireCode(code) : null;
+    const etat = code ? atelier.etat(rec, await atelier.reserve()) : null;
+    const univers = await atelier.universOuverts(rec);
     const mois = await atelier.requetesDuMois(), plafond = mois >= atelier.plafond();
     // le décompte du mois n'est donné qu'aux codes personnels
-    return res.status(200).json({ ready: Boolean(key) && !plafond, plafond, code: etat, resteMois: etat && etat.perso ? Math.max(0, atelier.plafond() - mois) : undefined, quotaMois: etat && etat.perso ? atelier.plafond() : undefined });
+    return res.status(200).json({ ready: Boolean(key) && !plafond, plafond, code: etat, univers, resteMois: etat && etat.perso ? Math.max(0, atelier.plafond() - mois) : undefined, quotaMois: etat && etat.perso ? atelier.plafond() : undefined });
   }
   if (!key) return res.status(503).json({ error: 'no_key' });
   const rec = await atelier.lireCode(code);

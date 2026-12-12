@@ -24,6 +24,19 @@ async function lireCode(code) {
 
 // Réserve du générateur quantique aux codes personnels (ceux de Sylviane) : activée par défaut,
 // réglable depuis /intention-admin (clé atelier_reserve : '1' activée, '0' ouverte à tous les codes).
+// Univers ouverts : chaque code peut limiter les univers (ex. module 1 : Harry seul) ; sans code,
+// ce sont ceux du réglage « sans code » (Harry seul par défaut). null sur un code = tous ouverts.
+const UNIVERS = ['herisson', 'jardin', 'mandala'];
+const nettoyerUnivers = (u) => { const l = Array.isArray(u) ? UNIVERS.filter((x) => u.includes(x)) : null; return l && l.length && l.length < UNIVERS.length ? l : null; };
+async function universSansCode() { const v = await redis.get('atelier_univers_defaut'); return Array.isArray(v) && v.length ? v : ['herisson']; }
+async function changerUniversSansCode(u) { const l = Array.isArray(u) ? UNIVERS.filter((x) => u.includes(x)) : []; await redis.set('atelier_univers_defaut', l.length ? l : ['herisson']); }
+async function changerUnivers(code, u) { const rec = await lireCode(code); if (!rec) return null; rec.univers = nettoyerUnivers(u); await redis.set(PREFIX + rec.code, rec); return rec; }
+// univers ouverts pour une personne : ceux de son code s'il est actif et valable, sinon ceux « sans code »
+async function universOuverts(rec) {
+  const valable = rec && rec.actif && !(rec.expire && aujourdhui() > rec.expire);
+  return valable ? (rec.univers || UNIVERS) : universSansCode();
+}
+
 async function reserve() { return (await redis.get('atelier_reserve')) !== '0'; }
 async function changerReserve(v) { await redis.set('atelier_reserve', v ? '1' : '0'); }
 
@@ -61,7 +74,7 @@ async function lister() {
   return recs.filter(Boolean).sort((a, b) => (b.cree || '').localeCompare(a.cree || ''));
 }
 
-async function creer({ code, label, expire, max, perso }) {
+async function creer({ code, label, expire, max, perso, univers }) {
   let c = normaliser(code);
   if (!c) {
     const base = String(label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 12).replace(/-$/, '');
@@ -70,7 +83,7 @@ async function creer({ code, label, expire, max, perso }) {
   if (await redis.get(PREFIX + c)) throw new Error('existe');
   const rec = {
     code: c, label: String(label || '').slice(0, 80), expire: /^\d{4}-\d{2}-\d{2}$/.test(expire || '') ? expire : null,
-    max: Number.isInteger(+max) && +max > 0 ? +max : null, utilises: 0, actif: true, perso: Boolean(perso), cree: new Date().toISOString(),
+    max: Number.isInteger(+max) && +max > 0 ? +max : null, utilises: 0, actif: true, perso: Boolean(perso), univers: nettoyerUnivers(univers), cree: new Date().toISOString(),
   };
   await redis.set(PREFIX + c, rec);
   await redis.sadd(SET, c);
@@ -108,4 +121,4 @@ async function sousLimite(cle, max, secondes) {
   return n <= max;
 }
 
-module.exports = { lireCode, etat, compterRequete, compterMois, plafond, marquerMoisPlein, reserve, changerReserve, changerPerso, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };
+module.exports = { lireCode, etat, compterRequete, compterMois, plafond, marquerMoisPlein, reserve, changerReserve, changerPerso, universOuverts, universSansCode, changerUniversSansCode, changerUnivers, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };

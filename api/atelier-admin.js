@@ -28,10 +28,12 @@ module.exports = async function handler(req, res) {
     else if (b.action === 'supprimer') await atelier.supprimer(b.code);
     else if (b.action === 'perso') await atelier.changerPerso(b.code, b.perso);
     else if (b.action === 'reserve') await atelier.changerReserve(b.valeur);
+    else if (b.action === 'univers') await atelier.changerUnivers(b.code, b.univers);
+    else if (b.action === 'univers-sans-code') await atelier.changerUniversSansCode(b.univers);
     else if (b.action !== 'lister') return res.status(400).json({ error: 'Action inconnue.' });
   } catch (e) {
     if (e.message === 'existe') return res.status(409).json({ error: 'Ce code existe déjà.' });
     throw e;
   }
-  return res.status(200).json({ codes: await atelier.lister(), mois: await atelier.requetesDuMois(), plafond: atelier.plafond(), reserve: await atelier.reserve(), cleAnu: Boolean(process.env.ANU_QRNG_KEY) });
+  return res.status(200).json({ codes: await atelier.lister(), mois: await atelier.requetesDuMois(), plafond: atelier.plafond(), reserve: await atelier.reserve(), universSansCode: await atelier.universSansCode(), cleAnu: Boolean(process.env.ANU_QRNG_KEY) });
 };
