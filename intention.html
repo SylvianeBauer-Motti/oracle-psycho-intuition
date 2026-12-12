@@ -602,7 +602,7 @@
     $('annonce-haut').textContent = e.temoin ? 'Le hasard tire une cible' : 'La cible de cet essai';
     $('annonce-cible').textContent = nomPole; $('annonce').classList.add('actif');
     son.cloche();
-    $('consigne').textContent = e.temoin ? T('Laisse faire', 'Laissez faire') : T('Appelle-le', 'Appelez-le');
+    $('consigne').textContent = e.temoin ? T('Laisse faire', 'Laissez faire') : vue.theme === 'herisson' ? T('Appelle Harry', 'Appelez Harry') : T('Appelle-le', 'Appelez-le');
     $('sous').textContent = e.temoin ? T('Observe, sans chercher à influencer.', 'Observez, sans chercher à influencer.') : (vue.theme === 'herisson' ? T('Imagine Harry trottiner jusqu’à sa maison, ressens-le déjà arrivé.', 'Imaginez Harry trottiner jusqu’à sa maison, ressentez-le déjà arrivé.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.'));
     await attendre(3500); $('annonce').classList.remove('actif'); if (fini()) return;
     // 3. L'essai : 200 bits par seconde, comparés à la cible
