@@ -332,12 +332,14 @@
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
   for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
-  for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-vol', 'chouette-pose', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
+  for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-pose2', 'rougegorge-vol', 'chouette-pose', 'chouette-pose2', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
   const oiseau = { x: null, y: null, dir: 1 };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et
   // tourne au-dessus de la maison du hérisson quand celui-ci rentre, au-delà du hasard.
   function dessinerOiseau(g, w, h, U, perche, maison, fete, time, nuit) {
-    const pose = imgs[nuit ? 'chouette-pose' : 'rougegorge-pose']; if (!pose) return;
+    // deux attitudes posées qui alternent de temps en temps (il tourne la tête, regarde autour)
+    const deux = Math.sin(time * .55) > .3 ? '2' : '', nomPose = nuit ? 'chouette-pose' : 'rougegorge-pose';
+    const pose = imgs[nomPose + deux] || imgs[nomPose]; if (!pose) return;
     const vol = nuit ? (Math.sin(time * 8) > 0 ? imgs['chouette-vol1'] : imgs['chouette-vol2'] || imgs['chouette-vol1']) : imgs['rougegorge-vol'];
     const cycle = 38, phase = time % cycle, traverse = !fete && phase < 7, sens = Math.floor(time / cycle) % 2 ? -1 : 1;
     let cx, cy, enVol = true;

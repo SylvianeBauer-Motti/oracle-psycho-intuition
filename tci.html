@@ -417,7 +417,7 @@
     }
   }
   // voix françaises de l'appareil, en privilégiant une voix féminine douce
-  const VOIX_DOUCES = /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne|google français|thomas/i;
+  const VOIX_DOUCES = /amélie|audrey|aurélie|marie|virginie|julie|céline|léa|chantal|hortense|denise|eloise|élise|vivienne|google français/i;
   function listerVoix() {
     if (!('speechSynthesis' in window)) return; const sel = $('voix-mots'), fr = speechSynthesis.getVoices().filter((v) => /^fr/i.test(v.lang)); if (!fr.length) return;
     const avant = sel.value; sel.innerHTML = fr.map((v) => `<option value="${v.name.replace(/"/g, '&quot;')}">${v.name}</option>`).join('');
