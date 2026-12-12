@@ -531,21 +531,29 @@
     panneau(g, X(panX), Y(decor ? ouverture : sol) + U * (decorsV ? -.01 : .006), U, decor ? (decorsV ? .8 : .75) : 1);
     // sa gamelle, posée devant l'entrée de sa maison, côté prairie
     const gam = imgs['herisson-gamelle'];
-    if (gam && decor) {
+    const dessinerGamelle = () => {
+      if (!gam || !decor) return;
       const gl = U * (decorsV ? .07 : .058), gh = gl * gam.height / gam.width, gxp = X(maisonX + (cote > 0 ? -1 : 1) * (decorsV ? .1 : .06)), gyp = Y(sol) + U * .004;
       g.save(); g.fillStyle = 'rgba(25,20,12,.22)'; g.beginPath(); g.ellipse(gxp, gyp - gh * .05, gl * .5, gh * .16, 0, 0, TAU); g.fill();
       if (eclat < 1) g.filter = `brightness(${eclat})`; g.drawImage(gam, gxp - gl / 2, gyp - gh * .95, gl, gh); g.restore();
-    }
+    };
     // fleurs et herbes
     if (!decor) for (const f of deco.fleurs) { if (Math.abs(f.y - sol) < .015) continue; const x = X(f.x), y = Y(f.y), sz = U * .006 * f.s; g.strokeStyle = '#5c9e44'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - sz * 3); g.stroke(); g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff', '#7bdff2'][Math.floor(f.c * 5)]; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + f.ph; g.beginPath(); g.arc(x + Math.cos(a) * sz * .6, y - sz * 3 + Math.sin(a) * sz * .6, sz * .5, 0, TAU); g.fill(); } }
     // position : milieu = hasard pur ; vers le terrier à mesure que la série penche de son côté
     const z = (t - .32) / .27, cible = .5 + cote * Math.max(-1, Math.min(1, z / 2.4)) * (dx - .6);
-    const vise = bonus ? (cote > 0 ? dx - .04 : gx + .04) : cible;
+    // au-delà du hasard, il rentre jusqu'à sa gamelle (le museau au-dessus), sinon jusqu'à l'entrée
+    const bolX = maisonX + (cote > 0 ? -1 : 1) * (decorsV ? .1 : .06), avecGamelle = !!(imgs['herisson-gamelle'] && decor);
+    const vise = bonus ? (avecGamelle ? bolX - cote * (U * .14 * .4 / w) : (cote > 0 ? dx - .04 : gx + .04)) : cible;
     const dt = Math.min(.1, Math.max(0, time - hz.dernier)); hz.dernier = time;
     const avant = hz.x; hz.x += (vise - hz.x) * Math.min(1, dt * 1.6); const v = (hz.x - avant) / Math.max(dt, 1e-3);
     if (Math.abs(v) > .004) hz.dir = v > 0 ? 1 : -1; hz.pas += Math.min(.6, Math.abs(v) * 9);
     hz.fete += ((bonus ? 1 : 0) - hz.fete) * Math.min(1, dt * 2);
-    const pose = bonus && Math.abs(hz.x - vise) < .02 ? 'saute' : Math.abs(v) > .006 ? 'marche' : (Math.sin(time * .7) > .2 ? 'renifle' : 'assis');
+    // arrivé chez lui : il saute de joie, puis mange ses croquettes
+    const chezLui = bonus && Math.abs(hz.x - vise) < .02;
+    if (chezLui && hz.arrivee == null) hz.arrivee = time; if (!bonus) hz.arrivee = null;
+    const mange = chezLui && avecGamelle && time - hz.arrivee > 2.2;
+    if (mange) hz.dir = cote;
+    const pose = mange ? 'mange' : chezLui ? 'saute' : Math.abs(v) > .006 ? 'marche' : (Math.sin(time * .7) > .2 ? 'renifle' : 'assis');
     const sx = U * .065, hx = X(hz.x), hy = Y(sol) - sx * .55 + U * .012;
     // Cycle de marche : les pattes se lèvent deux par deux, en diagonale (avant proche avec arrière
     // de l'autre côté, puis arrière proche avec avant de l'autre côté), quatre pattes au sol entre les deux.
@@ -553,13 +561,16 @@
     const levees = ['diag1', 'diag2'].filter((n) => imgs['herisson-' + n]);
     const CYCLE = imgs['herisson-pieds'] ? levees.flatMap((n) => [n, 'pieds']) : ['marche', 'marche2'];
     const etape = CYCLE[Math.floor(Math.max(0, hz.pas) / TAU * 4) % CYCLE.length];
-    const nomPose = pose === 'marche' && imgs['herisson-' + etape] ? etape : pose;
+    const nomPose = pose === 'marche' && imgs['herisson-' + etape] ? etape : pose === 'mange' ? (imgs['herisson-pieds'] ? 'pieds' : 'renifle') : pose;
     const sprite = imgs['herisson-' + nomPose] || imgs['herisson-renifle'];
+    // en mangeant, la gamelle passe devant lui : son museau plonge dedans
+    if (pose !== 'mange') dessinerGamelle();
     if (sprite) {
       // une seule image de marche : petit balancement et rebond à chaque pas
       const larg = U * .14 * (sprite === imgs['herisson-assis'] ? .82 : 1), k = larg / sprite.width, haut = sprite.height * k;
       const rebond = pose === 'saute' ? -Math.abs(Math.sin(time * 6)) * U * .04 : 0;
-      const bascule = pose === 'marche' ? Math.sin(hz.pas) * .012 : pose === 'renifle' ? Math.sin(time * .8) * .02 : 0;
+      // en mangeant, il plonge le museau dans la gamelle par petits coups
+      const croque = Math.max(0, Math.sin(time * 7)), bascule = pose === 'marche' ? Math.sin(hz.pas) * .012 : pose === 'renifle' ? Math.sin(time * .8) * .02 : pose === 'mange' ? .1 + .05 * croque : 0;
       const reduit = 1 + rebond / (U * .08);
       // Ombres : une ombre douce sous tout le corps (jusqu'au talon arrière), une ombre de contact
       // sous chaque patte posée, et une ombre légère sous la patte levée, pour qu'on la lise en l'air.
@@ -571,8 +582,16 @@
       const PATTES = { marche: [[.10, 1], [.52, 1], [.39, .45], [.79, .3]], marche2: [[.10, 1], [.60, 1], [.36, .45], [.76, .3]], pieds: [[.087, 1], [.30, 1], [.53, 1], [.70, 1]], arriere: [[.05, .3], [.30, 1], [.53, 1], [.70, 1]], 'arriere-loin': [[.09, 1], [.265, .35], [.53, 1], [.70, 1]], 'avant-loin': [[.09, 1], [.30, 1], [.52, .35], [.70, 1]], diag1: [[.09, 1], [.265, .35], [.53, 1], [.76, .3]], diag2: [[.05, .3], [.30, 1], [.52, .35], [.70, 1]], renifle: [[.10, 1], [.30, .8], [.55, 1], [.68, .8]], assis: [[.18, 1], [.50, 1], [.72, .8]], saute: [] };
       if (!rebond) for (const [fx, a] of PATTES[nomPose] || []) ombre(fx, larg * .085, U * .006, (nuit ? .5 : .42) * a);
       g.restore();
-      g.save(); g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (eclat < 1) g.filter = `brightness(${eclat}) saturate(${.9 + .1 * jour})`;
+      // bascule autour des pattes arrière : seule l'avant du corps s'abaisse
+      const pivot = pose === 'mange' ? -larg * .38 : 0;
+      g.save(); g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.translate(pivot, 0); g.rotate(bascule); g.translate(-pivot, 0); if (eclat < 1) g.filter = `brightness(${eclat}) saturate(${.9 + .1 * jour})`;
       g.drawImage(sprite, -larg / 2, -haut, larg, haut); g.restore();
+      if (pose === 'mange') { // la gamelle devant, puis les miettes qui sautent à chaque bouchée
+        dessinerGamelle();
+        const mx = X(bolX), my = Y(sol) - U * .02;
+        for (let i = 0; i < 3; i++) { const ph = (time * 1.4 + i / 3) % 1, a = Math.sin(ph * Math.PI) * .9;
+          g.fillStyle = `rgba(${i % 2 ? '150,90,40' : '205,150,70'},${a})`; g.beginPath(); g.arc(mx + cote * (ph * U * .012 + i * U * .004), my - Math.sin(ph * Math.PI) * U * .018, U * .0028, 0, TAU); g.fill(); }
+      }
     } else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
     // le lapin sort la tête quand le hérisson s'approche de chez lui ; il applaudit à l'arrivée
     const proche = Math.max(0, 1 - Math.abs(hz.x - lapinX) / .3);
