@@ -278,7 +278,57 @@
       else { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 60; i++) { const a = i * .5 + time * .6, rr = U * (.06 + i * .0035), x = X(.5) + Math.cos(a) * rr, y = Y(.42) + Math.sin(a) * rr * .6; const fg = g.createRadialGradient(x, y, 0, x, y, U * .01); fg.addColorStop(0, 'rgba(255,240,170,.9)'); fg.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = fg; g.beginPath(); g.arc(x, y, U * .01, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over'; }
     }
   }
+  // ---------- JARDIN AQUARELLE (illustrations : ébauche → intermédiaire → significatif) ----------
+  // L'image « significative » (arc-en-ciel le jour, étoile filante la nuit) n'apparaît qu'au-delà
+  // du hasard. Si une illustration manque, on se replie sur le jardin dessiné.
+  const IMG_BASE = '/assets/intention/jardin-';
+  const imgs = {};
+  function charger(nom) {
+    if (imgs[nom] !== undefined) return imgs[nom];
+    const im = new Image(); imgs[nom] = null;
+    im.onload = () => { imgs[nom] = im; }; im.onerror = () => { imgs[nom] = false; };
+    im.src = IMG_BASE + nom + '.webp';
+    return null;
+  }
+  for (const p of ['jour', 'nuit']) for (const e of ['ebauche', 'intermediaire', 'significatif']) charger(p + '-' + e);
+  let melangeBonus = 0;
+  const motes = Array.from({ length: 90 }, (_, i) => { const r = rng(900 + i); return { x: r(), y: r(), ph: r() * TAU, sp: .2 + r() * .8, s: r(), c: r() }; });
+  function couvrir(g, im, w, h, zoom, alpha) {
+    if (!im || alpha <= 0) return;
+    const k = Math.max(w / im.width, h / im.height) * zoom, dw = im.width * k, dh = im.height * k;
+    g.globalAlpha = Math.min(1, alpha); g.drawImage(im, (w - dw) / 2, (h - dh) * .55, dw, dh); g.globalAlpha = 1;
+  }
+  function drawGardenArt(g, w, h, t, time, bonus, pole = 'jour') {
+    const night = pole === 'nuit';
+    const eb = imgs[pole + '-ebauche'], mid = imgs[pole + '-intermediaire'], sig = imgs[pole + '-significatif'];
+    if (!eb || !sig) return drawGarden(g, w, h, t, time, bonus, pole);
+    melangeBonus += ((bonus ? 1 : 0) - melangeBonus) * .025;
+    const e = ease(t), zoom = 1.025 + Math.sin(time * .045) * .015;
+    g.fillStyle = night ? '#141a3c' : '#bfe0f5'; g.fillRect(0, 0, w, h);
+    couvrir(g, eb, w, h, zoom, 1);
+    if (mid) couvrir(g, mid, w, h, zoom, clamp((e - .12) / .55));
+    else couvrir(g, sig, w, h, zoom, clamp((e - .3) / .7) * .75); // en attendant l'image intermédiaire
+    couvrir(g, sig, w, h, zoom, melangeBonus);
+    const U = Math.min(w, h * 1.6);
+    if (!night) {
+      // pollen doré qui monte doucement, plus dense à mesure que le jardin s'épanouit
+      g.globalCompositeOperation = 'lighter';
+      motes.forEach((m, i) => { if (i / motes.length > e * .7 + melangeBonus * .3) return; const y = 1 - ((m.y + time * .012 * m.sp) % 1), x = m.x + Math.sin(time * .4 * m.sp + m.ph) * .015, a = .18 + .32 * Math.abs(Math.sin(time * m.sp + m.ph));
+        const r = U * (.0012 + m.s * .0016), gr = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * 2.5); gr.addColorStop(0, `rgba(255,246,200,${a})`); gr.addColorStop(.4, `rgba(255,236,170,${a * .5})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Y(y), r * 2.5, 0, TAU); g.fill(); });
+      g.globalCompositeOperation = 'source-over';
+      if (melangeBonus > .05) motes.slice(0, 60).forEach((m) => { const y = (m.y + time * .03 * m.sp) % 1, x = m.x + Math.sin(time + m.ph) * .02; g.globalAlpha = melangeBonus * .9; g.fillStyle = ['#ffc2d4', '#ffffff', '#ff9fbf'][Math.floor(m.c * 3)]; g.save(); g.translate(X(x), Y(y)); g.rotate(time * m.sp + m.ph); g.beginPath(); g.ellipse(0, 0, U * .006, U * .0032, 0, 0, TAU); g.fill(); g.restore(); g.globalAlpha = 1; });
+    } else {
+      // étoiles qui scintillent et lucioles de plus en plus nombreuses
+      motes.forEach((m) => { if (m.y > .38) return; const a = .2 + .6 * Math.max(0, Math.sin(time * (.6 + m.sp) + m.ph)); g.fillStyle = `rgba(255,255,240,${a})`; g.beginPath(); g.arc(X(m.x), Y(m.y * .9), .6 + m.s * 1.2, 0, TAU); g.fill(); });
+      g.globalCompositeOperation = 'lighter';
+      motes.forEach((m, i) => { if (i / motes.length > e * .75 + melangeBonus * .25) return; const x = m.x + Math.sin(time * .2 * m.sp + m.ph) * .03, y = .35 + m.y * .6 + Math.cos(time * .25 * m.sp + m.ph) * .03, a = .25 + .75 * Math.max(0, Math.sin(time * 1.6 * m.sp + m.ph));
+        const r = U * .009, gr = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r); gr.addColorStop(0, `rgba(255,245,160,${a})`); gr.addColorStop(.3, `rgba(240,230,120,${a * .5})`); gr.addColorStop(1, 'rgba(240,230,120,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X(x), Y(y), r, 0, TAU); g.fill(); });
+      g.globalCompositeOperation = 'source-over';
+      if (melangeBonus > .3) for (let i = 0; i < 2; i++) { const p = ((time * .3 + i * .5) % 1); if (p > .35) continue; const k = p / .35, x0 = X(.1 + i * .45 + k * .25), y0 = Y(.06 + k * .14 + i * .05); const gr = g.createLinearGradient(x0, y0, x0 - U * .1, y0 - U * .045); gr.addColorStop(0, `rgba(255,255,255,${(1 - k) * melangeBonus})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = gr; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 - U * .1, y0 - U * .045); g.stroke(); }
+    }
+    function X(x) { return x * w; } function Y(y) { return y * h; }
+  }
   function lerpCol(a, b, k) { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const c = [16, 8, 0].map(s => Math.round(lerp((pa >> s) & 255, (pb >> s) & 255, clamp(k)))); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
 
-  global.IntentionScenes = { drawMandala, drawGarden };
+  global.IntentionScenes = { drawMandala, drawGarden, drawGardenArt };
 })(window);
