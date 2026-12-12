@@ -488,8 +488,17 @@
       const rebond = pose === 'saute' ? -Math.abs(Math.sin(time * 6)) * U * .04 : 0;
       const bascule = pose === 'marche' ? Math.sin(hz.pas) * .012 : pose === 'renifle' ? Math.sin(time * .8) * .02 : 0;
       const reduit = 1 + rebond / (U * .08);
-      g.save(); g.fillStyle = `rgba(30,25,15,${.2 * reduit})`; g.beginPath(); g.ellipse(hx, Y(sol) - U * .003, larg * .38 * reduit, U * .009 * reduit, 0, 0, TAU); g.fill();
-      g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (nuit) g.filter = 'brightness(.78) saturate(.9)';
+      // Ombres : une ombre douce sous tout le corps (jusqu'au talon arrière), une ombre de contact
+      // sous chaque patte posée, et une ombre légère sous la patte levée, pour qu'on la lise en l'air.
+      g.save(); g.translate(hx, Y(sol)); g.scale(hz.dir, 1);
+      const ombre = (fx, rx, ry, a, dy = 0) => { const cx = -larg / 2 + fx * larg, cy = -U * .002 + dy, gr = g.createRadialGradient(cx, cy, 0, cx, cy, rx);
+        gr.addColorStop(0, `rgba(25,20,12,${a * reduit})`); gr.addColorStop(1, 'rgba(25,20,12,0)');
+        g.save(); g.translate(cx, cy); g.scale(1, ry / rx); g.translate(-cx, -cy); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rx, 0, TAU); g.fill(); g.restore(); };
+      ombre(.47, larg * .55 * reduit, U * .016 * reduit, nuit ? .32 : .26);
+      const PATTES = { marche: [[.10, 1], [.52, 1], [.39, .45], [.79, .3]], marche2: [[.10, 1], [.60, 1], [.36, .45], [.76, .3]], renifle: [[.10, 1], [.30, .8], [.55, 1], [.68, .8]], assis: [[.18, 1], [.50, 1], [.72, .8]], saute: [] };
+      if (!rebond) for (const [fx, a] of PATTES[nomPose] || []) ombre(fx, larg * .085, U * .006, (nuit ? .5 : .42) * a);
+      g.restore();
+      g.save(); g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (nuit) g.filter = 'brightness(.78) saturate(.9)';
       g.drawImage(sprite, -larg / 2, -haut, larg, haut); g.restore();
     } else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
     // le lapin sort la tête quand le hérisson s'approche de chez lui ; il applaudit à l'arrivée
