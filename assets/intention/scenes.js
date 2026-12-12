@@ -485,7 +485,8 @@
     const proche = Math.max(0, 1 - Math.abs(hz.x - lapinX) / .3);
     hz.lapin = (hz.lapin || .62) + ((.62 + .38 * proche + hz.fete * .4) - (hz.lapin || .62)) * Math.min(1, dt * 2);
     lapin(g, X(lapinX), Y(decor ? ouverture : sol) - U * .004, U, Math.min(1, hz.lapin), Math.sign(hz.x - lapinX), hz.fete > .5, time);
-    if (decor) { const perche = cote < 0 ? { x: perX(.765), y: perY(.672) } : { x: perX(.226), y: perY(.672) }; // rocher du côté du lapin, loin du panneau dessinerOiseau(g, w, h, U, perche, { x: maisonX, y: ouverture }, hz.fete > .5, time, nuit); }
+    // l'oiseau se pose sur le rocher du côté du lapin, loin du panneau
+    if (decor) { const perche = cote < 0 ? { x: perX(.765), y: perY(.672) } : { x: perX(.226), y: perY(.672) }; dessinerOiseau(g, w, h, U, perche, { x: maisonX, y: ouverture }, hz.fete > .5, time, nuit); }
     if (!decor) for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
     // au-delà du hasard : cœurs et étincelles au-dessus du terrier
     if (hz.fete > .05) { const tx = X(cote > 0 ? dx : gx), ty = Y(decor ? ouverture : sol) - U * .1;
