@@ -362,10 +362,12 @@
   function lapin(g, x, y, U, sortie, regard, fete, time) {
     const im = imgs[fete ? 'lapin-applaudit' : 'lapin-regarde'] || (fete && imgs['lapin-regarde']);
     if (im) {
-      const haut = U * (fete ? .12 : .095), larg = haut * im.width / im.height;
-      const cache = (1 - sortie) * haut * .55, rebond = fete ? Math.abs(Math.sin(time * 5)) * U * .01 : Math.sin(time * 1.1) * U * .002;
-      g.save(); g.beginPath(); g.rect(x - U * .1, y - U * .3, U * .2, U * .3 - U * .004); g.clip();
-      g.translate(x, y + cache - rebond); if (regard < 0) g.scale(-1, 1); g.rotate(fete ? Math.sin(time * 10) * .03 : 0);
+      // lapin entier, assis dans son terrier ; il s'avance vers l'entrée quand le hérisson approche,
+      // et sort se mettre debout pour applaudir quand le hérisson rentre chez lui
+      const avance = fete ? 1 : Math.max(0, (sortie - .62) / .38), haut = U * (fete ? .12 : .072 + .012 * avance), larg = haut * im.width / im.height;
+      const bas = y + U * (fete ? .03 : .004 + .014 * avance), rebond = fete ? Math.abs(Math.sin(time * 5)) * U * .012 : Math.sin(time * 1.1) * U * .0015;
+      g.save(); g.fillStyle = 'rgba(30,25,15,.16)'; g.beginPath(); g.ellipse(x, bas, larg * .38, U * .008, 0, 0, TAU); g.fill();
+      g.translate(x, bas - rebond); if (regard < 0) g.scale(-1, 1); g.rotate(fete ? Math.sin(time * 10) * .03 : 0);
       if (nuitH()) g.filter = 'brightness(.78) saturate(.9)';
       g.drawImage(im, -larg / 2, -haut, larg, haut); g.restore(); return;
     }
