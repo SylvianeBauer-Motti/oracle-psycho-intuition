@@ -72,6 +72,8 @@ export default {
     // L'Atelier d'intention et sa page de gestion, servis directement sur psycho-intuition.fr
     // (psycho-intuition.fr/intention et /atelier-admin), avec leurs images et leurs appels.
     const principal = url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr');
+    // toujours en https (sinon le navigateur affiche « non sécurisé », le triangle avant l'adresse)
+    if (url.protocol === 'http:' && url.hostname.endsWith('psycho-intuition.fr')) { url.protocol = 'https:'; return Response.redirect(url.toString(), 301); }
     // la page de gestion s'appelle désormais /intention-admin ; l'ancienne adresse y renvoie
     if (principal && short === 'atelier-admin') return Response.redirect(new URL('/intention-admin', request.url).toString(), 301);
     if (principal && (short === 'intention' || short === 'intention-admin' || short === 'tci')) {
