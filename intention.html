@@ -157,9 +157,9 @@
     <div class="grille">
       <fieldset>
         <legend>Univers</legend>
-        <label class="choix"><input type="radio" name="theme" value="mandala" checked><span>Mandala (Soleil ou Lotus)</span></label>
+        <label class="choix"><input type="radio" name="theme" value="herisson" checked><span>Harry le hérisson (vers sa maison)</span></label>
         <label class="choix"><input type="radio" name="theme" value="jardin"><span>Jardin (jour ou nuit)</span></label>
-        <label class="choix"><input type="radio" name="theme" value="herisson"><span>Harry le hérisson (vers sa maison)</span></label>
+        <label class="choix"><input type="radio" name="theme" value="mandala"><span>Mandala (Soleil ou Lotus)</span></label>
         <p class="doux" id="univers-verrou" hidden style="font-size:13px;margin:8px 0 0">🔒 Les autres univers s’ouvrent avec les modules suivants de la formation (code d’accès).</p>
         <p class="doux" id="histoire-harry" hidden style="font-size:13px;margin:8px 0 0">Harry rentre chez lui, où l’attendent sa gamelle et son amie Rubis la rouge-gorge (Luna la chouette, la nuit). Dans l’autre maison, Basile le lapin fait la sieste : on ne le dérange pas.</p>
       </fieldset>
@@ -539,7 +539,7 @@
   addEventListener('resize', taille); window.visualViewport?.addEventListener('resize', taille); taille();
   // le plein écran n'existe pas sur iPhone : le bouton est masqué là où il ne sert à rien
   if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) $('btn-plein').hidden = true;
-  const vue = { theme: 'mandala', pole: 'soleil', t: 0, cible: 0, bonus: false };
+  const vue = { theme: 'herisson', pole: 'droite', t: 0, cible: 0, bonus: false };
   const debut = performance.now();
   function image() {
     vue.t += (vue.cible - vue.t) * 0.04;
