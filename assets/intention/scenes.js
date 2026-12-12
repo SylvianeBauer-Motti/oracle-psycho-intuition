@@ -10,8 +10,8 @@
 
   // ---------- MANDALA ----------
   const PALETTES = {
-    soleil: { bg: ['#4a1626', '#14060c'], glow: '255,170,80', cols: ['#ffd166', '#ffb347', '#ff8c42', '#ff6b4a', '#f9475e', '#e23e57', '#ffe29a', '#c2185b', '#ff9f68', '#40c9a2', '#8e44ad', '#ffcf56'], core: '#fff3c4' },
-    lotus: { bg: ['#3b1240', '#10061a'], glow: '255,120,190', cols: ['#ff6fb5', '#ff9ecd', '#f15bb5', '#d16ba5', '#c86dd7', '#9b5de5', '#ffafcc', '#fee440', '#ff8fab', '#5ee7df', '#ffc6ff'], core: '#fff0f8' },
+    soleil: { bg: ['#2a1d5c', '#080a1f'], glow: '255,170,80', cols: ['#ffd166', '#ffb347', '#ff8c42', '#ff6b4a', '#f9475e', '#e23e57', '#ffe29a', '#c2185b', '#ff9f68', '#40c9a2', '#8e44ad', '#ffcf56'], core: '#fff3c4' },
+    lotus: { bg: ['#2b1758', '#09071e'], glow: '255,120,190', cols: ['#ff6fb5', '#ff9ecd', '#f15bb5', '#d16ba5', '#c86dd7', '#9b5de5', '#ffafcc', '#fee440', '#ff8fab', '#5ee7df', '#ffc6ff'], core: '#fff0f8' },
   };
   const mandalaCache = {};
   function mandalaModel(pole) {

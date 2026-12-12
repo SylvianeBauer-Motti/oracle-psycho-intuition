@@ -8,22 +8,23 @@
 <meta property="og:title" content="L’Atelier d’intention">
 <meta property="og:description" content="Un mandala ou un jardin qui naît du hasard… et une courbe honnête pour savoir si l’on en sort.">
 <link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png">
-<meta name="theme-color" content="#14060c">
+<meta name="theme-color" content="#0a0d22">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap');
-  :root{ --ink:#14060c; --or:#e8b04b; --or-clair:#ffd98a; --corail:#ff7e6b; --rose:#ff6fb5; --turquoise:#40c9a2; --creme:#fff6ea; --verre:rgba(20,8,16,.72); --bord:rgba(255,217,138,.28); }
+  :root{ --ink:#0a0d22; --or:#8be3d6; --or-clair:#ffd59e; --lavande:#cbb8ff; --corail:#ff8fab; --rose:#ff7aa2; --turquoise:#5fe0c8; --creme:#f7f5ff; --verre:rgba(18,22,52,.55); --bord:rgba(255,255,255,.14); --champ:rgba(255,255,255,.07);
+    --degrade:linear-gradient(120deg,#ffd59e 0%,#ff9bb8 50%,#c7a4ff 100%); }
   *{ box-sizing:border-box; }
   html,body{ margin:0; height:100%; background:var(--ink); color:var(--creme); font-family:'Manrope',-apple-system,sans-serif; overflow:hidden; }
   canvas#scene{ position:fixed; inset:0; width:100vw; height:100vh; display:block; }
   .barre{ position:fixed; top:0; left:0; right:0; display:flex; align-items:center; gap:10px; padding:12px 16px; z-index:5; pointer-events:none; }
   .barre > *{ pointer-events:auto; }
-  .marque{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:var(--or-clair); text-decoration:none; text-shadow:0 1px 8px rgba(0,0,0,.5); margin-right:auto; }
+  .marque{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:#fff; text-decoration:none; text-shadow:0 1px 8px rgba(0,0,0,.5); margin-right:auto; }
   .pastille{ font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; background:var(--verre); border:1px solid var(--bord); color:var(--creme); backdrop-filter:blur(6px); white-space:nowrap; }
   .pastille.quantique{ border-color:rgba(64,201,162,.7); color:#bff5e3; }
   .pastille.panne{ border-color:#ff9f43; color:#ffd2a6; background:rgba(80,30,0,.75); animation:clignote 1.1s ease-in-out infinite; }
   .pastille.panne::before{ content:'● '; color:#ff9f43; }
   @keyframes clignote{ 50%{ opacity:.35; } }
-  #alerte{ position:fixed; inset:0; z-index:9; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(10,3,8,.55); backdrop-filter:blur(3px); }
+  #alerte{ position:fixed; inset:0; z-index:9; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(6,8,24,.55); backdrop-filter:blur(4px); }
   #alerte.actif{ display:flex; }
   #alerte .carte{ border-color:#ff9f43; max-width:520px; }
   #alerte .kicker{ color:#ff9f43; }
@@ -32,32 +33,32 @@
   .icone:focus-visible, .btn:focus-visible, .choix input:focus-visible + span{ outline:2px solid var(--or-clair); outline-offset:2px; }
   .panneau{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:72px 16px 24px; z-index:4; overflow-y:auto; }
   .panneau.actif{ display:flex; }
-  .carte{ width:min(640px,100%); background:var(--verre); border:1px solid var(--bord); border-radius:22px; padding:26px 24px; backdrop-filter:blur(10px); box-shadow:0 20px 60px -20px rgba(0,0,0,.7); margin:auto; }
+  .carte{ width:min(640px,100%); background:var(--verre); border:1px solid var(--bord); border-radius:24px; padding:28px 26px; backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); box-shadow:0 30px 80px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08); margin:auto; }
   .kicker{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--or); font-weight:700; margin:0 0 6px; }
   h1,h2{ font-family:'Cormorant Garamond',serif; font-weight:700; line-height:1.05; margin:0 0 10px; }
   h1{ font-size:clamp(34px,7vw,52px); } h2{ font-size:clamp(26px,5vw,36px); }
-  h1 em{ color:var(--corail); font-weight:600; }
+  h1 em{ background:var(--degrade); -webkit-background-clip:text; background-clip:text; color:transparent; font-weight:600; padding-right:.06em; }
   p{ line-height:1.55; margin:0 0 12px; }
   .doux{ color:rgba(255,246,234,.75); font-size:14px; }
   .grille{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin:16px 0; }
-  fieldset{ border:1px solid var(--bord); border-radius:14px; padding:10px 12px 12px; margin:0; }
-  legend{ font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--or-clair); padding:0 6px; }
+  fieldset{ border:1px solid var(--bord); background:rgba(255,255,255,.03); border-radius:16px; padding:10px 12px 12px; margin:0; }
+  legend{ font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--lavande); padding:0 6px; }
   .choix{ display:flex; align-items:center; gap:8px; margin:6px 0; font-size:15px; cursor:pointer; }
-  .choix input{ accent-color:var(--or); width:17px; height:17px; }
-  select{ font:inherit; background:#2a1420; color:var(--creme); border:1px solid var(--bord); border-radius:8px; padding:6px 8px; width:100%; }
-  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px; padding:13px 22px; font-weight:700; font-size:16px; background:linear-gradient(135deg,var(--or-clair),var(--or) 55%,var(--corail)); color:#2a0f12; box-shadow:0 8px 24px -8px rgba(232,176,75,.7); }
+  .choix input{ accent-color:#ff9bb8; width:17px; height:17px; }
+  select{ font:inherit; background:#1b2048; color:var(--creme); border:1px solid var(--bord); border-radius:8px; padding:6px 8px; width:100%; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px; padding:13px 22px; font-weight:700; font-size:16px; background:var(--degrade); color:#1c1238; box-shadow:0 10px 30px -10px rgba(255,155,184,.75); }
   .btn.secondaire{ background:transparent; color:var(--creme); border:1px solid var(--bord); box-shadow:none; font-weight:600; }
   .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
-  .lien{ background:none; border:0; color:var(--or-clair); text-decoration:underline; padding:0; font-size:14px; }
+  .lien{ background:none; border:0; color:var(--lavande); text-decoration:underline; padding:0; font-size:14px; }
   /* Pendant la séance */
-  #hud{ position:fixed; left:0; right:0; bottom:0; display:none; flex-direction:column; align-items:center; padding:70px 16px calc(22px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none; text-align:center; background:linear-gradient(180deg, rgba(12,4,10,0), rgba(12,4,10,.62) 55%); }
+  #hud{ position:fixed; left:0; right:0; bottom:0; display:none; flex-direction:column; align-items:center; padding:70px 16px calc(22px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none; text-align:center; background:linear-gradient(180deg, rgba(8,10,30,0), rgba(8,10,30,.6) 55%); }
   #hud.actif{ display:flex; }
   #consigne{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(26px,5vw,46px); text-shadow:0 2px 18px rgba(0,0,0,.65); margin:0 0 6px; }
   #sous{ font-size:clamp(14px,2.2vw,18px); text-shadow:0 1px 10px rgba(0,0,0,.7); margin:0 0 12px; opacity:.92; }
   .jauge{ width:min(520px,90vw); height:6px; border-radius:6px; background:rgba(255,255,255,.18); overflow:hidden; }
-  .jauge > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--or-clair),var(--corail)); }
+  .jauge > i{ display:block; height:100%; width:0; background:var(--degrade); }
   #chiffres{ margin-top:10px; font-size:13px; font-variant-numeric:tabular-nums; background:var(--verre); border:1px solid var(--bord); border-radius:999px; padding:5px 12px; display:none; }
-  #souffle{ position:fixed; left:50%; top:50%; width:140px; height:140px; margin:-70px 0 0 -70px; border-radius:50%; border:2px solid rgba(255,217,138,.75); box-shadow:0 0 40px rgba(255,217,138,.35) inset, 0 0 30px rgba(255,217,138,.25); display:none; z-index:3; pointer-events:none; transition:transform 4s ease-in-out; }
+  #souffle{ position:fixed; left:50%; top:50%; width:140px; height:140px; margin:-70px 0 0 -70px; border-radius:50%; border:2px solid rgba(255,230,240,.8); box-shadow:0 0 40px rgba(255,180,210,.35) inset, 0 0 30px rgba(200,170,255,.3); display:none; z-index:3; pointer-events:none; transition:transform 4s ease-in-out; }
   #souffle.actif{ display:block; }
   #annonce{ position:fixed; left:50%; top:22%; transform:translateX(-50%); z-index:4; display:none; text-align:center; pointer-events:none; }
   #annonce.actif{ display:block; animation:apparait .8s ease both; }
@@ -65,7 +66,7 @@
   #annonce span{ font-size:14px; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 10px rgba(0,0,0,.8); }
   @keyframes apparait{ from{ opacity:0; transform:translate(-50%,10px); } to{ opacity:1; transform:translate(-50%,0); } }
   /* Résultats */
-  .resultat{ display:flex; gap:12px; align-items:baseline; justify-content:space-between; border-bottom:1px solid rgba(255,217,138,.15); padding:9px 0; font-size:15px; }
+  .resultat{ display:flex; gap:12px; align-items:baseline; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.1); padding:9px 0; font-size:15px; }
   .resultat:last-child{ border-bottom:0; }
   .verdict{ font-weight:700; }
   .verdict.dehors{ color:#9ff0d0; }
@@ -73,14 +74,14 @@
   canvas.courbe{ width:100%; height:220px; display:block; background:rgba(0,0,0,.25); border-radius:12px; margin:10px 0; }
   .legende{ font-size:12px; color:rgba(255,246,234,.7); display:flex; gap:14px; flex-wrap:wrap; }
   .legende i{ display:inline-block; width:18px; height:3px; vertical-align:middle; margin-right:5px; border-radius:2px; }
-  details{ margin-top:12px; border-top:1px solid rgba(255,217,138,.15); padding-top:10px; }
-  summary{ cursor:pointer; color:var(--or-clair); font-weight:600; font-size:14px; }
+  details{ margin-top:12px; border-top:1px solid rgba(255,255,255,.1); padding-top:10px; }
+  summary{ cursor:pointer; color:var(--lavande); font-weight:600; font-size:14px; }
   table{ width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; font-variant-numeric:tabular-nums; }
-  td,th{ padding:5px 4px; border-bottom:1px solid rgba(255,217,138,.12); text-align:left; }
+  td,th{ padding:5px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:left; }
   .masque, [hidden]{ display:none !important; }
   .code-acces{ margin:6px 0 4px; }
   .code-ligne{ display:flex; gap:8px; margin-top:6px; }
-  .code-ligne input{ flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:.06em; background:#2a1420; color:var(--creme); border:1px solid var(--bord); border-radius:999px; padding:10px 16px; }
+  .code-ligne input{ flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:.06em; background:var(--champ); color:var(--creme); border:1px solid var(--bord); border-radius:999px; padding:10px 16px; }
   .code-ligne .btn{ padding:10px 18px; }
   #code-etat.ok{ color:#9ff0d0; } #code-etat.non{ color:#ffb3b3; }
   @media (max-width:520px){ .carte{ padding:20px 16px; } .marque{ font-size:17px; } }
@@ -204,7 +205,7 @@
     <p>Ce dispositif s’inspire des expériences de « micro-psychokinèse » : des personnes tentent d’orienter, par l’intention, la sortie d’un générateur aléatoire. Au laboratoire PEAR de l’université de Princeton, douze années d’essais ont montré un écart très petit – de l’ordre d’un bit sur 10 000 – mais régulier dans la direction visée.</p>
     <p>Ces résultats restent discutés : une grande réplication menée avec deux laboratoires allemands n’a pas retrouvé l’effet, et une méta-analyse de 2006 suggère qu’il pourrait s’expliquer par les études restées non publiées, lecture elle-même contestée.</p>
     <p>Concrètement, sur un essai d’une minute, ce que l’on voit à l’écran tient surtout au hasard. L’essai témoin le montre : le hasard seul produit lui aussi de belles séries. C’est en cumulant de nombreux essais, dans le journal ou en groupe, qu’un écart éventuel peut apparaître. Le seuil « au-delà du hasard » correspond à un résultat que le hasard seul atteint environ une fois sur 40 dans la direction visée.</p>
-    <p>Source du hasard : les nombres sont fournis par le générateur quantique de l’ANU (Université nationale australienne) quand il est disponible ; sinon, par l’ordinateur, et l’écran l’indique. L’Atelier n’est ni affilié à l’ANU ni approuvé par elle.</p>
+    <p>Source du hasard : les nombres sont fournis par le générateur quantique de l’ANU (Université nationale australienne) quand il est disponible ; sinon, par l’ordinateur, et l’écran l’indique. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public de nombres aléatoires.</p>
     <p class="doux">Sources : Jahn, Dunne et coll., <i>Journal of Scientific Exploration</i> (1997, 2000) ; Bösch, Steinkamp et Boller, <i>Psychological Bulletin</i> (2006) ; Radin, Nelson, Dobyns et Houtkooper, <i>Psychological Bulletin</i> (2006).</p>
     <div class="actions"><button class="btn" type="button" data-retour>Retour</button></div>
   </div>
@@ -302,7 +303,7 @@
     p.classList.toggle('quantique', sources.actuelle !== 'ordi' && !panne); p.classList.toggle('panne', panne || (sources.forceOrdi && sources.anuPrete));
     $('source-explication').textContent = sources.actuelle === 'ordi'
       ? 'Version découverte : le hasard vient de l’ordinateur (générateur cryptographique, non quantique). Avec un code d’accès (stages, formations), l’Atelier utilise le générateur quantique de l’ANU. Un générateur USB branché passe en priorité.'
-      : sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU (Université nationale australienne), à partir des fluctuations du vide quantique, demandés au fil de l’essai. L’Atelier n’est ni affilié à l’ANU ni approuvé par elle.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
+      : sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU (Université nationale australienne), à partir des fluctuations du vide quantique, demandés au lancement de chaque essai. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
   }
   const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé tous ses essais.' };
   function majCode() {
