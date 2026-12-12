@@ -123,6 +123,8 @@
   .code-ligne input{ flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:.06em; background:var(--champ); color:var(--creme); border:1px solid var(--bord); border-radius:999px; padding:10px 16px; }
   .code-ligne .btn{ padding:10px 18px; }
   #code-etat.ok{ color:#9ff0d0; } #code-etat.non{ color:#ffb3b3; }
+  .choix-source{ display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:4px 0 2px; font-size:14px; }
+  .choix-source[hidden]{ display:none; }
   @media (max-width:520px){ .carte{ padding:20px 16px; } .marque{ font-size:17px; } }
 </style>
 </head>
@@ -175,6 +177,11 @@
       <label for="code-acces" class="doux">Tu as un code d’accès au générateur quantique (stage, formation) ?</label>
       <div class="code-ligne"><input id="code-acces" autocomplete="off" spellcheck="false" placeholder="Ton code"><button class="btn secondaire" type="button" id="btn-code">Valider</button></div>
       <p class="doux" id="code-etat" role="status"></p>
+      <div class="choix-source" id="choix-source" hidden>
+        <span class="doux">Source pour mes séances :</span>
+        <label class="choix"><input type="radio" name="source-pref" value="anu" checked> <span>Générateur quantique (ANU)</span></label>
+        <label class="choix"><input type="radio" name="source-pref" value="ordi"> <span>Hasard de l’ordinateur</span></label>
+      </div>
     </div>
     <details>
       <summary>Source du hasard</summary>
@@ -342,12 +349,17 @@
   const sources = {
     actuelle: 'ordi', anuPrete: false, anuPanne: false, forceOrdi: false, code: '', raison: '', usbPort: null, usbTampon: [], anuTampon: [], anuEnCours: null,
     nom(s = this.actuelle) { return { usb: 'Générateur USB', anu: 'Générateur quantique (ANU)', ordi: 'Hasard de l’ordinateur', mixte: 'ANU, puis ordinateur' }[s] || s; },
-    choisir() { this.actuelle = this.usbPort ? 'usb' : (this.anuPrete && !this.forceOrdi) ? 'anu' : 'ordi'; majPastille(); },
+    // préférence de la personne (« anu » ou « ordi ») quand son code donne accès à l'ANU
+    pref() { try { return localStorage.getItem('pi_intention_source') || 'anu'; } catch { return 'anu'; } },
+    choisir() { this.actuelle = this.usbPort ? 'usb' : (this.anuPrete && !this.forceOrdi && this.pref() !== 'ordi') ? 'anu' : 'ordi'; majPastille(); },
     // Vérifie que le générateur répond (au début d'une séance, ou après « Réessayer »).
     async testerAnu() { try { await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
     async verifierAnu() {
+      const avant = this.anuPrete;
       try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.plafond = !!j.plafond; this.etatCode = j.code; this.resteMois = j.resteMois ?? null; this.quotaMois = j.quotaMois ?? null; } catch { this.anuPrete = false; this.etatCode = null; }
       this.choisir(); majCode();
+      // le générateur quantique n'est plus accessible avec ce code : on le dit, au lieu de basculer en silence
+      if (avant && !this.anuPrete && this.pref() !== 'ordi') bulle(this.plafond ? 'Quota quantique du mois atteint : le hasard vient maintenant de l’ordinateur.' : ((this.etatCode && RAISONS[this.etatCode.raison]) || 'Le générateur quantique n’est plus accessible avec ce code.') + ' Le hasard vient maintenant de l’ordinateur.', 9000);
     },
     async remplirAnu() {
       if (this.anuEnCours) return this.anuEnCours;
@@ -404,6 +416,8 @@
   const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé toutes ses séances.', reserve: 'Le générateur quantique est réservé pour le moment.' };
   function majCode() {
     const e = sources.etatCode, el = $('code-etat'); el.className = 'doux';
+    $('choix-source').hidden = !(e && e.ok && !sources.plafond);
+    const pref = sources.pref(); for (const x of document.querySelectorAll('input[name=source-pref]')) x.checked = x.value === pref;
     if (!sources.code) { el.textContent = ''; return; }
     if (e && e.ok && sources.plafond) { el.classList.add('non'); el.textContent = 'Code valable, mais le quota quantique du mois est atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.'; return; }
     if (e && e.ok) { el.classList.add('ok'); el.textContent = `Code valable${e.label ? ' (' + e.label + ')' : ''} : générateur quantique activé` + (e.reste != null ? ` · ${e.reste} séance${e.reste > 1 ? 's' : ''} restante${e.reste > 1 ? 's' : ''}` : '') + (e.expire ? ` · jusqu’au ${e.expire.split('-').reverse().join('/')}` : '') + '.'; }
@@ -768,6 +782,7 @@
   $('btn-arret-bilan').addEventListener('click', () => { seance.arretee = true; bilan(); });
   $('btn-accueil').addEventListener('click', () => { montrer('accueil'); vue.bonus = false; vue.cible = 0.32; });
   $('btn-reprendre-seance').addEventListener('click', reprendreSeance);
+  for (const x of document.querySelectorAll('input[name=source-pref]')) x.addEventListener('change', () => { try { localStorage.setItem('pi_intention_source', x.value); } catch { } sources.choisir(); });
   $('btn-abandonner').addEventListener('click', () => { effacerEncours(); majReprise(); });
   majReprise();
 
