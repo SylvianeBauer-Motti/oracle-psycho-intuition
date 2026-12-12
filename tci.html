@@ -78,7 +78,7 @@
 </div>
 <main>
   <h1>Studio de <em>transcommunication</em></h1>
-  <p class="doux">Des sources de bruit, de voix fragmentées et d’images où chercher des voix et des formes ; un enregistrement pour réécouter et revoir ; une écoute à l’aveugle pour comparer ce que chacun·e perçoit.</p>
+  <p class="doux">Des sources de bruit, de voix fragmentées et d’images où chercher des voix et des formes ; un enregistrement pour réécouter et revoir ; une écoute à l’aveugle pour comparer ce que chacun·e perçoit. Tout est expliqué dans l’onglet « Mode d’emploi ».</p>
 
   <div class="grille">
     <section class="carte">
@@ -111,13 +111,49 @@
 
     <aside class="carte">
       <div class="onglets" role="tablist">
-        <button type="button" data-onglet="son" class="actif">Son</button>
+        <button type="button" data-onglet="aide" class="actif">Mode d’emploi</button>
+        <button type="button" data-onglet="son" class="secondaire">Son</button>
         <button type="button" data-onglet="image" class="secondaire">Image</button>
         <button type="button" data-onglet="seance" class="secondaire">Séance</button>
         <button type="button" data-onglet="reperes" class="secondaire">Repères</button>
       </div>
 
-      <div data-panneau="son">
+      <div data-panneau="aide">
+        <div class="bloc">
+          <h2>En bref</h2>
+          <p>1. Clique sur <b>Lancer les sources</b> : le son et l’image démarrent.<br>2. Règle le son dans l’onglet « Son » et l’image dans l’onglet « Image ».<br>3. Clique sur <b>Enregistrer</b>, puis écoute et regarde.<br>4. Dès que tu entends ou vois quelque chose, appuie sur <b>J’ai entendu</b> (touche A) ou <b>J’ai vu</b> (touche V).<br>5. Arrête l’enregistrement et réécoute les moments marqués.</p>
+          <p class="aide">Le navigateur te demandera l’autorisation d’utiliser le micro et la caméra. Le studio fonctionne mieux dans Chrome ou Edge, sur ordinateur, et avec un casque.</p>
+        </div>
+        <div class="bloc">
+          <h2>Le son</h2>
+          <p><b>Bruits de fond</b> : blanc (vif), rose (plus doux) et brun (grave, comme un souffle), réglables séparément.</p>
+          <p><b>Bruit vocal</b> : un chuchotement sans mots, filtré sur les fréquences de la voix, qui change de voyelle plusieurs fois par seconde selon le hasard. C’est la matière qui se prête le mieux à l’écoute de voix.</p>
+          <p><b>Voix fragmentée</b> : des syllabes synthétiques tirées au hasard. Le <b>débit</b> règle leur rapidité.</p>
+          <p><b>Mots tirés au hasard</b> : le générateur choisit un mot dans un dictionnaire français, à intervalles réguliers. Il s’affiche sur l’image (et s’enregistre avec elle) ; il peut aussi être prononcé par la voix de l’appareil, qui, elle, n’est pas enregistrée.</p>
+          <p><b>Micro</b> : il capte la pièce pendant que les sources jouent, sans renvoyer le son dans les haut-parleurs. Tu peux aussi couper toutes les sources et n’enregistrer que le silence de la pièce.</p>
+        </div>
+        <div class="bloc">
+          <h2>L’image</h2>
+          <p><b>Neige</b> : le bruit d’un téléviseur, en couleurs ou dans la teinte choisie. <b>Nuées</b> : de la brume ou de la fumée en mouvement. <b>Rétroaction</b> : l’image se reprend elle-même en boucle, dans l’esprit de Klaus Schreiber ; avec la caméra, l’image de la pièce s’y mêle. <b>Caméra seule</b> : l’image de la caméra, avec les filtres.</p>
+          <p><b>Teinte</b>, <b>grain</b> et <b>vitesse</b> changent l’ambiance. <b>Contraste</b>, <b>luminosité</b>, <b>flou</b> et <b>négatif</b> aident à faire ressortir des formes.</p>
+          <p><b>Capturer l’image</b> (touche C) range l’image du moment dans la galerie de l’onglet « Image », d’où tu peux l’agrandir et la télécharger.</p>
+        </div>
+        <div class="bloc">
+          <h2>L’enregistrement et la réécoute</h2>
+          <p>L’enregistrement filme l’image avec le son, micro compris. Les repères « entendu », « vu », les mots et les captures s’inscrivent dans le <b>journal</b> (onglet « Séance »), avec leur moment exact ; il s’exporte en tableur.</p>
+          <p>Après l’enregistrement, tu peux : ralentir jusqu’à × 0,25, avancer image par image, garder seulement la <b>bande de la voix</b>, écouter les 5 dernières secondes <b>à l’envers</b>, faire tourner 4 secondes <b>en boucle</b>, revenir à un moment en cliquant sur une ligne du journal, et <b>télécharger</b> la vidéo. Les filtres d’image s’appliquent aussi à la vidéo enregistrée.</p>
+        </div>
+        <div class="bloc">
+          <h2>L’écoute à l’aveugle</h2>
+          <p>Sur chaque repère « entendu » du journal, un bouton <b>Écoute à l’aveugle</b> fait écouter l’extrait. Chacun·e note ce qu’il ou elle entend, valide sans le montrer, et passe l’écran à la personne suivante. On révèle ensuite toutes les réponses d’un coup : des perceptions proches, obtenues sans concertation, sont les plus parlantes.</p>
+        </div>
+        <div class="bloc">
+          <h2>Le hasard</h2>
+          <p>Les voyelles, les syllabes, les mots et le mouvement des images sont tirés par le générateur quantique de l’ANU si un code d’accès est entré dans l’onglet « Séance » (le même que pour l’Atelier d’intention), sinon par le hasard de l’ordinateur. Une requête au générateur quantique alimente plusieurs minutes de séance.</p>
+        </div>
+      </div>
+
+      <div data-panneau="son" hidden>
         <div class="bloc">
           <h2>Bruits de fond</h2>
           <div class="reglage"><label>Bruit blanc <span id="v-blanc">0</span></label><input type="range" id="blanc" min="0" max="100" value="0"></div>
@@ -159,7 +195,7 @@
         <div class="bloc">
           <div class="reglage"><label>Grain <span id="v-grain">2</span></label><input type="range" id="grain" min="1" max="12" value="2"></div>
           <div class="reglage"><label>Vitesse <span id="v-vitesse-img">50</span></label><input type="range" id="vitesse-img" min="1" max="100" value="50"></div>
-          <div class="reglage"><label>Teinte</label><select id="teinte"><option value="gris">Gris</option><option value="sepia">Sépia</option><option value="bleu">Bleu nuit</option><option value="vert">Vert</option></select></div>
+          <div class="reglage"><label>Teinte</label><select id="teinte"><option value="couleurs" selected>Couleurs vives</option><option value="aurore">Aurore</option><option value="couchant">Coucher de soleil</option><option value="ocean">Océan</option><option value="arc">Arc-en-ciel</option><option value="gris">Gris</option><option value="sepia">Sépia</option></select></div>
         </div>
         <div class="bloc">
           <h2>Filtres pour révéler des formes</h2>
@@ -357,7 +393,25 @@
   const bas = document.createElement('canvas'), gb = bas.getContext('2d');
   const prec = document.createElement('canvas'), gp = prec.getContext('2d');
   let video = null, graine = 1, derive = [0.3, 0.1], nuageT = 0;
-  const TEINTES = { gris: [1, 1, 1], sepia: [1.08, .92, .72], bleu: [.7, .85, 1.15], vert: [.75, 1.1, .8] };
+  // Palettes : chaque niveau de gris (0-255) devient une couleur ; « couleurs vives » fait tourner les teintes.
+  const DEGRADES = {
+    aurore: ['#070b26', '#16507a', '#2fd1a0', '#b98cff', '#ffe6ff'], couchant: ['#12061e', '#6a1b5a', '#e2506b', '#ffa64d', '#fff1b3'],
+    ocean: ['#020a1c', '#0e4a7a', '#22a6c9', '#7ff0e6', '#f0fffd'], gris: ['#000000', '#ffffff'], sepia: ['#140c05', '#8a6a44', '#f5e6c8'],
+  };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  function lut(nom, decalage) {
+    const t = new Uint8Array(768);
+    for (let i = 0; i < 256; i++) {
+      let c;
+      if (nom === 'couleurs' || nom === 'arc') { const hue = ((nom === 'arc' ? i / 255 * 300 : i / 255 * 220 + 200) + decalage) % 360, l = nom === 'arc' ? .5 : Math.min(.62, .08 + i / 255 * .6); c = hsl(hue / 360, .85, l); }
+      else { const st = DEGRADES[nom].map(hex), k = i / 255 * (st.length - 1), a = Math.floor(k), f = k - a, b = Math.min(st.length - 1, a + 1); c = [0, 1, 2].map((j) => st[a][j] * (1 - f) + st[b][j] * f); }
+      t[i * 3] = c[0]; t[i * 3 + 1] = c[1]; t[i * 3 + 2] = c[2];
+    }
+    return t;
+  }
+  function hsl(h, s2, l) { const q = l < .5 ? l * (1 + s2) : l + s2 - l * s2, p = 2 * l - q, f = (t) => { t = (t + 1) % 1; return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; }
+  let lutNom = '', lutT = 0, LUT = null;
+  function palette(ts) { const nom = $('teinte').value, dec = nom === 'couleurs' || nom === 'arc' ? Math.floor(ts / 60) % 360 : 0; if (nom !== lutNom || dec !== lutT) { LUT = lut(nom, dec); lutNom = nom; lutT = dec; } return LUT; }
   async function activerCamera() {
     try {
       const flux = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 360 } });
@@ -382,7 +436,7 @@
   function dessiner(ts) {
     requestAnimationFrame(dessiner);
     const mode = document.querySelector('input[name=visuel]:checked').value, vitesse = +$('vitesse-img').value / 100;
-    const W = ecran.width, Hh = ecran.height, grain = +$('grain').value, tint = TEINTES[$('teinte').value];
+    const W = ecran.width, Hh = ecran.height, grain = +$('grain').value, P = palette(ts), vives = $('teinte').value === 'couleurs';
     const dt = Math.min(.1, (ts - derniere) / 1000); derniere = ts;
     if (!actif && mode !== 'camera' && !motAffiche) { if (!dessiner.repos) { g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(247,245,255,.55)'; g.font = '28px Manrope, sans-serif'; g.textAlign = 'center'; g.fillText('Lance les sources pour commencer', W / 2, Hh / 2); dessiner.repos = true; } dessinerSpectre(); return; }
     dessiner.repos = false;
@@ -392,13 +446,15 @@
       const lw = Math.max(32, Math.round(W / (grain * 1.5))), lh = Math.round(lw * Hh / W);
       if (bas.width !== lw) { bas.width = lw; bas.height = lh; }
       if (Math.random() < .25 + vitesse * .75) { const img = gb.createImageData(lw, lh), d = img.data, r = xorshift((graine ^ (ts * 1000)) >>> 0 || 7);
-        for (let i = 0; i < d.length; i += 4) { const v = r() * 255; d[i] = v * tint[0]; d[i + 1] = v * tint[1]; d[i + 2] = v * tint[2]; d[i + 3] = 255; } gb.putImageData(img, 0, 0); }
+        if (vives) for (let i = 0; i < d.length; i += 4) { d[i] = r() * 255; d[i + 1] = r() * 255; d[i + 2] = r() * 255; d[i + 3] = 255; } // neige couleur, comme un téléviseur couleur
+        else for (let i = 0; i < d.length; i += 4) { const v = (r() * 255) | 0; d[i] = P[v * 3]; d[i + 1] = P[v * 3 + 1]; d[i + 2] = P[v * 3 + 2]; d[i + 3] = 255; }
+        gb.putImageData(img, 0, 0); }
       if (mode === 'retro') retro(W, Hh, bas); else { g.imageSmoothingEnabled = grain > 6; g.drawImage(bas, 0, 0, W, Hh); }
     } else if (mode === 'nuees') {
       const lw = 160, lh = 90; if (bas.width !== lw) { bas.width = lw; bas.height = lh; }
       nuageT += dt * (.15 + vitesse * .9); const img = gb.createImageData(lw, lh), d = img.data, ox = derive[0] * nuageT * 4, oy = derive[1] * nuageT * 4, ech = .02 + grain * .006;
       for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) { let v = 0, a = .5, f = 1; for (let o = 0; o < 4; o++) { v += a * vbruit((x * ech * f) + ox * f + nuageT * .3 * o, (y * ech * f) + oy * f - nuageT * .2 * o); a *= .5; f *= 2.03; }
-        v = Math.max(0, Math.min(1, (v - .25) * 1.6)) * 255; const i = (y * lw + x) * 4; d[i] = v * tint[0]; d[i + 1] = v * tint[1]; d[i + 2] = v * tint[2]; d[i + 3] = 255; }
+        v = (Math.max(0, Math.min(1, (v - .25) * 1.6)) * 255) | 0; const i = (y * lw + x) * 4; d[i] = P[v * 3]; d[i + 1] = P[v * 3 + 1]; d[i + 2] = P[v * 3 + 2]; d[i + 3] = 255; }
       gb.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(bas, 0, 0, W, Hh);
     } else if (mode === 'retro') { retro(W, Hh, video); }
     else if (mode === 'camera') { if (video) g.drawImage(video, 0, 0, W, Hh); else { g.filter = 'none'; g.fillStyle = '#000'; g.fillRect(0, 0, W, Hh); g.fillStyle = 'rgba(247,245,255,.6)'; g.font = '28px Manrope, sans-serif'; g.textAlign = 'center'; g.fillText('Active la caméra dans l’onglet « Image »', W / 2, Hh / 2); } }
@@ -411,7 +467,7 @@
     if (prec.width !== W) { prec.width = W; prec.height = Hh; }
     gp.drawImage(ecran, 0, 0);
     const vitesse = +$('vitesse-img').value / 100;
-    g.save(); g.filter = 'none'; g.translate(W / 2, Hh / 2); g.rotate((.004 + vitesse * .012) * (derive[0] >= 0 ? 1 : -1)); g.scale(1.01 + vitesse * .02, 1.01 + vitesse * .02); g.globalAlpha = .9; g.drawImage(prec, -W / 2, -Hh / 2); g.restore();
+    g.save(); g.filter = 'none'; g.translate(W / 2, Hh / 2); g.rotate((.004 + vitesse * .012) * (derive[0] >= 0 ? 1 : -1)); g.scale(1.01 + vitesse * .02, 1.01 + vitesse * .02); g.globalAlpha = .9; if (!['gris', 'sepia'].includes($('teinte').value)) g.filter = 'hue-rotate(7deg) saturate(1.08)'; g.drawImage(prec, -W / 2, -Hh / 2); g.restore();
     g.globalAlpha = .18 + (1 - vitesse) * .1; g.imageSmoothingEnabled = true; g.drawImage(source, 0, 0, W, Hh); g.globalAlpha = 1;
   }
   const spectre = $('spectre'), gs = spectre.getContext('2d'); let freq = null;
