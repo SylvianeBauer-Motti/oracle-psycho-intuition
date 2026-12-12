@@ -88,6 +88,7 @@
         <button id="b-sources" type="button">Lancer les sources</button>
         <label class="choix" title="Sons générés (bruits, voix, consonnes)"><input type="checkbox" id="avec-son" checked> Son</label>
         <label class="choix" title="Images générées ou caméra"><input type="checkbox" id="avec-image" checked> Image</label>
+        <label class="choix" title="L’enregistrement démarre avec les sources et un bilan s’affiche à l’arrêt"><input type="checkbox" id="auto-enreg" checked> Enregistrer d’office</label>
         <button id="b-rec" class="rec" type="button" disabled>● Enregistrer</button>
         <button id="b-entendu" class="secondaire" type="button" disabled title="Touche A">J’ai entendu <kbd>A</kbd></button>
         <button id="b-vu" class="secondaire" type="button" disabled title="Touche V">J’ai vu <kbd>V</kbd></button>
@@ -132,6 +133,8 @@
           <p><b>Chuchotement sans mots</b> : un souffle filtré sur les fréquences de la voix, qui change de voyelle plusieurs fois par seconde selon le hasard. Il est coupé au départ ; à monter doucement si tu veux une matière proche du chuchotement. Il ne dépend pas des menus de voix.</p>
           <p><b>Voix fragmentée</b> : des syllabes synthétiques tirées au hasard. Le <b>débit</b> règle leur rapidité.</p>
           <p><b>Mots tirés au hasard</b> : le générateur choisit un mot dans un dictionnaire français, à intervalles réguliers. Il s’affiche sur l’image (et s’enregistre avec elle) ; il peut aussi être prononcé par la voix de l’appareil, qui, elle, n’est pas enregistrée.</p>
+          <p>Deux dictionnaires au choix. Le <b>large</b> (par défaut) contient les 10 000 mots français les plus courants, tous thèmes confondus, hors mots grammaticaux, ainsi que les 26 lettres de l’alphabet (une initiale peut évoquer un prénom). Le <b>thématique</b>, à la manière de l’Ovilus, ne contient que 330 mots choisis pour leur lien avec les messages : famille, émotions, lieux, prénoms, « aide », « attends », « mourir »… Avec lui, des mots qui semblent répondre arrivent très souvent par simple hasard ; c’est pourquoi le large est plus exigeant et plus convaincant.</p>
+          <p class="doux" style="font-size:13px">Liste large : fréquences FrequencyWords (Hermit Dave, d’après OpenSubtitles, CC BY-SA 4.0), filtrées par le dictionnaire an-array-of-french-words (MIT).</p>
           <p><b>Micro</b> : il capte la pièce pendant que les sources jouent, sans renvoyer le son dans les haut-parleurs. Tu peux aussi couper toutes les sources et n’enregistrer que le silence de la pièce.</p>
         </div>
         <div class="bloc">
@@ -142,6 +145,7 @@
         </div>
         <div class="bloc">
           <h2>L’enregistrement et la réécoute</h2>
+          <p>Avec <b>Enregistrer d’office</b> (coché au départ), l’enregistrement démarre dès que tu lances les sources. À l’arrêt, un <b>bilan</b> s’affiche : mots tirés, retranscriptions, repères, avec la vidéo et la trace écrite à télécharger. La trace écrite est aussi gardée dans ce navigateur, dans « Séances précédentes » (onglet « Séance ») ; la vidéo, elle, n’est conservée que si tu la télécharges.</p>
           <p>L’enregistrement filme l’image avec le son, micro compris. Les repères « entendu », « vu », les mots et les captures s’inscrivent dans le <b>journal</b> (onglet « Séance »), avec leur moment exact ; il s’exporte en tableur.</p>
           <p>Après l’enregistrement, tu peux : ralentir jusqu’à × 0,25, avancer image par image, garder seulement la <b>bande de la voix</b>, écouter les 5 dernières secondes <b>à l’envers</b>, faire tourner 4 secondes <b>en boucle</b>, revenir à un moment en cliquant sur une ligne du journal, et <b>télécharger</b> la vidéo. Les filtres d’image s’appliquent aussi à la vidéo enregistrée.</p>
         </div>
@@ -190,6 +194,8 @@
         <div class="bloc">
           <h2>Mots tirés au hasard</h2>
           <label class="choix"><input type="checkbox" id="mots"> Tirer des mots dans un dictionnaire</label>
+          <div class="reglage"><label>Dictionnaire</label><select id="dico"><option value="large" selected>Large : 10 000 mots courants et les 26 lettres</option><option value="theme">Thématique : 330 mots (famille, émotions, messages…)</option></select></div>
+          <p class="aide" id="aide-dico">Le dictionnaire large réunit les 10 000 mots français les plus fréquents, hors mots grammaticaux, et les 26 lettres de l’alphabet. Un mot qui « tombe juste » y est plus parlant, car la liste n’est pas orientée vers les messages.</p>
           <div class="reglage"><label>Un tirage toutes les <span id="v-rythme">10 s</span></label><input type="range" id="rythme" min="3" max="30" value="10"></div>
           <label class="choix"><input type="checkbox" id="mots-ecran" checked> Afficher les mots sur l’image</label>
           <label class="choix"><input type="checkbox" id="mots-voix"> Les prononcer (voix de l’appareil, non enregistrée)</label>
@@ -264,6 +270,11 @@
           <p class="aide">Mots tirés, repères « entendu » et « vu », captures. Clique sur une ligne pour y revenir dans l’enregistrement.</p>
           <div class="journal" id="journal"></div>
           <div class="transport"><button class="secondaire" id="b-exporter" type="button">Exporter le journal</button></div>
+        </div>
+        <div class="bloc">
+          <h2>Séances précédentes</h2>
+          <p class="aide">La trace écrite de chaque séance (mots, retranscriptions, repères) est gardée dans ce navigateur, jusqu’à 30 séances.</p>
+          <div class="journal" id="seances"></div>
         </div>
       </div>
 
@@ -446,7 +457,7 @@
     sel.value = avant && fr.some((v) => v.name === avant) ? avant : douce.name;
   }
   if ('speechSynthesis' in window) { listerVoix(); speechSynthesis.onvoiceschanged = listerVoix; }
-  // Mots tirés au hasard (à la manière de l'Ovilus) dans un petit dictionnaire français.
+  // Mots tirés au hasard : liste thématique (à la manière de l'Ovilus) ou dictionnaire large (mots-fr.json).
   const MOTS = ('oui non peut-être ici là-bas maintenant demain hier toujours jamais encore merci pardon bonjour adieu aide écoute regarde attends viens reste pars ' +
     'maison porte fenêtre jardin arbre fleur rivière mer montagne forêt chemin pont route ville village église école lumière ombre nuit jour soleil lune étoile ciel nuage pluie neige vent feu eau terre pierre ' +
     'mère père enfant fille fils frère sœur ami amie femme homme grand-mère grand-père bébé famille voisin chat chien oiseau cheval papillon ' +
@@ -458,12 +469,18 @@
     'Marie Jean Pierre Paul Louis Anne Jeanne Jacques Michel Claude Rose Lucie Henri Marcel Suzanne Paris Lyon ' +
     'partir revenir rester aimer pleurer rire chanter danser dormir marcher parler écrire lire chercher trouver perdre donner recevoir ouvrir fermer guérir naître vivre mourir ' +
     'doucement vite loin près haut bas dedans dehors avant après ensemble seul content fatigué tranquille calme froid chaud lourd léger ').trim().split(/\s+/);
+  let MOTS_LARGE = null;
+  async function dictionnaire() {
+    if ($('dico').value !== 'large') return MOTS;
+    if (!MOTS_LARGE) { try { MOTS_LARGE = (await (await fetch('/assets/intention/mots-fr.json')).json()).mots; } catch { return MOTS; } }
+    return MOTS_LARGE;
+  }
   let flashTimer = null, motAffiche = '', motDepuis = 0;
   async function tirageMots() {
     while (actif && $('mots').checked) {
       await new Promise((r) => setTimeout(r, (+$('rythme').value * 1000) * (.6 + Math.random() * .8)));
       if (!actif || !$('mots').checked) break;
-      const mot = MOTS[await H.entier(MOTS.length)];
+      const liste = await dictionnaire(), mot = liste[await H.entier(liste.length)];
       noter('mot', mot);
       motAffiche = $('mots-ecran').checked ? mot : ''; motDepuis = performance.now();
       if ($('mots-voix').checked && 'speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(mot); u.lang = 'fr-FR'; u.rate = .85; u.pitch = 1.05; const vx = speechSynthesis.getVoices().find((x) => x.name === $('voix-mots').value); if (vx) u.voice = vx; speechSynthesis.speak(u); }
@@ -671,12 +688,13 @@
   function demarrerEnreg() {
     const flux = new MediaStream([...ecran.captureStream(30).getVideoTracks(), ...versEnreg.stream.getAudioTracks()]);
     const type = typeVideo(); morceaux = [];
-    try { enregistreur = new MediaRecorder(flux, type ? { mimeType: type, videoBitsPerSecond: 3e6 } : undefined); } catch { alert('L’enregistrement n’est pas possible sur ce navigateur.'); return; }
+    try { enregistreur = new MediaRecorder(flux, type ? { mimeType: type, videoBitsPerSecond: 2e6 } : undefined); } catch { alert('L’enregistrement n’est pas possible sur ce navigateur.'); return; }
     enregistreur.ondataavailable = (e) => { if (e.data.size) morceaux.push(e.data); };
     enregistreur.onstop = () => {
       const blob = new Blob(morceaux, { type: enregistreur.mimeType || 'video/webm' }), url = URL.createObjectURL(blob);
       relecture.src = url; $('b-telecharger').href = url; $('b-telecharger').download = 'studio-tci.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'); dernierBlob = blob; tampAudio = null;
       $('bloc-relecture').hidden = false; $('b-rec').textContent = '● Nouvel enregistrement'; $('b-rec').classList.remove('enreg');
+      if (bilanEnAttente) { bilanEnAttente = false; bilan(); }
     };
     enregistreur.start(1000); t0Enreg = performance.now();
     $('b-rec').textContent = '■ Arrêter l’enregistrement'; $('b-rec').classList.add('enreg');
@@ -733,16 +751,54 @@
     etape(); brancher();
   }
 
+  // ---------- Bilan de fin de séance ----------
+  let debutJournal = 0, debutDate = null, bilanEnAttente = false, derniereTrace = '';
+  const CLE_SEANCES = 'pi_tci_seances';
+  function lireSeances() { try { return JSON.parse(localStorage.getItem(CLE_SEANCES) || '[]'); } catch { return []; } }
+  const NOMS = { mot: 'Mot tiré', entendu: 'Entendu', vu: 'Vu', capture: 'Capture', repere: 'Repère', transcrit: 'Retranscrit', question: 'Question' };
+  function traceTexte(entrees, date, duree) {
+    const quand = date.toLocaleDateString('fr-FR') + ' à ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const mots = entrees.filter((e) => e.type === 'mot').map((e) => e.texte), tr = entrees.filter((e) => e.type === 'transcrit');
+    const l = [`Studio de transcommunication – séance du ${quand}`, `Durée : ${fmt(duree)}`, `Hasard : ${H.code && H.etat && H.etat.ok ? 'générateur quantique de l’ANU' : 'générateur de l’ordinateur'}${$('mots').checked ? ` · dictionnaire ${$('dico').value === 'large' ? 'large (10 000 mots et 26 lettres)' : 'thématique (330 mots)'}` : ''}`, ''];
+    l.push(`Mots tirés (${mots.length}) : ${mots.join(', ') || 'aucun'}`, '');
+    l.push(`Retranscriptions (${tr.length}) :`, ...(tr.length ? tr.map((e) => `  ${fmt(e.t)}  ${e.texte}`) : ['  aucune']), '');
+    l.push('Journal complet :', ...entrees.map((e) => `  ${fmt(e.t)}${e.tv != null ? ' (enreg. ' + fmt(e.tv) + ')' : ''}  ${NOMS[e.type] || e.type}${e.texte ? ' : ' + e.texte : ''}`));
+    return l.join('\n');
+  }
+  function telechargerTexte(texte, nom) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'text/plain;charset=utf-8' })); a.download = nom; a.click(); }
+  const nomFichier = (d) => { const z = (n) => String(n).padStart(2, '0'); return `seance-tci-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}`; };
+  function bilan() {
+    const entrees = journal.slice(debutJournal), date = debutDate || new Date(), duree = (Date.now() - date.getTime()) / 1000;
+    derniereTrace = traceTexte(entrees, date, duree);
+    if (entrees.length || duree > 5) { const liste = lireSeances(); liste.unshift({ date: date.toISOString(), duree, trace: derniereTrace, nb: entrees.length }); try { localStorage.setItem(CLE_SEANCES, JSON.stringify(liste.slice(0, 30))); } catch { } majSeances(); }
+    const mots = entrees.filter((e) => e.type === 'mot').map((e) => e.texte), tr = entrees.filter((e) => e.type === 'transcrit'), rep = entrees.filter((e) => ['entendu', 'vu', 'repere', 'question'].includes(e.type));
+    const echap = (x) => String(x).replace(/</g, '&lt;');
+    const video = dernierBlob && relecture.src ? `<a class="btn" href="${relecture.src}" download="${nomFichier(date)}.${dernierBlob.type.includes('mp4') ? 'mp4' : 'webm'}">Télécharger la vidéo</a>` : '';
+    ouvrir(`<h2>Séance terminée · ${fmt(duree)}</h2>
+      <p><b>Mots tirés (${mots.length})</b> : ${mots.length ? mots.map(echap).join(', ') : 'aucun'}</p>
+      <p><b>Retranscriptions (${tr.length})</b></p>${tr.length ? '<div class="journal">' + tr.map((e) => `<div><b>${fmt(e.t)}</b> · ${echap(e.texte)}</div>`).join('') + '</div>' : '<p class="doux">aucune</p>'}
+      <p><b>Repères (${rep.length})</b> : ${rep.length ? rep.map((e) => fmt(e.t) + ' ' + NOMS[e.type].toLowerCase()).join(', ') : 'aucun'}</p>
+      <p class="doux">La trace écrite est gardée dans « Séances précédentes ». ${video ? 'La vidéo reste réécoutable ici tant que la page est ouverte ; télécharge-la pour la garder.' : ''}</p>
+      <div class="transport">${video}<button class="secondaire" id="bilan-trace" type="button">Télécharger la trace écrite</button><button class="secondaire" data-fermer type="button">Fermer</button></div>`);
+    $('bilan-trace').addEventListener('click', () => telechargerTexte(derniereTrace, nomFichier(date) + '.txt'));
+  }
+  function majSeances() {
+    const liste = lireSeances(), el = $('seances'); el.innerHTML = liste.length ? '' : '<p class="doux">Aucune séance gardée pour l’instant.</p>';
+    liste.forEach((x, i) => { const d = new Date(x.date), div = document.createElement('div'); div.innerHTML = `<b>${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b> · ${fmt(x.duree)} · ${x.nb} ligne${x.nb > 1 ? 's' : ''}`; div.title = 'Télécharger la trace écrite'; div.addEventListener('click', () => telechargerTexte(x.trace, nomFichier(d) + '.txt')); el.appendChild(div); });
+  }
+  majSeances();
+
   // ---------- Commandes ----------
   async function lancer() {
     initAudio(); await ctx.resume();
     if (!actif) {
-      actif = true; t0Seance = t0Seance || performance.now(); fragments(); syllabesAppareil(); hasardImage(); if ($('mots').checked) tirageMots();
+      actif = true; t0Seance = t0Seance || performance.now(); debutJournal = journal.length; debutDate = new Date(); fragments(); syllabesAppareil(); hasardImage(); if ($('mots').checked) tirageMots();
       $('b-sources').textContent = 'Arrêter les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu', 'b-question']) $(id).disabled = false; phaseDepuis = performance.now();
       chronoTimer = setInterval(() => { $('chrono').textContent = fmt(tEnreg() ?? tSeance()); }, 250);
       maitre.gain.setTargetAtTime(.9, ctx.currentTime, .3);
+      if ($('auto-enreg').checked && !(enregistreur && enregistreur.state === 'recording')) demarrerEnreg();
     } else {
-      actif = false; arreterEnreg(); maitre.gain.setTargetAtTime(0, ctx.currentTime, .2);
+      actif = false; if (enregistreur && enregistreur.state === 'recording') bilanEnAttente = true; else setTimeout(bilan, 0); arreterEnreg(); maitre.gain.setTargetAtTime(0, ctx.currentTime, .2);
       for (const b of [sources.murmure, sources.voix]) b.sortie.gain.setTargetAtTime(0, ctx.currentTime, .05);
       $('b-sources').textContent = 'Relancer les sources'; for (const id of ['b-rec', 'b-entendu', 'b-vu', 'b-question']) $(id).disabled = true; clearInterval(chronoTimer); if (transcrit) phases[phase].duree += (performance.now() - phaseDepuis) / 1000;
     }
