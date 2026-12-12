@@ -312,7 +312,7 @@
     // Vérifie que le générateur répond (au début d'une séance, ou après « Réessayer »).
     async testerAnu() { try { await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
     async verifierAnu() {
-      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.plafond = !!j.plafond; this.etatCode = j.code; } catch { this.anuPrete = false; this.etatCode = null; }
+      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.plafond = !!j.plafond; this.etatCode = j.code; this.resteMois = j.resteMois ?? null; this.quotaMois = j.quotaMois ?? null; } catch { this.anuPrete = false; this.etatCode = null; }
       this.choisir(); majCode();
     },
     async remplirAnu() {
@@ -323,6 +323,7 @@
         if (r.status === 429 && j.error === 'plafond') { this.plafond = true; this.anuPrete = false; this.raison = 'plafond'; throw new Error('plafond'); }
         if (!r.ok) { this.raison = j.error === 'code' ? j.raison : 'service'; throw new Error('anu ' + r.status); }
         this.raison = ''; if (this.etatCode && j.reste != null) { this.etatCode.reste = j.reste; majCode(); }
+        if (j.resteMois != null) { this.resteMois = j.resteMois; this.quotaMois = j.quotaMois ?? this.quotaMois; majPastille(); }
         for (const c of j.hex || '') { const v = parseInt(c, 16); this.anuTampon.push((v >> 3) & 1, (v >> 2) & 1, (v >> 1) & 1, v & 1); }
       })().finally(() => { this.anuEnCours = null; });
       return this.anuEnCours;
@@ -359,12 +360,14 @@
     const p = $('source-pastille'), panne = sources.actuelle === 'anu' && sources.anuPanne;
     p.textContent = panne ? 'Quantique indisponible' : sources.forceOrdi && sources.anuPrete ? 'Hasard de l’ordinateur (ANU en panne)' : sources.nom();
     p.title = sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU' : 'Source du hasard utilisée';
+    // décompte du mois, visible seulement avec un code personnel : « reste 23/100 »
+    if (!panne && sources.resteMois != null && sources.actuelle === 'anu') { p.textContent = `Générateur quantique (ANU) : reste ${sources.resteMois}/${sources.quotaMois || 100}`; p.title = `Il reste ${sources.resteMois} séance${sources.resteMois > 1 ? 's' : ''} quantique${sources.resteMois > 1 ? 's' : ''} ce mois-ci sur ${sources.quotaMois || 100}. Nombres fournis par le générateur quantique de l’ANU.`; }
     p.classList.toggle('quantique', sources.actuelle !== 'ordi' && !panne); p.classList.toggle('panne', panne || (sources.forceOrdi && sources.anuPrete));
     $('source-explication').textContent = sources.actuelle === 'ordi'
       ? 'Version découverte : le hasard vient de l’ordinateur (générateur cryptographique, non quantique). Avec un code d’accès (stages, formations), l’Atelier utilise le générateur quantique de l’ANU. Un générateur USB branché passe en priorité.'
       : sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU (Université nationale australienne), à partir des fluctuations du vide quantique, demandés en une seule fois au début de la séance. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
   }
-  const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé tous ses essais.' };
+  const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé toutes ses séances.', reserve: 'Le générateur quantique est réservé pour le moment.' };
   function majCode() {
     const e = sources.etatCode, el = $('code-etat'); el.className = 'doux';
     if (!sources.code) { el.textContent = ''; return; }

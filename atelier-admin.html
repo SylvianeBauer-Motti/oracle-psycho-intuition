@@ -54,11 +54,18 @@
     </section>
 
     <section>
+      <h2>Qui peut utiliser le générateur quantique ?</h2>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="reserve" style="width:auto"> Le réserver à mes codes personnels</label>
+      <p class="doux" id="reserve-texte"></p>
+    </section>
+
+    <section>
       <h2>Nouveau code</h2>
       <div class="ligne">
         <div><label for="label">Pour qui, pour quoi</label><input id="label" placeholder="Stage de mars à Lyon"></div>
         <div><label for="code">Code (facultatif)</label><input id="code" placeholder="Créé automatiquement"></div>
         <div><label for="expire">Valable jusqu’au (facultatif)</label><input type="date" id="expire"></div>
+        <div><label style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" id="perso" style="width:auto"> Code personnel (pour moi)</label></div>
         <div><label for="max">Nombre de séances (facultatif)</label><input type="number" id="max" min="1" step="1" placeholder="Illimité"></div>
       </div>
       <button type="button" id="creer">Créer le code</button>
@@ -89,11 +96,13 @@
     const plafond = j.plafond || 100;
     $('jauge').style.width = Math.min(100, 100 * j.mois / plafond) + '%';
     $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} sur <b>${plafond}</b> ce mois-ci (quota de l’offre gratuite de l’ANU), soit environ ${Math.max(0, plafond - j.mois)} séance${plafond - j.mois > 1 ? 's' : ''} quantique${plafond - j.mois > 1 ? 's' : ''} encore possible${plafond - j.mois > 1 ? 's' : ''}.` + (j.mois >= plafond ? ' <span class="erreur">Plafond atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.</span>' : '') + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
+    $('reserve').checked = j.reserve !== false;
+    $('reserve-texte').textContent = j.reserve !== false ? 'Seuls les codes marqués « personnel » utilisent l’ANU ; les autres codes, et tout le monde sans code, ont le hasard de l’ordinateur. Avec ton code, le nombre de séances restantes du mois s’affiche en haut de l’Atelier.' : 'Tous les codes actifs peuvent utiliser l’ANU, dans la limite du quota du mois.';
     const aujourdhui = new Date().toISOString().slice(0, 10);
     $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Séances</th><th></th></tr>' + j.codes.map((c) => {
       const fini = !c.actif || (c.expire && aujourdhui > c.expire) || (c.max && c.utilises >= c.max);
-      return `<tr class="${fini ? 'off' : ''}"><td><code>${esc(c.code)}</code>${c.actif ? '' : '<br><small>désactivé</small>'}</td><td>${esc(c.label) || '—'}</td><td>${c.expire ? 'jusqu’au ' + date(c.expire) : 'sans limite'}</td><td>${c.utilises}${c.max ? ' / ' + c.max : ''}</td>
-        <td><div class="actions"><button class="petit" data-basculer="${esc(c.code)}" data-actif="${c.actif ? '0' : '1'}">${c.actif ? 'Désactiver' : 'Réactiver'}</button><button class="petit danger" data-supprimer="${esc(c.code)}">Supprimer</button></div></td></tr>`;
+      return `<tr class="${fini ? 'off' : ''}"><td><code>${esc(c.code)}</code>${c.perso ? '<br><small>personnel</small>' : ''}${c.actif ? '' : '<br><small>désactivé</small>'}</td><td>${esc(c.label) || '—'}</td><td>${c.expire ? 'jusqu’au ' + date(c.expire) : 'sans limite'}</td><td>${c.utilises}${c.max ? ' / ' + c.max : ''}</td>
+        <td><div class="actions"><button class="petit" data-perso="${esc(c.code)}" data-valeur="${c.perso ? '0' : '1'}">${c.perso ? 'Retirer « personnel »' : 'Rendre personnel'}</button><button class="petit" data-basculer="${esc(c.code)}" data-actif="${c.actif ? '0' : '1'}">${c.actif ? 'Désactiver' : 'Réactiver'}</button><button class="petit danger" data-supprimer="${esc(c.code)}">Supprimer</button></div></td></tr>`;
     }).join('') + '</table>' : '<p class="doux">Aucun code pour l’instant.</p>';
   }
   async function entrer() {
@@ -105,16 +114,18 @@
   $('mdp').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrer(); });
   $('creer').addEventListener('click', async () => {
     $('erreur-creer').textContent = '';
-    try { afficher(await appel({ action: 'creer', label: $('label').value, code: $('code').value, expire: $('expire').value, max: $('max').value })); for (const id of ['label', 'code', 'expire', 'max']) $(id).value = ''; }
+    try { afficher(await appel({ action: 'creer', label: $('label').value, code: $('code').value, expire: $('expire').value, max: $('max').value, perso: $('perso').checked })); for (const id of ['label', 'code', 'expire', 'max']) $(id).value = ''; $('perso').checked = false; }
     catch (e) { $('erreur-creer').textContent = e.message; }
   });
   $('liste').addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     try {
       if (b.dataset.basculer) afficher(await appel({ action: 'basculer', code: b.dataset.basculer, actif: b.dataset.actif === '1' }));
+      if (b.dataset.perso) afficher(await appel({ action: 'perso', code: b.dataset.perso, perso: b.dataset.valeur === '1' }));
       if (b.dataset.supprimer && confirm(`Supprimer le code ${b.dataset.supprimer} ?`)) afficher(await appel({ action: 'supprimer', code: b.dataset.supprimer }));
     } catch (err) { alert(err.message); }
   });
+  $('reserve').addEventListener('change', async () => { try { afficher(await appel({ action: 'reserve', valeur: $('reserve').checked })); } catch (err) { alert(err.message); } });
   if (mdp) entrer();
 })();
 </script>

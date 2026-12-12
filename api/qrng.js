@@ -16,13 +16,14 @@ module.exports = async function handler(req, res) {
   const key = process.env.ANU_QRNG_KEY;
   const code = req.query.code;
   if (req.query.check) {
-    const etat = code ? atelier.etat(await atelier.lireCode(code)) : null;
-    const plafond = (await atelier.requetesDuMois()) >= atelier.plafond();
-    return res.status(200).json({ ready: Boolean(key) && !plafond, plafond, code: etat });
+    const etat = code ? atelier.etat(await atelier.lireCode(code), await atelier.reserve()) : null;
+    const mois = await atelier.requetesDuMois(), plafond = mois >= atelier.plafond();
+    // le décompte du mois n'est donné qu'aux codes personnels
+    return res.status(200).json({ ready: Boolean(key) && !plafond, plafond, code: etat, resteMois: etat && etat.perso ? Math.max(0, atelier.plafond() - mois) : undefined, quotaMois: etat && etat.perso ? atelier.plafond() : undefined });
   }
   if (!key) return res.status(503).json({ error: 'no_key' });
   const rec = await atelier.lireCode(code);
-  const etat = atelier.etat(rec);
+  const etat = atelier.etat(rec, await atelier.reserve());
   if (!etat.ok) return res.status(403).json({ error: 'code', raison: etat.raison });
   if ((await atelier.requetesDuMois()) >= atelier.plafond()) return res.status(429).json({ error: 'plafond' });
   const demander = async (params) => {
@@ -45,7 +46,8 @@ module.exports = async function handler(req, res) {
     if (!hex && rep.statut === 429) { await atelier.marquerMoisPlein(); return res.status(429).json({ error: 'plafond' }); }
     if (!hex) return res.status(502).json({ error: rep.erreur || 'anu_format' });
     await atelier.compterRequete(rec);
-    return res.status(200).json({ source: 'anu', hex, bits: hex.length * 4, reste: rec.max ? rec.max - rec.utilises : null });
+    const resteMois = rec.perso ? Math.max(0, atelier.plafond() - (await atelier.requetesDuMois())) : undefined;
+    return res.status(200).json({ source: 'anu', hex, bits: hex.length * 4, reste: rec.max ? rec.max - rec.utilises : null, resteMois, quotaMois: rec.perso ? atelier.plafond() : undefined });
   } catch {
     return res.status(502).json({ error: 'anu_injoignable' });
   }

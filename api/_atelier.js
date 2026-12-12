@@ -22,13 +22,19 @@ async function lireCode(code) {
   return c ? await redis.get(PREFIX + c) : null;
 }
 
+// Réserve du générateur quantique aux codes personnels (ceux de Sylviane) : activée par défaut,
+// réglable depuis /intention-admin (clé atelier_reserve : '1' activée, '0' ouverte à tous les codes).
+async function reserve() { return (await redis.get('atelier_reserve')) !== '0'; }
+async function changerReserve(v) { await redis.set('atelier_reserve', v ? '1' : '0'); }
+
 // Indique si le code permet encore un essai quantique, et pourquoi sinon.
-function etat(rec) {
+function etat(rec, reserveActive = false) {
   if (!rec) return { ok: false, raison: 'inconnu' };
+  if (reserveActive && !rec.perso) return { ok: false, raison: 'reserve' };
   if (!rec.actif) return { ok: false, raison: 'desactive' };
   if (rec.expire && aujourdhui() > rec.expire) return { ok: false, raison: 'expire' };
   if (rec.max && rec.utilises >= rec.max) return { ok: false, raison: 'epuise' };
-  return { ok: true, label: rec.label, expire: rec.expire || null, reste: rec.max ? rec.max - rec.utilises : null };
+  return { ok: true, label: rec.label, expire: rec.expire || null, reste: rec.max ? rec.max - rec.utilises : null, perso: Boolean(rec.perso) };
 }
 
 // Une séance réussie compte pour le code ; chaque requête envoyée compte pour le mois.
@@ -55,7 +61,7 @@ async function lister() {
   return recs.filter(Boolean).sort((a, b) => (b.cree || '').localeCompare(a.cree || ''));
 }
 
-async function creer({ code, label, expire, max }) {
+async function creer({ code, label, expire, max, perso }) {
   let c = normaliser(code);
   if (!c) {
     const base = String(label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 12).replace(/-$/, '');
@@ -64,7 +70,7 @@ async function creer({ code, label, expire, max }) {
   if (await redis.get(PREFIX + c)) throw new Error('existe');
   const rec = {
     code: c, label: String(label || '').slice(0, 80), expire: /^\d{4}-\d{2}-\d{2}$/.test(expire || '') ? expire : null,
-    max: Number.isInteger(+max) && +max > 0 ? +max : null, utilises: 0, actif: true, cree: new Date().toISOString(),
+    max: Number.isInteger(+max) && +max > 0 ? +max : null, utilises: 0, actif: true, perso: Boolean(perso), cree: new Date().toISOString(),
   };
   await redis.set(PREFIX + c, rec);
   await redis.sadd(SET, c);
@@ -75,6 +81,14 @@ async function basculer(code, actif) {
   const rec = await lireCode(code);
   if (!rec) return null;
   rec.actif = Boolean(actif);
+  await redis.set(PREFIX + rec.code, rec);
+  return rec;
+}
+
+async function changerPerso(code, perso) {
+  const rec = await lireCode(code);
+  if (!rec) return null;
+  rec.perso = Boolean(perso);
   await redis.set(PREFIX + rec.code, rec);
   return rec;
 }
@@ -94,4 +108,4 @@ async function sousLimite(cle, max, secondes) {
   return n <= max;
 }
 
-module.exports = { lireCode, etat, compterRequete, compterMois, plafond, marquerMoisPlein, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };
+module.exports = { lireCode, etat, compterRequete, compterMois, plafond, marquerMoisPlein, reserve, changerReserve, changerPerso, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };
