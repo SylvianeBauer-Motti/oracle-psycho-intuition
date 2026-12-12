@@ -674,10 +674,10 @@
     indexEssai++; await lancerEssai();
   }
 
-  function bilan() {
+  function bilan(relecture = false) {
     const intentions = seance.essais.filter((e) => !e.temoin), temoins = seance.essais.filter((e) => e.temoin);
     const N = intentions.reduce((s, e) => s + e.n, 0), K = intentions.reduce((s, e) => s + e.coups, 0), Z = N ? (K - N / 2) / Math.sqrt(N / 4) : 0;
-    seance.z = Z; seance.n = N; seance.coups = K; seance.source = intentions[0]?.source || sources.actuelle;
+    seance.z = Z; seance.n = N; seance.coups = K; seance.source = seance.source || intentions[0]?.source || sources.actuelle;
     const [v, cls] = verdict(Z);
     vue.bonus = Z >= SEUIL_Z; vue.cible = progression(Z);
     $('bilan-titre').textContent = intentions.length > 1 ? `${intentions.length} essais : ${v.toLowerCase()}` : v;
@@ -686,12 +686,19 @@
     const bout = [0], bornes = []; let decal = 0; for (const e of intentions) { bornes.push(bout.length - 1); for (let i = 1; i < e.serie.length; i++) bout.push(decal + e.serie[i]); decal = bout[bout.length - 1]; }
     const series = [{ serie: bout, couleur: '#ffd98a' }]; for (const t of temoins) series.push({ serie: t.serie, couleur: '#9ff0d0' });
     courbe($('bilan-courbe'), series, bornes);
-    $('bilan-liste').innerHTML = seance.essais.map((e, i) => { const [vv, c] = verdict(e.z); return `<div class="resultat"><span>${e.temoin ? 'Témoin' : 'Essai ' + seance.essais.slice(0, i + 1).filter(x => !x.temoin).length} · ${POLES[seance.theme].find(p => p[0] === e.cible)[1].replace(/^Le /, '')}</span><span>z = ${fr(e.z, 2)} · <span class="verdict ${c}">${vv}</span></span></div>`; }).join('');
+    $('bilan-liste').innerHTML = seance.essais.map((e, i) => { const [vv, c] = verdict(e.z); return `<div class="resultat"><span>${e.temoin ? 'Témoin' : 'Essai ' + seance.essais.slice(0, i + 1).filter(x => !x.temoin).length} · ${POLES[seance.theme].find(p => p[0] === e.cible)[1].replace(/^Le /, '')}</span><span>z = ${fr(e.z, 2)} · <span class="verdict ${c}">${vv}</span></span></div><p class="doux" style="font-size:13px;margin:-2px 0 8px">${phraseHasard(e.z)}</p>`; }).join('');
     $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + ({ ordi: ' Source : hasard de l’ordinateur (non quantique).', anu: ' Nombres fournis par le générateur quantique de l’ANU.', mixte: ' Source : générateur quantique de l’ANU, puis hasard de l’ordinateur après une interruption.', usb: ' Source : générateur USB.' }[seance.essais.some(e => e.source === 'mixte') ? 'mixte' : seance.source] || '');
     if (seance.arretee) $('bilan-note').textContent += ' Séance arrêtée avant la fin : seuls les essais terminés sont comptés.';
+    if (relecture) { montrer('bilan'); return; }
     effacerEncours(); enregistrer(seance);
     montrer('bilan'); son.arreter();
     if (Z >= SEUIL_Z) son.carillon();
+  }
+  // revoir le bilan complet d'une séance du journal
+  function revoirBilan(date) {
+    const s = lireJournal().find((x) => x.date === date); if (!s) return;
+    seance = JSON.parse(JSON.stringify(s)); if (!reglages) reglages = { mode: s.mode, theme: s.theme };
+    bilan(true);
   }
 
   // ---------- Courbe : écart cumulé et limites du hasard ----------
@@ -788,7 +795,7 @@
       x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; for (const s of [1, -1]) { x.beginPath(); for (let i = 0; i <= 60; i++) { const k = N * i / 60; const X = px(k), Y = py(s * SEUIL_Z * Math.sqrt(k / 4)); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } x.setLineDash([]);
       x.strokeStyle = '#ffd98a'; x.lineWidth = 4; x.beginPath(); x.moveTo(px(0), py(0)); nEssais.forEach((k, i) => x.lineTo(px(k), py(cumul[i + 1]))); x.stroke(); }
     afficherHyp(j);
-    $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ mandala: 'Mandala', jardin: 'Jardin', herisson: 'Harry le hérisson' }[s.theme] || s.theme}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td></tr>`; }).join('') + '</table>' : '';
+    $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th><th></th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr data-date="${s.date}" style="cursor:pointer" title="Revoir le bilan de cette séance"><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ mandala: 'Mandala', jardin: 'Jardin', herisson: 'Harry le hérisson' }[s.theme] || s.theme}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td><td style="color:var(--lavande)">Bilan ›</td></tr>`; }).join('') + '</table>' : '';
     montrer('journal');
   }
   function exporter() {
@@ -870,8 +877,9 @@
     if (document.hidden || !signatureDepart || !$('maj').hidden) return;
     try {
       const x = await signature(); if (!x || x === signatureDepart) return;
-      const enSeance = $('hud').classList.contains('actif') || $('pause').classList.contains('actif');
-      if (!enSeance) { location.reload(); return; }
+      // rechargement automatique seulement sur l'accueil, jamais pendant une lecture (bilan, journal…)
+      const surAccueil = $('accueil').classList.contains('actif');
+      if (surAccueil && !lireEncours()) { location.reload(); return; }
       $('maj-texte').textContent = lireEncours() ? 'Une nouvelle version de l’Atelier est disponible. Les essais terminés seront gardés.' : 'Une nouvelle version de l’Atelier est disponible.'; $('maj').hidden = false;
     } catch { }
   }
@@ -887,6 +895,7 @@
   $('btn-apropos').addEventListener('click', () => { retourVers = 'accueil'; montrer('apropos'); });
   for (const b of document.querySelectorAll('[data-retour]')) b.addEventListener('click', () => montrer(retourVers));
   $('btn-export').addEventListener('click', exporter);
+  $('journal-table').addEventListener('click', (ev) => { const tr = ev.target.closest('tr[data-date]'); if (tr) revoirBilan(tr.dataset.date); });
   $('hyp-fixer').addEventListener('click', () => {
     const type = $('hyp-type').value, h = lireHyp();
     if (h && h.type !== type && !confirm('Changer d’hypothèse remet son compteur à zéro : seules les séances faites à partir de maintenant compteront. Continuer ?')) { $('hyp-type').value = h.type; return; }
