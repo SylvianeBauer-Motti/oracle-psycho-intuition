@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’Atelier d’intention — Psycho-Intuition</title>
+<meta name="description" content="Mobiliser son intention face à un générateur aléatoire : un mandala ou un jardin qui naît du hasard, et une courbe honnête pour savoir si l’on sort du hasard.">
+<meta property="og:title" content="L’Atelier d’intention">
+<meta property="og:description" content="Un mandala ou un jardin qui naît du hasard… et une courbe honnête pour savoir si l’on en sort.">
+<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png">
+<meta name="theme-color" content="#14060c">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap');
+  :root{ --ink:#14060c; --or:#e8b04b; --or-clair:#ffd98a; --corail:#ff7e6b; --rose:#ff6fb5; --turquoise:#40c9a2; --creme:#fff6ea; --verre:rgba(20,8,16,.72); --bord:rgba(255,217,138,.28); }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; background:var(--ink); color:var(--creme); font-family:'Manrope',-apple-system,sans-serif; overflow:hidden; }
+  canvas#scene{ position:fixed; inset:0; width:100vw; height:100vh; display:block; }
+  .barre{ position:fixed; top:0; left:0; right:0; display:flex; align-items:center; gap:10px; padding:12px 16px; z-index:5; pointer-events:none; }
+  .barre > *{ pointer-events:auto; }
+  .marque{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:20px; color:var(--or-clair); text-decoration:none; text-shadow:0 1px 8px rgba(0,0,0,.5); margin-right:auto; }
+  .pastille{ font-size:12px; font-weight:600; padding:6px 10px; border-radius:999px; background:var(--verre); border:1px solid var(--bord); color:var(--creme); backdrop-filter:blur(6px); white-space:nowrap; }
+  .pastille.quantique{ border-color:rgba(64,201,162,.7); color:#bff5e3; }
+  button{ font:inherit; cursor:pointer; }
+  .icone{ width:38px; height:38px; border-radius:50%; border:1px solid var(--bord); background:var(--verre); color:var(--creme); font-size:16px; display:grid; place-items:center; backdrop-filter:blur(6px); }
+  .icone:focus-visible, .btn:focus-visible, .choix input:focus-visible + span{ outline:2px solid var(--or-clair); outline-offset:2px; }
+  .panneau{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:72px 16px 24px; z-index:4; overflow-y:auto; }
+  .panneau.actif{ display:flex; }
+  .carte{ width:min(640px,100%); background:var(--verre); border:1px solid var(--bord); border-radius:22px; padding:26px 24px; backdrop-filter:blur(10px); box-shadow:0 20px 60px -20px rgba(0,0,0,.7); margin:auto; }
+  .kicker{ font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--or); font-weight:700; margin:0 0 6px; }
+  h1,h2{ font-family:'Cormorant Garamond',serif; font-weight:700; line-height:1.05; margin:0 0 10px; }
+  h1{ font-size:clamp(34px,7vw,52px); } h2{ font-size:clamp(26px,5vw,36px); }
+  h1 em{ color:var(--corail); font-weight:600; }
+  p{ line-height:1.55; margin:0 0 12px; }
+  .doux{ color:rgba(255,246,234,.75); font-size:14px; }
+  .grille{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin:16px 0; }
+  fieldset{ border:1px solid var(--bord); border-radius:14px; padding:10px 12px 12px; margin:0; }
+  legend{ font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--or-clair); padding:0 6px; }
+  .choix{ display:flex; align-items:center; gap:8px; margin:6px 0; font-size:15px; cursor:pointer; }
+  .choix input{ accent-color:var(--or); width:17px; height:17px; }
+  select{ font:inherit; background:#2a1420; color:var(--creme); border:1px solid var(--bord); border-radius:8px; padding:6px 8px; width:100%; }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px; padding:13px 22px; font-weight:700; font-size:16px; background:linear-gradient(135deg,var(--or-clair),var(--or) 55%,var(--corail)); color:#2a0f12; box-shadow:0 8px 24px -8px rgba(232,176,75,.7); }
+  .btn.secondaire{ background:transparent; color:var(--creme); border:1px solid var(--bord); box-shadow:none; font-weight:600; }
+  .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .lien{ background:none; border:0; color:var(--or-clair); text-decoration:underline; padding:0; font-size:14px; }
+  /* Pendant la séance */
+  #hud{ position:fixed; left:0; right:0; bottom:0; display:none; flex-direction:column; align-items:center; padding:70px 16px calc(22px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none; text-align:center; background:linear-gradient(180deg, rgba(12,4,10,0), rgba(12,4,10,.62) 55%); }
+  #hud.actif{ display:flex; }
+  #consigne{ font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(26px,5vw,46px); text-shadow:0 2px 18px rgba(0,0,0,.65); margin:0 0 6px; }
+  #sous{ font-size:clamp(14px,2.2vw,18px); text-shadow:0 1px 10px rgba(0,0,0,.7); margin:0 0 12px; opacity:.92; }
+  .jauge{ width:min(520px,90vw); height:6px; border-radius:6px; background:rgba(255,255,255,.18); overflow:hidden; }
+  .jauge > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--or-clair),var(--corail)); }
+  #chiffres{ margin-top:10px; font-size:13px; font-variant-numeric:tabular-nums; background:var(--verre); border:1px solid var(--bord); border-radius:999px; padding:5px 12px; display:none; }
+  #souffle{ position:fixed; left:50%; top:50%; width:140px; height:140px; margin:-70px 0 0 -70px; border-radius:50%; border:2px solid rgba(255,217,138,.75); box-shadow:0 0 40px rgba(255,217,138,.35) inset, 0 0 30px rgba(255,217,138,.25); display:none; z-index:3; pointer-events:none; transition:transform 4s ease-in-out; }
+  #souffle.actif{ display:block; }
+  #annonce{ position:fixed; left:50%; top:22%; transform:translateX(-50%); z-index:4; display:none; text-align:center; pointer-events:none; }
+  #annonce.actif{ display:block; animation:apparait .8s ease both; }
+  #annonce b{ display:block; font-family:'Cormorant Garamond',serif; font-size:clamp(30px,6vw,56px); color:var(--or-clair); text-shadow:0 2px 20px rgba(0,0,0,.7); }
+  #annonce span{ font-size:14px; letter-spacing:.14em; text-transform:uppercase; text-shadow:0 1px 10px rgba(0,0,0,.8); }
+  @keyframes apparait{ from{ opacity:0; transform:translate(-50%,10px); } to{ opacity:1; transform:translate(-50%,0); } }
+  /* Résultats */
+  .resultat{ display:flex; gap:12px; align-items:baseline; justify-content:space-between; border-bottom:1px solid rgba(255,217,138,.15); padding:9px 0; font-size:15px; }
+  .resultat:last-child{ border-bottom:0; }
+  .verdict{ font-weight:700; }
+  .verdict.dehors{ color:#9ff0d0; }
+  .verdict.dedans{ color:var(--or-clair); }
+  canvas.courbe{ width:100%; height:220px; display:block; background:rgba(0,0,0,.25); border-radius:12px; margin:10px 0; }
+  .legende{ font-size:12px; color:rgba(255,246,234,.7); display:flex; gap:14px; flex-wrap:wrap; }
+  .legende i{ display:inline-block; width:18px; height:3px; vertical-align:middle; margin-right:5px; border-radius:2px; }
+  details{ margin-top:12px; border-top:1px solid rgba(255,217,138,.15); padding-top:10px; }
+  summary{ cursor:pointer; color:var(--or-clair); font-weight:600; font-size:14px; }
+  table{ width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; font-variant-numeric:tabular-nums; }
+  td,th{ padding:5px 4px; border-bottom:1px solid rgba(255,217,138,.12); text-align:left; }
+  .masque{ display:none !important; }
+  @media (max-width:520px){ .carte{ padding:20px 16px; } .marque{ font-size:17px; } }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<div class="barre">
+  <a class="marque" href="https://psycho-intuition.fr">Psycho-Intuition</a>
+  <span class="pastille" id="source-pastille" title="Source du hasard utilisée">Hasard de l’ordinateur</span>
+  <button class="icone" id="btn-son" type="button" aria-label="Couper le son" title="Son">♪</button>
+  <button class="icone" id="btn-plein" type="button" aria-label="Plein écran" title="Plein écran">⤢</button>
+</div>
+
+<!-- Accueil et réglages -->
+<section class="panneau actif" id="accueil" aria-labelledby="titre-accueil">
+  <div class="carte">
+    <p class="kicker">Module de l’intention</p>
+    <h1 id="titre-accueil">L’Atelier <em>d’intention</em></h1>
+    <p>Un générateur aléatoire produit des 0 et des 1, comme une pièce qu’on lance des centaines de fois par seconde. À chaque essai, il désigne une cible, et l’image se forme à mesure que le hasard penche de son côté. Ton rôle : mobiliser ton intention pour l’y aider.</p>
+    <p class="doux">À la fin, une courbe montre honnêtement si les résultats restent dans les limites du hasard ou s’ils en sortent.</p>
+    <div class="grille">
+      <fieldset>
+        <legend>Univers</legend>
+        <label class="choix"><input type="radio" name="theme" value="mandala" checked><span>Mandala (Soleil ou Lotus)</span></label>
+        <label class="choix"><input type="radio" name="theme" value="jardin"><span>Jardin (jour ou nuit)</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Séance</legend>
+        <label class="choix"><input type="radio" name="mode" value="solo" checked><span>Seul·e</span></label>
+        <label class="choix"><input type="radio" name="mode" value="groupe"><span>En groupe (stage)</span></label>
+      </fieldset>
+      <fieldset>
+        <legend>Déroulé</legend>
+        <label class="choix" for="nb-essais">Essais d’intention</label>
+        <select id="nb-essais"><option value="1">1 essai</option><option value="3" selected>3 essais</option><option value="5">5 essais</option></select>
+        <label class="choix" for="duree" style="margin-top:8px">Durée d’un essai</label>
+        <select id="duree"><option value="30">30 secondes</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option></select>
+      </fieldset>
+      <fieldset>
+        <legend>Options</legend>
+        <label class="choix"><input type="checkbox" id="opt-temoin" checked><span>Essai témoin (le hasard seul)</span></label>
+        <label class="choix"><input type="checkbox" id="opt-chiffres"><span>Chiffres pendant l’essai</span></label>
+        <label class="choix"><input type="checkbox" id="opt-son" checked><span>Ambiance sonore</span></label>
+      </fieldset>
+    </div>
+    <details>
+      <summary>Source du hasard</summary>
+      <p class="doux" id="source-explication" style="margin-top:8px"></p>
+      <div class="actions">
+        <button class="btn secondaire" type="button" id="btn-usb">Brancher un générateur USB</button>
+        <label class="btn secondaire" style="cursor:pointer">Choisir une musique d’ambiance<input type="file" id="musique" accept="audio/*" hidden></label>
+      </div>
+      <p class="doux" id="musique-nom" style="margin-top:8px"></p>
+    </details>
+    <div class="actions">
+      <button class="btn" type="button" id="btn-commencer">Commencer</button>
+      <button class="btn secondaire" type="button" id="btn-journal">Mon journal</button>
+      <button class="btn secondaire" type="button" id="btn-apropos">Ce que dit la recherche</button>
+    </div>
+  </div>
+</section>
+
+<!-- Entre deux essais -->
+<section class="panneau" id="pause" aria-live="polite">
+  <div class="carte">
+    <p class="kicker" id="pause-kicker">Essai terminé</p>
+    <h2 id="pause-titre"></h2>
+    <p id="pause-texte"></p>
+    <canvas class="courbe" id="pause-courbe" width="1200" height="440"></canvas>
+    <div class="legende"><span><i style="background:#ffd98a"></i>Écart cumulé vers la cible</span><span><i style="background:rgba(255,255,255,.5)"></i>Limites du hasard (95 %)</span></div>
+    <div class="actions"><button class="btn" type="button" id="btn-suite">Essai suivant</button></div>
+  </div>
+</section>
+
+<!-- Bilan -->
+<section class="panneau" id="bilan" aria-labelledby="bilan-titre">
+  <div class="carte">
+    <p class="kicker">Bilan de la séance</p>
+    <h2 id="bilan-titre"></h2>
+    <p id="bilan-texte"></p>
+    <canvas class="courbe" id="bilan-courbe" width="1200" height="440"></canvas>
+    <div class="legende"><span><i style="background:#ffd98a"></i>Essais d’intention, mis bout à bout</span><span><i style="background:#9ff0d0"></i>Essai témoin</span><span><i style="background:rgba(255,255,255,.5)"></i>Limites du hasard (95 %)</span></div>
+    <div id="bilan-liste"></div>
+    <p class="doux" id="bilan-note"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="btn-recommencer">Nouvelle séance</button>
+      <button class="btn secondaire" type="button" id="btn-journal2">Mon journal</button>
+    </div>
+  </div>
+</section>
+
+<!-- Journal -->
+<section class="panneau" id="journal" aria-labelledby="journal-titre">
+  <div class="carte">
+    <p class="kicker">Sur la durée</p>
+    <h2 id="journal-titre">Mon journal</h2>
+    <p class="doux">Chaque séance s’ajoute ici, sur cet appareil. Sur une séance, le hasard domine ; c’est en cumulant les essais que l’on peut voir si quelque chose se dessine.</p>
+    <div id="journal-total"></div>
+    <canvas class="courbe" id="journal-courbe" width="1200" height="440"></canvas>
+    <details><summary>Détail des séances</summary><div id="journal-table"></div></details>
+    <div class="actions">
+      <button class="btn" type="button" data-retour>Retour</button>
+      <button class="btn secondaire" type="button" id="btn-export">Exporter (tableur)</button>
+      <button class="lien" type="button" id="btn-effacer">Effacer le journal</button>
+    </div>
+  </div>
+</section>
+
+<!-- À propos -->
+<section class="panneau" id="apropos" aria-labelledby="apropos-titre">
+  <div class="carte">
+    <p class="kicker">Repères</p>
+    <h2 id="apropos-titre">Ce que dit la recherche</h2>
+    <p>Ce dispositif s’inspire des expériences de « micro-psychokinèse » : des personnes tentent d’orienter, par l’intention, la sortie d’un générateur aléatoire. Au laboratoire PEAR de l’université de Princeton, douze années d’essais ont montré un écart très petit – de l’ordre d’un bit sur 10 000 – mais régulier dans la direction visée.</p>
+    <p>Ces résultats restent discutés : une grande réplication menée avec deux laboratoires allemands n’a pas retrouvé l’effet, et une méta-analyse de 2006 suggère qu’il pourrait s’expliquer par les études restées non publiées, lecture elle-même contestée.</p>
+    <p>Concrètement, sur un essai d’une minute, ce que l’on voit à l’écran tient surtout au hasard. L’essai témoin le montre : le hasard seul produit lui aussi de belles séries. C’est en cumulant de nombreux essais, dans le journal ou en groupe, qu’un écart éventuel peut apparaître. Le seuil « au-delà du hasard » correspond à un résultat que le hasard seul atteint environ une fois sur 40 dans la direction visée.</p>
+    <p class="doux">Sources : Jahn, Dunne et coll., <i>Journal of Scientific Exploration</i> (1997, 2000) ; Bösch, Steinkamp et Boller, <i>Psychological Bulletin</i> (2006) ; Radin, Nelson, Dobyns et Houtkooper, <i>Psychological Bulletin</i> (2006).</p>
+    <div class="actions"><button class="btn" type="button" data-retour>Retour</button></div>
+  </div>
+</section>
+
+<div id="souffle" aria-hidden="true"></div>
+<div id="annonce" aria-live="polite"><span id="annonce-haut"></span><b id="annonce-cible"></b></div>
+<div id="hud" aria-live="polite">
+  <p id="consigne"></p>
+  <p id="sous"></p>
+  <div class="jauge"><i id="jauge"></i></div>
+  <div id="chiffres"></div>
+</div>
+
+<script src="/assets/intention/scenes.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fr = (x, d = 0) => Number(x).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const BITS_PAR_SECONDE = 200;          // comme les essais de PEAR : 200 bits par seconde
+  const PAS_MS = 100;                     // l'image se met à jour 10 fois par seconde
+  const BITS_PAR_PAS = BITS_PAR_SECONDE * PAS_MS / 1000;
+  const SEUIL_Z = 1.96;                   // atteint par le hasard seul ~1 fois sur 40 dans le sens visé
+  const ANU_BLOC = 128;                   // nombres de 16 bits par requête (2 048 bits, ~10 s)
+
+  // ---------- Sources du hasard ----------
+  const sources = {
+    actuelle: 'ordi', anuPrete: false, usbPort: null, usbTampon: [], anuTampon: [], anuEnCours: null,
+    nom(s = this.actuelle) { return { usb: 'Générateur USB', anu: 'Générateur quantique (ANU)', ordi: 'Hasard de l’ordinateur' }[s]; },
+    choisir() { this.actuelle = this.usbPort ? 'usb' : this.anuPrete ? 'anu' : 'ordi'; majPastille(); },
+    async verifierAnu() {
+      try { const r = await fetch('/api/qrng?check=1', { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!j.ready; } catch { this.anuPrete = false; }
+      this.choisir();
+    },
+    async remplirAnu() {
+      if (this.anuEnCours) return this.anuEnCours;
+      this.anuEnCours = (async () => {
+        const r = await fetch('/api/qrng?n=' + ANU_BLOC, { cache: 'no-store' });
+        if (!r.ok) throw new Error('anu ' + r.status);
+        const j = await r.json();
+        for (const v of j.data) for (let b = 15; b >= 0; b--) this.anuTampon.push((v >> b) & 1);
+      })().finally(() => { this.anuEnCours = null; });
+      return this.anuEnCours;
+    },
+    async connecterUsb() {
+      if (!('serial' in navigator)) { alert('La connexion USB fonctionne dans Chrome ou Edge, sur ordinateur.'); return; }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+        this.usbPort = port; this.choisir();
+        const lecteur = port.readable.getReader();
+        (async () => { try { for (;;) { const { value, done } = await lecteur.read(); if (done) break; for (const o of value) { for (let b = 7; b >= 0; b--) this.usbTampon.push((o >> b) & 1); } if (this.usbTampon.length > 200000) this.usbTampon.splice(0, 100000); } } catch { } this.usbPort = null; this.choisir(); })();
+      } catch { /* annulé */ }
+    },
+    // Renvoie n bits (0/1) produits le plus près possible du moment présent.
+    async bits(n) {
+      if (this.actuelle === 'usb' && this.usbPort) return this.prendreUsb(n);
+      if (this.actuelle === 'anu') {
+        try {
+          if (this.anuTampon.length < n + BITS_PAR_SECONDE * 2 && !this.anuEnCours) this.remplirAnu().catch(() => {});
+          if (this.anuTampon.length < n) await this.remplirAnu();
+          return this.anuTampon.splice(0, n);
+        } catch { this.anuPrete = false; this.choisir(); signalerRepli(); }
+      }
+      const a = new Uint8Array(Math.ceil(n / 8)); crypto.getRandomValues(a);
+      const out = []; for (const o of a) for (let b = 7; b >= 0 && out.length < n; b--) out.push((o >> b) & 1);
+      return out;
+    },
+    prendreUsb(n) { // le générateur USB produit en continu : on prend les bits les plus récents
+      if (this.usbTampon.length < n) { const a = new Uint8Array(Math.ceil(n / 8)); crypto.getRandomValues(a); return Array.from(a).flatMap(o => [7,6,5,4,3,2,1,0].map(b => (o >> b) & 1)).slice(0, n); }
+      const out = this.usbTampon.slice(-n); this.usbTampon.length = 0; return out;
+    },
+  };
+  function majPastille() {
+    const p = $('source-pastille'); p.textContent = sources.nom(); p.classList.toggle('quantique', sources.actuelle !== 'ordi');
+    $('source-explication').textContent = sources.actuelle === 'ordi'
+      ? 'Pour l’instant, le hasard vient de l’ordinateur (générateur cryptographique, non quantique). Dès que la clé du générateur quantique de l’ANU sera installée, il sera utilisé automatiquement. Un générateur USB branché passe en priorité.'
+      : sources.actuelle === 'anu' ? 'Le hasard vient du générateur quantique de l’Université nationale australienne (fluctuations du vide quantique), demandé au fil de l’essai.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
+  }
+  let repliSignale = false;
+  function signalerRepli() { if (repliSignale) return; repliSignale = true; $('sous').textContent = 'Générateur quantique injoignable : on continue avec le hasard de l’ordinateur.'; }
+
+  // ---------- Son ----------
+  const son = {
+    ctx: null, maitre: null, filtre: null, actif: true, musique: null,
+    demarrer() {
+      if (!this.actif) return;
+      if (this.musique) { this.musique.volume = .55; this.musique.play().catch(() => {}); return; }
+      if (this.ctx) { this.ctx.resume(); return; }
+      const C = new (window.AudioContext || window.webkitAudioContext)(); this.ctx = C;
+      this.maitre = C.createGain(); this.maitre.gain.value = 0; this.maitre.connect(C.destination);
+      this.filtre = C.createBiquadFilter(); this.filtre.type = 'lowpass'; this.filtre.frequency.value = 500; this.filtre.connect(this.maitre);
+      for (const [f, type, v] of [[130.81, 'triangle', .5], [196, 'sine', .35], [261.6, 'sine', .25], [329.6, 'sine', .18], [131.4, 'triangle', .4]]) {
+        const o = C.createOscillator(); o.type = type; o.frequency.value = f; const g = C.createGain(); g.gain.value = v;
+        const l = C.createOscillator(); l.frequency.value = .07 + Math.random() * .1; const lg = C.createGain(); lg.gain.value = v * .4; l.connect(lg); lg.connect(g.gain); l.start();
+        o.connect(g); g.connect(this.filtre); o.start();
+      }
+      this.maitre.gain.linearRampToValueAtTime(.09, C.currentTime + 3);
+    },
+    intensite(t) { if (this.ctx && this.filtre) this.filtre.frequency.setTargetAtTime(380 + 1400 * t, this.ctx.currentTime, .5); },
+    arreter() { if (this.musique) this.musique.pause(); if (this.ctx) this.maitre.gain.setTargetAtTime(0, this.ctx.currentTime, .6); },
+    reprendre() { if (!this.actif) return; if (this.musique) return this.musique.play().catch(() => {}); if (this.ctx) this.maitre.gain.setTargetAtTime(.09, this.ctx.currentTime, .8); else this.demarrer(); },
+    carillon() {
+      if (!this.actif) return; const C = this.ctx || (this.ctx = new (window.AudioContext || window.webkitAudioContext)()); const t0 = C.currentTime;
+      [783.99, 987.77, 1174.66, 1567.98, 1318.51].forEach((f, i) => { for (const [m, v] of [[1, .12], [2.01, .04], [3.02, .02]]) { const o = C.createOscillator(); o.type = 'sine'; o.frequency.value = f * m; const g = C.createGain(); g.gain.setValueAtTime(0, t0 + i * .18); g.gain.linearRampToValueAtTime(v, t0 + i * .18 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + i * .18 + 2.6); o.connect(g); g.connect(C.destination); o.start(t0 + i * .18); o.stop(t0 + i * .18 + 2.7); } });
+    },
+    cloche() {
+      if (!this.actif) return; const C = this.ctx || (this.ctx = new (window.AudioContext || window.webkitAudioContext)()); const t0 = C.currentTime;
+      for (const [m, v] of [[1, .14], [2.76, .05], [5.4, .02]]) { const o = C.createOscillator(); o.frequency.value = 523.25 * m; const g = C.createGain(); g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + 3.5); o.connect(g); g.connect(C.destination); o.start(t0); o.stop(t0 + 3.6); }
+    },
+  };
+
+  // ---------- Scène ----------
+  const cv = $('scene'), g = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  function taille() { dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  addEventListener('resize', taille); taille();
+  const vue = { theme: 'mandala', pole: 'soleil', t: 0, cible: 0, bonus: false };
+  const debut = performance.now();
+  function image() {
+    vue.t += (vue.cible - vue.t) * 0.04;
+    const time = (performance.now() - debut) / 1000;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (vue.theme === 'mandala') IntentionScenes.drawMandala(g, W, H, vue.t, time, vue.bonus, vue.pole);
+    else IntentionScenes.drawGarden(g, W, H, vue.t, time, vue.bonus, vue.pole);
+    requestAnimationFrame(image);
+  }
+  requestAnimationFrame(image);
+  // Écart cumulé → progression de l'image : le hasard pur (z = 0) laisse l'image à un tiers ;
+  // elle s'épanouit à mesure que la série penche vers la cible.
+  const progression = (z) => Math.max(0, Math.min(1, 0.32 + z * 0.27));
+
+  // ---------- Séance ----------
+  const POLES = { mandala: [['soleil', 'Le mandala Soleil'], ['lotus', 'Le mandala Lotus']], jardin: [['jour', 'Le jardin de jour'], ['nuit', 'Le jardin de nuit']] };
+  let reglages, essais, indexEssai, seance, arret = false;
+  const vous = () => reglages.mode === 'groupe';
+  const T = (tu, vs) => vous() ? vs : tu;
+  function lireReglages() {
+    return {
+      theme: document.querySelector('input[name=theme]:checked').value,
+      mode: document.querySelector('input[name=mode]:checked').value,
+      nb: +$('nb-essais').value, duree: +$('duree').value,
+      temoin: $('opt-temoin').checked, chiffres: $('opt-chiffres').checked,
+    };
+  }
+  function montrer(id) { for (const p of document.querySelectorAll('.panneau')) p.classList.toggle('actif', p.id === id); $('hud').classList.toggle('actif', id === 'hud'); }
+  const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+  function tirage() { const a = new Uint8Array(1); crypto.getRandomValues(a); return a[0] & 1; } // la cible est tirée à part, hors de la source testée
+
+  async function commencer() {
+    reglages = lireReglages(); repliSignale = false;
+    son.actif = $('opt-son').checked; $('btn-son').textContent = son.actif ? '♪' : '×';
+    vue.theme = reglages.theme; vue.pole = POLES[vue.theme][0][0]; vue.cible = 0; vue.bonus = false;
+    essais = []; if (reglages.temoin) essais.push({ temoin: true }); for (let i = 0; i < reglages.nb; i++) essais.push({ temoin: false });
+    seance = { date: new Date().toISOString(), theme: reglages.theme, mode: reglages.mode, duree: reglages.duree, essais: [] };
+    son.demarrer();
+    if (reglages.mode === 'groupe' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    indexEssai = 0; await lancerEssai();
+  }
+
+  async function lancerEssai() {
+    const e = essais[indexEssai]; arret = false;
+    const numero = e.temoin ? 0 : essais.slice(0, indexEssai + 1).filter((x) => !x.temoin).length;
+    montrer('hud'); son.reprendre();
+    $('chiffres').style.display = 'none'; $('jauge').style.width = '0%';
+    // 1. Se poser : trois respirations guidées
+    vue.cible = 0.12; vue.bonus = false;
+    $('consigne').textContent = e.temoin ? 'Essai témoin' : (essais.filter(x => !x.temoin).length > 1 ? `Essai ${numero} sur ${essais.filter(x => !x.temoin).length}` : 'Essai d’intention');
+    $('sous').textContent = e.temoin ? T('Cette fois, tu ne fais rien : tu regardes simplement ce que produit le hasard seul.', 'Cette fois, ne faites rien : regardez simplement ce que produit le hasard seul.') : T('Installe-toi, relâche les épaules, et suis le cercle du regard.', 'Installez-vous, relâchez les épaules, et suivez le cercle du regard.');
+    const souffle = $('souffle'); souffle.classList.add('actif');
+    for (let i = 0; i < 2; i++) { souffle.style.transform = 'scale(1.7)'; $('consigne').textContent = 'Inspire…'.replace('Inspire', T('Inspire', 'Inspirez')); await attendre(4000); souffle.style.transform = 'scale(1)'; $('consigne').textContent = T('Expire…', 'Expirez…'); await attendre(4000); if (arret) return; }
+    souffle.classList.remove('actif');
+    // 2. Tirage de la cible
+    const bitCible = tirage(); const [pole, nomPole] = POLES[vue.theme][bitCible ? 0 : 1];
+    vue.pole = pole; vue.cible = progression(0);
+    $('annonce-haut').textContent = e.temoin ? 'Le hasard tire une cible' : 'La cible de cet essai';
+    $('annonce-cible').textContent = nomPole; $('annonce').classList.add('actif');
+    son.cloche();
+    $('consigne').textContent = e.temoin ? T('Laisse faire', 'Laissez faire') : T('Appelle-le', 'Appelez-le');
+    $('sous').textContent = e.temoin ? T('Observe, sans chercher à influencer.', 'Observez, sans chercher à influencer.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.');
+    await attendre(3500); $('annonce').classList.remove('actif');
+    // 3. L'essai : 200 bits par seconde, comparés à la cible
+    const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
+    const source = sources.actuelle;
+    if (source === 'anu') sources.remplirAnu().catch(() => {});
+    const t0 = performance.now();
+    while (n < total && !arret) {
+      const lot = await sources.bits(Math.min(BITS_PAR_PAS, total - n));
+      for (const b of lot) { if (b === bitCible) coups++; n++; if (n % BITS_PAR_SECONDE === 0) serie.push(coups - n / 2); }
+      const z = (coups - n / 2) / Math.sqrt(n / 4); maxZ = Math.max(maxZ, z);
+      vue.cible = progression(z); son.intensite(vue.cible);
+      const dehors = n >= 1000 && z >= SEUIL_Z;
+      if (dehors && !vue.bonus && !bonusVu) son.carillon();
+      if (dehors) bonusVu = true;
+      vue.bonus = dehors;
+      $('jauge').style.width = (100 * n / total) + '%';
+      if (reglages.chiffres) { $('chiffres').style.display = 'inline-block'; $('chiffres').textContent = `${fr(coups)} vers la cible sur ${fr(n)} · écart ${coups - n / 2 >= 0 ? '+' : ''}${fr(coups - n / 2)} · z = ${fr(z, 2)}`; }
+      const prochain = t0 + (n / BITS_PAR_SECONDE) * 1000; const reste = prochain - performance.now(); if (reste > 0) await attendre(reste);
+    }
+    if (arret) return;
+    const z = (coups - n / 2) / Math.sqrt(n / 4);
+    seance.essais.push({ temoin: e.temoin, cible: pole, n, coups, z, serie, source, bonusVu });
+    son.cloche();
+    afficherPause(seance.essais[seance.essais.length - 1]);
+  }
+
+  function verdict(z) {
+    if (z >= SEUIL_Z) return ['Au-delà du hasard', 'dehors'];
+    if (z <= -SEUIL_Z) return ['Au-delà du hasard, dans l’autre sens', 'dehors'];
+    return ['Dans les limites du hasard', 'dedans'];
+  }
+  function afficherPause(r) {
+    vue.bonus = r.z >= SEUIL_Z;
+    const [v] = verdict(r.z);
+    $('pause-kicker').textContent = r.temoin ? 'Essai témoin terminé' : 'Essai terminé';
+    $('pause-titre').textContent = v;
+    $('pause-texte').innerHTML = `${fr(r.coups)} bits vers la cible sur ${fr(r.n)}, soit un écart de ${r.coups - r.n / 2 >= 0 ? '+' : ''}${fr(r.coups - r.n / 2)} (z = ${fr(r.z, 2)}).` +
+      (r.temoin ? ` ${T('C’est ce que le hasard produit seul : garde-le en tête pour les essais suivants.', 'C’est ce que le hasard produit seul : gardez-le en tête pour les essais suivants.')}` : (r.bonusVu && r.z < SEUIL_Z ? ' La courbe a franchi le seuil en cours de route, puis y est revenue.' : ''));
+    courbe($('pause-courbe'), [{ serie: r.serie, couleur: r.temoin ? '#9ff0d0' : '#ffd98a' }]);
+    const dernier = indexEssai >= essais.length - 1;
+    $('btn-suite').textContent = dernier ? 'Voir le bilan' : 'Essai suivant';
+    montrer('pause'); son.arreter();
+  }
+  async function suite() {
+    if (indexEssai >= essais.length - 1) return bilan();
+    indexEssai++; await lancerEssai();
+  }
+
+  function bilan() {
+    const intentions = seance.essais.filter((e) => !e.temoin), temoins = seance.essais.filter((e) => e.temoin);
+    const N = intentions.reduce((s, e) => s + e.n, 0), K = intentions.reduce((s, e) => s + e.coups, 0), Z = N ? (K - N / 2) / Math.sqrt(N / 4) : 0;
+    seance.z = Z; seance.n = N; seance.coups = K; seance.source = intentions[0]?.source || sources.actuelle;
+    const [v, cls] = verdict(Z);
+    vue.bonus = Z >= SEUIL_Z; vue.cible = progression(Z);
+    $('bilan-titre').textContent = intentions.length > 1 ? `${intentions.length} essais : ${v.toLowerCase()}` : v;
+    $('bilan-texte').textContent = `Sur l’ensemble des essais d’intention : ${fr(K)} bits vers la cible sur ${fr(N)}, écart ${K - N / 2 >= 0 ? '+' : ''}${fr(K - N / 2)} (z = ${fr(Z, 2)}).`;
+    // séries mises bout à bout
+    const bout = [0]; let decal = 0; for (const e of intentions) { for (let i = 1; i < e.serie.length; i++) bout.push(decal + e.serie[i]); decal = bout[bout.length - 1]; }
+    const series = [{ serie: bout, couleur: '#ffd98a' }]; for (const t of temoins) series.push({ serie: t.serie, couleur: '#9ff0d0' });
+    courbe($('bilan-courbe'), series);
+    $('bilan-liste').innerHTML = seance.essais.map((e, i) => { const [vv, c] = verdict(e.z); return `<div class="resultat"><span>${e.temoin ? 'Témoin' : 'Essai ' + seance.essais.slice(0, i + 1).filter(x => !x.temoin).length} · ${POLES[seance.theme].find(p => p[0] === e.cible)[1].replace(/^Le /, '')}</span><span>z = ${fr(e.z, 2)} · <span class="verdict ${c}">${vv}</span></span></div>`; }).join('');
+    $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + (seance.source === 'ordi' ? ' Source utilisée : hasard de l’ordinateur (non quantique).' : '');
+    enregistrer(seance);
+    montrer('bilan'); son.arreter();
+    if (Z >= SEUIL_Z) son.carillon();
+  }
+
+  // ---------- Courbe : écart cumulé et limites du hasard ----------
+  function courbe(c, series) {
+    const x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h);
+    const nMax = Math.max(...series.map((s) => s.serie.length - 1), 10);
+    const env = (k) => SEUIL_Z * Math.sqrt(k * BITS_PAR_SECONDE / 4);
+    const yMax = Math.max(env(nMax) * 1.25, ...series.flatMap((s) => s.serie.map(Math.abs))) || 1;
+    const px = (k) => 40 + (w - 60) * k / nMax, py = (v) => h / 2 - (h / 2 - 20) * v / yMax;
+    x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.beginPath(); x.moveTo(40, h / 2); x.lineTo(w - 20, h / 2); x.stroke();
+    x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 2.5;
+    for (const s of [1, -1]) { x.beginPath(); for (let k = 0; k <= nMax; k++) { const X = px(k), Y = py(s * env(k)); k ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); }
+    x.setLineDash([]);
+    for (const s of series) { x.strokeStyle = s.couleur; x.lineWidth = 4; x.shadowColor = s.couleur; x.shadowBlur = 10; x.beginPath(); s.serie.forEach((v, k) => { const X = px(k), Y = py(v); k ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); x.shadowBlur = 0; }
+    x.fillStyle = 'rgba(255,246,234,.75)'; x.font = '24px Manrope, sans-serif'; x.fillText('vers la cible', 50, 34); x.fillText('à l’opposé', 50, h - 14);
+  }
+
+  // ---------- Journal (sur cet appareil) ----------
+  const CLE = 'pi_intention_journal';
+  function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
+  function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map(({ serie, ...e }) => e) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
+  function afficherJournal() {
+    const j = lireJournal(); let N = 0, K = 0, Nt = 0, Kt = 0; const cumul = [0];
+    for (const s of j) for (const e of s.essais) { if (e.temoin) { Nt += e.n; Kt += e.coups; } else { N += e.n; K += e.coups; cumul.push(K - N / 2); } }
+    const Z = N ? (K - N / 2) / Math.sqrt(N / 4) : 0, Zt = Nt ? (Kt - Nt / 2) / Math.sqrt(Nt / 4) : 0;
+    $('journal-total').innerHTML = j.length ? `<div class="resultat"><span>${j.length} séance${j.length > 1 ? 's' : ''} · ${fr(N)} bits d’intention</span><span>z = ${fr(Z, 2)} · <span class="verdict ${verdict(Z)[1]}">${verdict(Z)[0]}</span></span></div>` + (Nt ? `<div class="resultat"><span>Essais témoins · ${fr(Nt)} bits</span><span>z = ${fr(Zt, 2)}</span></div>` : '') : '<p>Aucune séance pour l’instant.</p>';
+    // courbe par essai (chaque point = un essai)
+    const c = $('journal-courbe'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+    if (cumul.length > 1) { const nEssais = []; let n = 0; for (const s of j) for (const e of s.essais) if (!e.temoin) { n += e.n; nEssais.push(n); }
+      const w = c.width, h = c.height, yMax = Math.max(SEUIL_Z * Math.sqrt(N / 4) * 1.25, ...cumul.map(Math.abs)) || 1, px = (k) => 40 + (w - 60) * k / N, py = (v) => h / 2 - (h / 2 - 20) * v / yMax;
+      x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.beginPath(); x.moveTo(40, h / 2); x.lineTo(w - 20, h / 2); x.stroke();
+      x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; for (const s of [1, -1]) { x.beginPath(); for (let i = 0; i <= 60; i++) { const k = N * i / 60; const X = px(k), Y = py(s * SEUIL_Z * Math.sqrt(k / 4)); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } x.setLineDash([]);
+      x.strokeStyle = '#ffd98a'; x.lineWidth = 4; x.beginPath(); x.moveTo(px(0), py(0)); nEssais.forEach((k, i) => x.lineTo(px(k), py(cumul[i + 1]))); x.stroke(); }
+    $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${s.theme === 'mandala' ? 'Mandala' : 'Jardin'}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td></tr>`; }).join('') + '</table>' : '';
+    montrer('journal');
+  }
+  function exporter() {
+    const lignes = [['date', 'univers', 'mode', 'source', 'type', 'cible', 'bits', 'vers_la_cible', 'z']];
+    for (const s of lireJournal()) for (const e of s.essais) lignes.push([s.date, s.theme, s.mode, s.source, e.temoin ? 'temoin' : 'intention', e.cible, e.n, e.coups, e.z.toFixed(3)]);
+    const blob = new Blob(['﻿' + lignes.map((l) => l.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'journal-intention.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  // ---------- Branchements ----------
+  let retourVers = 'accueil';
+  $('btn-commencer').addEventListener('click', commencer);
+  $('btn-suite').addEventListener('click', suite);
+  $('btn-recommencer').addEventListener('click', () => { montrer('accueil'); vue.bonus = false; vue.cible = 0.32; });
+  for (const b of ['btn-journal', 'btn-journal2']) $(b).addEventListener('click', (ev) => { retourVers = ev.target.id === 'btn-journal2' ? 'bilan' : 'accueil'; afficherJournal(); });
+  $('btn-apropos').addEventListener('click', () => { retourVers = 'accueil'; montrer('apropos'); });
+  for (const b of document.querySelectorAll('[data-retour]')) b.addEventListener('click', () => montrer(retourVers));
+  $('btn-export').addEventListener('click', exporter);
+  $('btn-effacer').addEventListener('click', () => { if (confirm('Effacer toutes les séances enregistrées sur cet appareil ?')) { try { localStorage.removeItem(CLE); } catch { } afficherJournal(); } });
+  $('btn-usb').addEventListener('click', () => sources.connecterUsb());
+  $('btn-plein').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+  $('btn-son').addEventListener('click', () => { son.actif = !son.actif; $('btn-son').textContent = son.actif ? '♪' : '×'; $('btn-son').setAttribute('aria-label', son.actif ? 'Couper le son' : 'Activer le son'); son.actif ? son.reprendre() : son.arreter(); });
+  $('musique').addEventListener('change', (ev) => { const f = ev.target.files[0]; if (!f) return; son.musique = new Audio(URL.createObjectURL(f)); son.musique.loop = true; $('musique-nom').textContent = 'Ambiance choisie : ' + f.name; });
+  for (const r of document.querySelectorAll('input[name=theme]')) r.addEventListener('change', () => { vue.theme = r.value; vue.pole = POLES[r.value][0][0]; });
+  addEventListener('keydown', (ev) => { if (ev.code !== 'Space' || ev.target.closest('select,input,button')) return; ev.preventDefault(); if ($('pause').classList.contains('actif')) suite(); else if ($('accueil').classList.contains('actif')) commencer(); });
+  vue.cible = 0.32; majPastille(); sources.verifierAnu();
+})();
+</script>
+</body>
+</html>

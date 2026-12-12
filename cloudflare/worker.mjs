@@ -10,6 +10,7 @@ import go from '../api/go.js';
 import biaisPages from '../api/biais-pages.js';
 import techniquesPages from '../api/techniques-pages.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
+import qrng from '../api/qrng.js';
 
 const routes = new Map([
   ['/api/draw', draw],
@@ -20,6 +21,7 @@ const routes = new Map([
   ['/api/newsletter', newsletter],
   ['/api/avent', avent],
   ['/api/send-daily-oracle', sendDailyOracle],
+  ['/api/qrng', qrng],
 ]);
 
 function adaptResponse() {
@@ -63,6 +65,10 @@ export default {
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
     // Appareil exclu des compteurs (réglage « Ne plus compter cet appareil » sur /visites).
     const nc = /(?:^|;\s*)pi_nc=1(?:;|$)/.test(request.headers.get('cookie') || '');
+    // Adresse courte de l'Atelier d'intention : psycho-intuition.fr/intention → la page sur l'Oracle.
+    if (short === 'intention' && url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr')) {
+      return Response.redirect('https://oracle.psycho-intuition.fr/intention', 302);
+    }
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
     if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {
