@@ -295,10 +295,11 @@
   for (const n of JARDIN_V) charger(n + '-v', 'jardin-' + n + '-v.webp');
   let melangeBonus = 0;
   const motes = Array.from({ length: 90 }, (_, i) => { const r = rng(900 + i); return { x: r(), y: r(), ph: r() * TAU, sp: .2 + r() * .8, s: r(), c: r() }; });
-  function couvrir(g, im, w, h, zoom, alpha) {
+  // decal : décalage horizontal en fraction de la largeur de l'image (pour aligner deux illustrations)
+  function couvrir(g, im, w, h, zoom, alpha, decal = 0) {
     if (!im || alpha <= 0) return;
     const k = Math.max(w / im.width, h / im.height) * zoom, dw = im.width * k, dh = im.height * k;
-    g.globalAlpha = Math.min(1, alpha); g.drawImage(im, (w - dw) / 2, (h - dh) * .55, dw, dh); g.globalAlpha = 1;
+    g.globalAlpha = Math.min(1, alpha); g.drawImage(im, (w - dw) / 2 + decal * dw, (h - dh) * .55, dw, dh); g.globalAlpha = 1;
   }
   function drawGardenArt(g, w, h, t, time, bonus, pole = 'jour') {
     const night = pole === 'nuit';
@@ -306,16 +307,19 @@
     const eb = imgs[pole + '-ebauche' + v], jeune = imgs[pole + '-jeune' + v], mid = imgs[pole + '-intermediaire' + v], sig = imgs[pole + '-significatif' + v];
     if (!eb || !sig) return drawGarden(g, w, h, t, time, bonus, pole);
     melangeBonus += ((bonus ? 1 : 0) - melangeBonus) * .025;
-    const e = ease(t), zoom = 1.025 + Math.sin(time * .045) * .015;
+    const e = ease(t), zoom = 1.05 + Math.sin(time * .045) * .012;
+    // Les illustrations ne sont pas plantées exactement au même endroit : chaque image est décalée
+    // pour que le pied de la pousse, du jeune arbre et du grand arbre tombe au même point (mesuré).
+    const D = v ? (night ? { eb: -.009, je: 0, mi: -.015, si: -.011 } : { eb: -.008, je: 0, mi: -.016, si: -.006 }) : { eb: .013, je: .012, mi: -.008, si: -.006 };
     g.fillStyle = night ? '#141a3c' : '#bfe0f5'; g.fillRect(0, 0, w, h);
-    couvrir(g, eb, w, h, zoom, 1);
+    couvrir(g, eb, w, h, zoom, 1, D.eb);
     // la petite pousse devient un jeune arbre, puis le grand arbre : fondus successifs
     // repères : z = 0 (hasard pur) → jeune arbre à 36 % ; z = 1 → jeune arbre entier, grand arbre à 39 % ;
     // z = 1,96 (seuil) → grand arbre entier ; au-delà → pleine floraison
-    if (jeune && mid) { couvrir(g, jeune, w, h, zoom, clamp((e - .1) / .4)); couvrir(g, mid, w, h, zoom, clamp((e - .5) / .4)); }
-    else if (mid) couvrir(g, mid, w, h, zoom, clamp((e - .12) / .55));
+    if (jeune && mid) { couvrir(g, jeune, w, h, zoom, clamp((e - .1) / .4), D.je); couvrir(g, mid, w, h, zoom, clamp((e - .5) / .4), D.mi); }
+    else if (mid) couvrir(g, mid, w, h, zoom, clamp((e - .12) / .55), D.mi);
     else couvrir(g, sig, w, h, zoom, clamp((e - .3) / .7) * .75); // en attendant l'image intermédiaire
-    couvrir(g, sig, w, h, zoom, melangeBonus);
+    couvrir(g, sig, w, h, zoom, melangeBonus, D.si);
     const U = Math.min(w, h * 1.6);
     if (!night) {
       // pollen doré qui monte doucement, plus dense à mesure que le jardin s'épanouit
