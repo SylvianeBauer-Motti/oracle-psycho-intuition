@@ -333,20 +333,29 @@
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
   for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-pose2', 'rougegorge-vol', 'chouette-pose', 'chouette-pose2', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
-  const oiseau = { x: null, y: null, dir: 1 };
+  const oiseau = { x: null, y: null, dir: 1, nuit: null, part: false };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et
   // tourne au-dessus de la maison du hérisson quand celui-ci rentre, au-delà du hasard.
-  function dessinerOiseau(g, w, h, U, perche, maison, fete, time, nuit) {
+  function dessinerOiseau(g, w, h, U, perche, maison, fete, time, nuitVoulue, eclat = 1) {
+    // Relève à l'aube et au crépuscule : l'oiseau en place s'envole hors de l'écran, puis l'autre
+    // arrive de l'autre côté et se pose ; l'un ne se transforme jamais en l'autre.
+    if (oiseau.nuit === null) oiseau.nuit = nuitVoulue;
+    if (nuitVoulue !== oiseau.nuit && !oiseau.part) oiseau.part = true;
+    const nuit = oiseau.nuit;
     // deux attitudes posées qui alternent de temps en temps (il tourne la tête, regarde autour)
     const deux = Math.sin(time * .55) > .3 ? '2' : '', nomPose = nuit ? 'chouette-pose' : 'rougegorge-pose';
     const pose = imgs[nomPose + deux] || imgs[nomPose]; if (!pose) return;
     const vol = nuit ? (Math.sin(time * 8) > 0 ? imgs['chouette-vol1'] : imgs['chouette-vol2'] || imgs['chouette-vol1']) : imgs['rougegorge-vol'];
     // Toutes les 38 s, un vol de 11 s : il décolle du rocher, fait une grande boucle dans le ciel
     // (demi-tour au loin) et revient se poser en ralentissant. Jamais de saut d'un point à l'autre.
-    const cycle = 38, duree = 11, phase = time % cycle, k = phase / duree, enBoucle = !fete && k < 1;
+    const cycle = 38, duree = 11, phase = time % cycle, k = phase / duree, enBoucle = !fete && !oiseau.part && k < 1;
     const vers = perche.x < .5 ? 1 : -1, ampX = .62, haut0 = Math.max(.12, perche.y - .5);
     let cx, cy;
-    if (fete) { cx = maison.x + Math.cos(time * 1.4) * .07; cy = maison.y - .2 + Math.sin(time * 2.8) * .03; }
+    const sortie = perche.x < .5 ? 1.15 : -.15; // il s'en va du côté opposé à son rocher
+    if (oiseau.part) {
+      cx = sortie; cy = .08;
+      if (oiseau.x !== null && (oiseau.x > 1.1 || oiseau.x < -.1)) { oiseau.nuit = nuitVoulue; oiseau.part = false; oiseau.x = sortie; oiseau.y = .1; return; }
+    } else if (fete) { cx = maison.x + Math.cos(time * 1.4) * .07; cy = maison.y - .2 + Math.sin(time * 2.8) * .03; }
     else if (enBoucle) {
       const lisse = .5 - .5 * Math.cos(2 * Math.PI * k); // 0 → 1 → 0, avec départ et arrivée en douceur
       cx = perche.x + vers * ampX * lisse;
@@ -354,9 +363,9 @@
     } else { cx = perche.x; cy = perche.y; }
     if (oiseau.x === null) { oiseau.x = cx; oiseau.y = cy; }
     // sur la boucle, il suit le tracé ; s'il en est loin (fin de fête), il le rejoint en volant
-    const ecart = Math.hypot(cx - oiseau.x, cy - oiseau.y), suit = enBoucle && ecart < .03 ? 1 : .05;
+    const ecart = Math.hypot(cx - oiseau.x, cy - oiseau.y), suit = oiseau.part ? .025 : enBoucle && ecart < .03 ? 1 : .05;
     const avant = oiseau.x; oiseau.x += (cx - oiseau.x) * suit; oiseau.y += (cy - oiseau.y) * suit;
-    const surRocher = Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) < .006, enVol = fete || !surRocher;
+    const surRocher = !oiseau.part && Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) < .006, enVol = fete || oiseau.part || !surRocher;
     const dx = oiseau.x - avant;
     if (Math.abs(dx) > .0004) oiseau.dir = dx > 0 ? 1 : -1; else if (!enVol) oiseau.dir = vers;
     const im = enVol ? vol : pose; if (!im) return;
@@ -366,7 +375,7 @@
     const batte = enVol && !nuit ? .85 + .15 * Math.abs(Math.sin(time * 14)) : 1;
     // posé, il enfonce légèrement les pattes dans le haut arrondi du rocher (fondu à l'approche)
     const pres = Math.max(0, 1 - Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) / .03), cale = enVol ? 0 : U * (nuit ? .005 : .009) * pres;
-    g.save(); g.translate(oiseau.x * w, oiseau.y * h + cale); g.scale(retourne, batte); if (nuit) g.filter = 'brightness(.82) saturate(.9)';
+    g.save(); g.translate(oiseau.x * w, oiseau.y * h + cale); g.scale(retourne, batte); if (eclat < 1) g.filter = `brightness(${Math.min(1, eclat + .04)}) saturate(.92)`;
     g.drawImage(im, -larg / 2, -haut, larg, haut); g.restore();
   }
   const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
@@ -404,7 +413,7 @@
       const bas = y + U * (fete ? .03 : .004 + .014 * avance), rebond = fete ? Math.abs(Math.sin(time * 5)) * U * .012 : Math.sin(time * 1.1) * U * .0015;
       g.save(); g.fillStyle = 'rgba(30,25,15,.16)'; g.beginPath(); g.ellipse(x, bas, larg * .38, U * .008, 0, 0, TAU); g.fill();
       g.translate(x, bas - rebond); if (regard < 0) g.scale(-1, 1); g.rotate(fete ? Math.sin(time * 10) * .03 : 0);
-      if (nuitH()) g.filter = 'brightness(.78) saturate(.9)';
+      { const e = .78 + .22 * partJour(); if (e < 1) g.filter = `brightness(${e}) saturate(${.9 + .1 * partJour()})`; }
       g.drawImage(im, -larg / 2, -haut, larg, haut); g.restore(); return;
     }
     const s = U * .03, monte = sortie * s * 1.2 + (fete ? Math.abs(Math.sin(time * 5)) * s * .5 : 0);
@@ -442,16 +451,27 @@
   }
   // Décor de nuit entre 19 h et 7 h (heure de l'appareil).
   const nuitH = () => { const hh = new Date().getHours(); return hh >= 19 || hh < 7; };
+  // Part du jour, de 0 (nuit) à 1 (jour), avec une aube de 6 h 30 à 7 h 30 et un crépuscule
+  // de 18 h 30 à 19 h 30 : le décor passe de l'un à l'autre en fondu, sans saut.
+  function partJour() {
+    const d = new Date(), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, lisse = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    return m < 720 ? lisse((m - 390) / 60) : 1 - lisse((m - 1110) / 60);
+  }
   function drawHerisson(g, w, h, t, time, bonus, pole = 'droite') {
-    const U = Math.min(w, h * 1.6), X = (x) => x * w, Y = (y) => y * h, cote = pole === 'gauche' ? -1 : 1, nuit = nuitH();
-    const decor = imgs['herisson-decor-' + (nuit ? 'nuit' : 'jour')] || imgs['herisson-decor-jour'];
+    const U = Math.min(w, h * 1.6), X = (x) => x * w, Y = (y) => y * h, cote = pole === 'gauche' ? -1 : 1;
+    const jour = partJour(), nuit = jour < .5, eclat = .78 + .22 * jour; // éclat des personnages, plus doux la nuit
+    const dJour = imgs['herisson-decor-jour'], dNuit = imgs['herisson-decor-nuit'] || dJour, dEntre = imgs['herisson-decor-crepuscule'];
+    const decor = dJour;
     // repères : terriers de l'illustration (ouvertures à 13 % et 87 % de la largeur), ou dessinés
     let sol = .78, gx = .12, dx = .88, ouverture = .78, perX = (u) => u, perY = (v) => v;
     if (decor) {
       // l'image couvre l'écran : on convertit les repères de l'illustration en repères d'écran
       const k = Math.max(w / decor.width, h / decor.height), dw = decor.width * k, dh = decor.height * k, ox = (w - dw) / 2, oy = (h - dh) * .55;
       const ex = (u) => (ox + u * dw) / w, ey = (v) => (oy + v * dh) / h;
-      couvrir(g, decor, w, h, 1, 1); gx = ex(.132); dx = ex(.868); ouverture = ey(.712); sol = ey(.77); perX = ex; perY = ey;
+      // fondu nuit → (crépuscule) → jour selon l'heure
+      if (dEntre) { if (jour < .5) { couvrir(g, dNuit, w, h, 1, 1); couvrir(g, dEntre, w, h, 1, jour * 2); } else { couvrir(g, dEntre, w, h, 1, 1); couvrir(g, dJour, w, h, 1, (jour - .5) * 2); } }
+      else { couvrir(g, dNuit, w, h, 1, 1); couvrir(g, dJour, w, h, 1, jour); }
+      gx = ex(.132); dx = ex(.868); ouverture = ey(.712); sol = ey(.77); perX = ex; perY = ey;
     } else {
       const ciel = g.createLinearGradient(0, 0, 0, h); ciel.addColorStop(0, '#8fd0f5'); ciel.addColorStop(.6, '#d9f0ff'); ciel.addColorStop(1, '#fff3dc'); g.fillStyle = ciel; g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,214,102,.9)'; g.beginPath(); g.arc(X(.86), Y(.14), U * .045, 0, TAU); g.fill();
@@ -503,7 +523,7 @@
       const PATTES = { marche: [[.10, 1], [.52, 1], [.39, .45], [.79, .3]], marche2: [[.10, 1], [.60, 1], [.36, .45], [.76, .3]], pieds: [[.087, 1], [.30, 1], [.53, 1], [.70, 1]], arriere: [[.05, .3], [.30, 1], [.53, 1], [.70, 1]], 'arriere-loin': [[.09, 1], [.265, .35], [.53, 1], [.70, 1]], 'avant-loin': [[.09, 1], [.30, 1], [.52, .35], [.70, 1]], diag1: [[.09, 1], [.265, .35], [.53, 1], [.76, .3]], diag2: [[.05, .3], [.30, 1], [.52, .35], [.70, 1]], renifle: [[.10, 1], [.30, .8], [.55, 1], [.68, .8]], assis: [[.18, 1], [.50, 1], [.72, .8]], saute: [] };
       if (!rebond) for (const [fx, a] of PATTES[nomPose] || []) ombre(fx, larg * .085, U * .006, (nuit ? .5 : .42) * a);
       g.restore();
-      g.save(); g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (nuit) g.filter = 'brightness(.78) saturate(.9)';
+      g.save(); g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (eclat < 1) g.filter = `brightness(${eclat}) saturate(${.9 + .1 * jour})`;
       g.drawImage(sprite, -larg / 2, -haut, larg, haut); g.restore();
     } else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
     // le lapin sort la tête quand le hérisson s'approche de chez lui ; il applaudit à l'arrivée
@@ -511,7 +531,7 @@
     hz.lapin = (hz.lapin || .62) + ((.62 + .38 * proche + hz.fete * .4) - (hz.lapin || .62)) * Math.min(1, dt * 2);
     lapin(g, X(lapinX), Y(decor ? ouverture : sol) - U * .004, U, Math.min(1, hz.lapin), Math.sign(hz.x - lapinX), hz.fete > .5, time);
     // l'oiseau se pose sur le rocher du côté du lapin, loin du panneau
-    if (decor) { const perche = cote < 0 ? { x: perX(.765), y: perY(.672) } : { x: perX(.226), y: perY(.672) }; dessinerOiseau(g, w, h, U, perche, { x: maisonX, y: ouverture }, hz.fete > .5, time, nuit); }
+    if (decor) { const perche = cote < 0 ? { x: perX(.765), y: perY(.672) } : { x: perX(.226), y: perY(.672) }; dessinerOiseau(g, w, h, U, perche, { x: maisonX, y: ouverture }, hz.fete > .5, time, nuit, eclat); }
     if (!decor) for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
     // au-delà du hasard : cœurs et étincelles au-dessus du terrier
     if (hz.fete > .05) { const tx = X(cote > 0 ? dx : gx), ty = Y(decor ? ouverture : sol) - U * .1;

@@ -86,9 +86,9 @@
   }
   function afficher(j) {
     $('connexion').hidden = true; $('contenu').hidden = false;
-    const plafond = j.plafond || 99;
+    const plafond = j.plafond || 100;
     $('jauge').style.width = Math.min(100, 100 * j.mois / plafond) + '%';
-    $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} sur <b>${plafond}</b> ce mois-ci (plafond fixé sous les 100 de l’offre gratuite de l’ANU), soit environ ${Math.max(0, plafond - j.mois)} séance${plafond - j.mois > 1 ? 's' : ''} quantique${plafond - j.mois > 1 ? 's' : ''} encore possible${plafond - j.mois > 1 ? 's' : ''}.` + (j.mois >= plafond ? ' <span class="erreur">Plafond atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.</span>' : '') + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
+    $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} sur <b>${plafond}</b> ce mois-ci (quota de l’offre gratuite de l’ANU), soit environ ${Math.max(0, plafond - j.mois)} séance${plafond - j.mois > 1 ? 's' : ''} quantique${plafond - j.mois > 1 ? 's' : ''} encore possible${plafond - j.mois > 1 ? 's' : ''}.` + (j.mois >= plafond ? ' <span class="erreur">Plafond atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.</span>' : '') + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
     const aujourdhui = new Date().toISOString().slice(0, 10);
     $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Séances</th><th></th></tr>' + j.codes.map((c) => {
       const fini = !c.actif || (c.expire && aujourdhui > c.expire) || (c.max && c.utilises >= c.max);

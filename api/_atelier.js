@@ -41,7 +41,12 @@ async function compterMois() {
   if (n === 1) await redis.expire(moisCle(), 400 * 24 * 60 * 60);
 }
 // Plafond mensuel de requêtes, sous le quota de l'ANU (100 dans l'offre gratuite).
-const plafond = () => Math.max(1, parseInt(process.env.ATELIER_PLAFOND, 10) || 99);
+const plafond = () => Math.max(1, parseInt(process.env.ATELIER_PLAFOND, 10) || 100);
+// L'ANU a refusé faute de quota : le mois est considéré comme plein jusqu'au mois suivant.
+async function marquerMoisPlein() {
+  const n = Number(await redis.get(moisCle())) || 0;
+  if (n < plafond()) await redis.set(moisCle(), plafond(), { ex: 400 * 24 * 60 * 60 });
+}
 
 async function lister() {
   const codes = await redis.smembers(SET);
@@ -89,4 +94,4 @@ async function sousLimite(cle, max, secondes) {
   return n <= max;
 }
 
-module.exports = { lireCode, etat, compterRequete, compterMois, plafond, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };
+module.exports = { lireCode, etat, compterRequete, compterMois, plafond, marquerMoisPlein, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };

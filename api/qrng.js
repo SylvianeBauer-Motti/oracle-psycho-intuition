@@ -6,8 +6,8 @@
 //   GET /api/qrng?code=X         → { source: 'anu', hex: 'chiffres hexadécimaux', bits, reste }
 // Une seule requête fournit 163 840 bits (1024 blocs de 10 × 16 bits), assez pour toute une
 // séance ; si l'ANU refuse ce format, repli sur 1024 nombres de 16 bits (16 384 bits).
-// Plafond mensuel (variable ATELIER_PLAFOND, 99 par défaut, sur les 100 de l'offre gratuite) :
-// au-delà, la page passe d'elle-même au hasard de l'ordinateur.
+// Plafond mensuel (variable ATELIER_PLAFOND, 100 par défaut, le quota de l'offre gratuite) :
+// au-delà, ou si l'ANU répond que le quota est épuisé, la page passe d'elle-même au hasard de l'ordinateur.
 const atelier = require('./_atelier.js');
 const ANU_URL = 'https://api.quantumnumbers.anu.edu.au';
 
@@ -40,6 +40,9 @@ module.exports = async function handler(req, res) {
       rep = await demander('length=1024&type=uint16');
       if (rep.data) hex = rep.data.map((v) => (Number(v) & 0xffff).toString(16).padStart(4, '0')).join('');
     }
+    // quota de l'ANU épuisé (réponse 429) : on le note pour le mois, et la page passe en douceur
+    // au hasard de l'ordinateur, comme au plafond
+    if (!hex && rep.statut === 429) { await atelier.marquerMoisPlein(); return res.status(429).json({ error: 'plafond' }); }
     if (!hex) return res.status(502).json({ error: rep.erreur || 'anu_format' });
     await atelier.compterRequete(rec);
     return res.status(200).json({ source: 'anu', hex, bits: hex.length * 4, reste: rec.max ? rec.max - rec.utilises : null });
