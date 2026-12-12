@@ -68,6 +68,20 @@
   .reprise .actions{ margin-top:6px; }
   #maj{ position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:8; display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; max-width:calc(100vw - 32px); padding:10px 12px 10px 18px; border-radius:999px; background:rgba(28,18,56,.92); border:1px solid var(--bord); color:var(--creme); font-size:14px; box-shadow:0 10px 30px -10px rgba(0,0,0,.6); backdrop-filter:blur(8px); }
   #maj[hidden]{ display:none; }
+  /* invitation à tourner le téléphone */
+  #tourner{ position:fixed; inset:0; z-index:7; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(8,10,30,.55); backdrop-filter:blur(3px); }
+  #tourner.actif{ display:flex; }
+  #tourner .carte{ max-width:340px; text-align:center; }
+  #tourner .icone-tel{ font-size:44px; display:inline-block; animation:pivote 2.4s ease-in-out infinite; }
+  @keyframes pivote{ 0%,30%{ transform:rotate(0); } 60%,100%{ transform:rotate(-90deg); } }
+  .note-paysage{ display:none; font-size:13px; }
+  @media (orientation:portrait) and (max-width:700px){ .note-paysage{ display:block; } }
+  /* téléphone à l'horizontale : consignes plus compactes, pour laisser voir la scène */
+  @media (max-height:500px){
+    #hud{ padding:30px 16px calc(10px + env(safe-area-inset-bottom)); }
+    #consigne{ font-size:24px !important; margin:0 !important; }
+    #sous{ font-size:13px !important; margin:2px 0 6px !important; }
+  }
   #bulle-info{ position:fixed; left:50%; top:64px; transform:translate(-50%,-8px); z-index:8; max-width:calc(100vw - 32px); padding:8px 16px; border-radius:999px; background:rgba(28,18,56,.85); border:1px solid var(--bord); color:var(--creme); font-size:13px; opacity:0; pointer-events:none; transition:opacity .6s, transform .6s; backdrop-filter:blur(6px); text-align:center; }
   #bulle-info.visible{ opacity:1; transform:translate(-50%,0); }
   #maj .btn{ padding:8px 16px; font-size:14px; }
@@ -172,6 +186,7 @@
       <p class="doux" id="musique-nom" style="margin-top:8px"></p>
     </details>
     <div class="actions">
+      <p class="doux note-paysage" style="flex-basis:100%;margin:0 0 4px">Sur téléphone, l’Atelier se regarde de préférence à l’horizontale : tourne ton écran pour voir toute la scène.</p>
       <button class="btn" type="button" id="btn-commencer">Commencer</button>
       <button class="btn secondaire" type="button" id="btn-journal">Mon journal</button>
       <button class="btn secondaire" type="button" id="btn-apropos">Ce que dit la recherche</button>
@@ -300,6 +315,14 @@
 </div>
 
 <div id="bulle-info" role="status" aria-live="polite"></div>
+<div id="tourner" role="dialog" aria-labelledby="tourner-titre">
+  <div class="carte">
+    <span class="icone-tel" aria-hidden="true">📱</span>
+    <h2 id="tourner-titre">Tourne ton téléphone</h2>
+    <p>Les scènes sont faites pour un écran large : à l’horizontale, tu vois tout le décor, les deux terriers du hérisson, le jardin et le mandala en entier.</p>
+    <div class="actions" style="justify-content:center"><button class="btn secondaire" type="button" id="btn-vertical">Rester à la verticale</button></div>
+  </div>
+</div>
 <div id="maj" hidden role="status"><span id="maj-texte">Une nouvelle version de l’Atelier est disponible.</span><button class="btn" type="button" id="btn-maj">Rafraîchir la page</button></div>
 
 <script src="/assets/intention/scenes.js"></script>
@@ -480,7 +503,8 @@
   // ---------- Séance ----------
   const POLES = { mandala: [['soleil', 'Le mandala Soleil'], ['lotus', 'Le mandala Lotus']], jardin: [['jour', 'Le jardin de jour'], ['nuit', 'Le jardin de nuit']], herisson: [['droite', 'Le terrier de droite'], ['gauche', 'Le terrier de gauche']] };
   let reglages, essais, indexEssai, seance, arret = false, generation = 0, etapeSeance = 'essai';
-  const CLE_ENCOURS = 'pi_intention_encours'; // séance en cours, pour la reprendre après un rechargement
+  const CLE_ENCOURS = 'pi_intention_encours';
+  const verticalTel = matchMedia('(orientation: portrait) and (max-width: 700px)'); let resterVertical = false; // séance en cours, pour la reprendre après un rechargement
   const vous = () => reglages.mode === 'groupe';
   const T = (tu, vs) => vous() ? vs : tu;
   function lireReglages() {
@@ -491,7 +515,7 @@
       temoin: $('opt-temoin').checked, chiffres: $('opt-chiffres').checked,
     };
   }
-  function montrer(id) { for (const p of document.querySelectorAll('.panneau')) p.classList.toggle('actif', p.id === id); $('hud').classList.toggle('actif', id === 'hud'); $('btn-arreter').hidden = !(id === 'hud' || id === 'pause'); document.querySelector('.barre').classList.toggle('seance', id === 'hud' || id === 'pause'); if (id === 'accueil') majReprise(); }
+  function montrer(id) { for (const p of document.querySelectorAll('.panneau')) p.classList.toggle('actif', p.id === id); $('hud').classList.toggle('actif', id === 'hud'); $('btn-arreter').hidden = !(id === 'hud' || id === 'pause'); document.querySelector('.barre').classList.toggle('seance', id === 'hud' || id === 'pause'); majTourner(id === 'hud'); if (id === 'accueil') majReprise(); }
   const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
   function tirage() { const a = new Uint8Array(1); crypto.getRandomValues(a); return a[0] & 1; } // la cible est tirée à part, hors de la source testée
 
@@ -695,6 +719,11 @@
 
   // ---------- Branchements ----------
   let retourVers = 'accueil';
+  // Invitation à tourner le téléphone à l'horizontale, au début de l'essai (une fois par visite)
+  function majTourner(enEssai) { $('tourner').classList.toggle('actif', !!enEssai && verticalTel.matches && !resterVertical); }
+  verticalTel.addEventListener?.('change', () => majTourner($('hud').classList.contains('actif')));
+  $('btn-vertical').addEventListener('click', () => { resterVertical = true; majTourner(false); });
+
   // petite bulle discrète, qui s'efface d'elle-même après quelques secondes
   let bulleMinuteur = null;
   function bulle(texte, ms = 6000) { const b = $('bulle-info'); b.textContent = texte; b.classList.add('visible'); clearTimeout(bulleMinuteur); bulleMinuteur = setTimeout(() => b.classList.remove('visible'), ms); }

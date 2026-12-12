@@ -457,6 +457,15 @@
     const d = new Date(), m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60, lisse = (x) => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
     return m < 720 ? lisse((m - 390) / 60) : 1 - lisse((m - 1110) / 60);
   }
+  // Couleur moyenne d'une bande de l'image (ciel en haut, herbe en bas), pour prolonger le décor
+  // quand l'écran est plus haut que large.
+  const teintes = new Map();
+  function teinte(im, haut) {
+    const cle = im.src + haut; if (teintes.has(cle)) return teintes.get(cle);
+    const c = document.createElement('canvas'); c.width = c.height = 1; const cg = c.getContext('2d');
+    cg.drawImage(im, 0, haut ? 0 : im.height * .97, im.width, im.height * .03, 0, 0, 1, 1);
+    const d = cg.getImageData(0, 0, 1, 1).data, v = `${d[0]},${d[1]},${d[2]}`; teintes.set(cle, v); return v;
+  }
   function drawHerisson(g, w, h, t, time, bonus, pole = 'droite') {
     const U = Math.min(w, h * 1.6), X = (x) => x * w, Y = (y) => y * h, cote = pole === 'gauche' ? -1 : 1;
     const jour = partJour(), nuit = jour < .5, eclat = .78 + .22 * jour; // éclat des personnages, plus doux la nuit
@@ -466,11 +475,26 @@
     let sol = .78, gx = .12, dx = .88, ouverture = .78, perX = (u) => u, perY = (v) => v;
     if (decor) {
       // l'image couvre l'écran : on convertit les repères de l'illustration en repères d'écran
-      const k = Math.max(w / decor.width, h / decor.height), dw = decor.width * k, dh = decor.height * k, ox = (w - dw) / 2, oy = (h - dh) * .55;
+      // À la verticale (téléphone), l'image garde toute sa largeur pour que les deux terriers restent
+      // visibles ; le ciel et l'herbe sont prolongés au-dessus et en dessous, en fondu.
+      const vertical = w < h * .95;
+      const k = vertical ? w / decor.width : Math.max(w / decor.width, h / decor.height), dw = decor.width * k, dh = decor.height * k;
+      const ox = (w - dw) / 2, oy = vertical ? h * .66 - .77 * dh : (h - dh) * .55;
       const ex = (u) => (ox + u * dw) / w, ey = (v) => (oy + v * dh) / h;
+      const poser = (im, a) => {
+        if (!im || a <= 0) return; g.globalAlpha = Math.min(1, a);
+        if (vertical) {
+          const ciel = teinte(im, true), herbe = teinte(im, false), fondu = dh * .2;
+          g.fillStyle = `rgb(${ciel})`; g.fillRect(0, 0, w, oy + 1); g.fillStyle = `rgb(${herbe})`; g.fillRect(0, oy + dh - 1, w, h - oy - dh + 1);
+          g.drawImage(im, ox, oy, dw, dh);
+          let gr = g.createLinearGradient(0, oy - 2, 0, oy + fondu); gr.addColorStop(0, `rgba(${ciel},1)`); gr.addColorStop(.25, `rgba(${ciel},.85)`); gr.addColorStop(1, `rgba(${ciel},0)`); g.fillStyle = gr; g.fillRect(0, oy - 2, w, fondu + 2);
+          gr = g.createLinearGradient(0, oy + dh - fondu, 0, oy + dh); gr.addColorStop(0, `rgba(${herbe},0)`); gr.addColorStop(1, `rgba(${herbe},1)`); g.fillStyle = gr; g.fillRect(0, oy + dh - fondu, w, fondu);
+        } else g.drawImage(im, ox, oy, dw, dh);
+        g.globalAlpha = 1;
+      };
       // fondu nuit → (crépuscule) → jour selon l'heure
-      if (dEntre) { if (jour < .5) { couvrir(g, dNuit, w, h, 1, 1); couvrir(g, dEntre, w, h, 1, jour * 2); } else { couvrir(g, dEntre, w, h, 1, 1); couvrir(g, dJour, w, h, 1, (jour - .5) * 2); } }
-      else { couvrir(g, dNuit, w, h, 1, 1); couvrir(g, dJour, w, h, 1, jour); }
+      if (dEntre) { if (jour < .5) { poser(dNuit, 1); poser(dEntre, jour * 2); } else { poser(dEntre, 1); poser(dJour, (jour - .5) * 2); } }
+      else { poser(dNuit, 1); poser(dJour, jour); }
       gx = ex(.132); dx = ex(.868); ouverture = ey(.712); sol = ey(.77); perX = ex; perY = ey;
     } else {
       const ciel = g.createLinearGradient(0, 0, 0, h); ciel.addColorStop(0, '#8fd0f5'); ciel.addColorStop(.6, '#d9f0ff'); ciel.addColorStop(1, '#fff3dc'); g.fillStyle = ciel; g.fillRect(0, 0, w, h);
