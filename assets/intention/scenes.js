@@ -290,6 +290,9 @@
     return null;
   }
   for (const p of ['jour', 'nuit']) for (const e of ['ebauche', 'intermediaire', 'significatif']) charger(p + '-' + e);
+  // versions verticales (téléphone tenu droit), utilisées dès qu'une série jour ou nuit est complète
+  const JARDIN_V = ['jour-significatif', 'nuit-significatif', 'nuit-intermediaire'];
+  for (const n of JARDIN_V) charger(n + '-v', 'jardin-' + n + '-v.webp');
   let melangeBonus = 0;
   const motes = Array.from({ length: 90 }, (_, i) => { const r = rng(900 + i); return { x: r(), y: r(), ph: r() * TAU, sp: .2 + r() * .8, s: r(), c: r() }; });
   function couvrir(g, im, w, h, zoom, alpha) {
@@ -299,7 +302,8 @@
   }
   function drawGardenArt(g, w, h, t, time, bonus, pole = 'jour') {
     const night = pole === 'nuit';
-    const eb = imgs[pole + '-ebauche'], mid = imgs[pole + '-intermediaire'], sig = imgs[pole + '-significatif'];
+    const v = w < h * .95 && ['ebauche', 'intermediaire', 'significatif'].every((e) => imgs[pole + '-' + e + '-v']) ? '-v' : '';
+    const eb = imgs[pole + '-ebauche' + v], mid = imgs[pole + '-intermediaire' + v], sig = imgs[pole + '-significatif' + v];
     if (!eb || !sig) return drawGarden(g, w, h, t, time, bonus, pole);
     melangeBonus += ((bonus ? 1 : 0) - melangeBonus) * .025;
     const e = ease(t), zoom = 1.025 + Math.sin(time * .045) * .015;
