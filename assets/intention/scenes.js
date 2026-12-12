@@ -331,7 +331,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'renifle', 'saute']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'renifle', 'saute', 'assis']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
   const deco = (() => { const r = rng(77); return {
     fleurs: Array.from({ length: 70 }, () => ({ x: r(), y: .70 + r() * .28, c: r(), s: .6 + r() * .8, ph: r() * TAU })),
@@ -428,10 +428,10 @@
     hz.fete += ((bonus ? 1 : 0) - hz.fete) * Math.min(1, dt * 2);
     const pose = bonus && Math.abs(hz.x - vise) < .02 ? 'saute' : Math.abs(v) > .006 ? 'marche' : (Math.sin(time * .7) > .2 ? 'renifle' : 'assis');
     const sx = U * .065, hx = X(hz.x), hy = Y(sol) - sx * .55 + U * .012;
-    const sprite = imgs['herisson-' + (pose === 'marche' ? 'marche' : pose === 'saute' ? 'saute' : 'renifle')];
+    const sprite = imgs['herisson-' + pose] || imgs['herisson-renifle'];
     if (sprite) {
       // une seule image de marche : petit balancement et rebond à chaque pas
-      const larg = U * .14, k = larg / sprite.width, haut = sprite.height * k;
+      const larg = U * .14 * (sprite === imgs['herisson-assis'] ? .82 : 1), k = larg / sprite.width, haut = sprite.height * k;
       const rebond = pose === 'marche' ? -Math.abs(Math.sin(hz.pas)) * U * .006 : pose === 'saute' ? -Math.abs(Math.sin(time * 6)) * U * .04 : 0;
       const bascule = pose === 'marche' ? Math.sin(hz.pas) * .04 : pose === 'renifle' ? Math.sin(time * .8) * .02 : 0;
       g.save(); g.fillStyle = 'rgba(30,25,15,.18)'; g.beginPath(); g.ellipse(hx, Y(sol) + U * .004, larg * .42, U * .012, 0, 0, TAU); g.fill();
