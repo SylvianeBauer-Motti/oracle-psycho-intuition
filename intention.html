@@ -201,6 +201,8 @@
         <option value="solo">L’effet est plus net seul·e</option>
         <option value="mandala">L’effet est plus net avec le mandala</option>
         <option value="jardin">L’effet est plus net avec le jardin</option>
+        <option value="anu">L’effet est plus net avec le générateur quantique</option>
+        <option value="ordi">L’effet est plus net avec le hasard de l’ordinateur</option>
       </select><button class="btn secondaire" type="button" id="hyp-fixer">Fixer</button></div>
       <div id="hyp-resultat"></div>
     </div>
@@ -521,9 +523,9 @@
     $('bilan-titre').textContent = intentions.length > 1 ? `${intentions.length} essais : ${v.toLowerCase()}` : v;
     $('bilan-texte').textContent = `Sur l’ensemble des essais d’intention : ${fr(K)} bits vers la cible sur ${fr(N)}, écart ${K - N / 2 >= 0 ? '+' : ''}${fr(K - N / 2)} (z = ${fr(Z, 2)}). ${phraseHasard(Z)}`;
     // séries mises bout à bout
-    const bout = [0]; let decal = 0; for (const e of intentions) { for (let i = 1; i < e.serie.length; i++) bout.push(decal + e.serie[i]); decal = bout[bout.length - 1]; }
+    const bout = [0], bornes = []; let decal = 0; for (const e of intentions) { bornes.push(bout.length - 1); for (let i = 1; i < e.serie.length; i++) bout.push(decal + e.serie[i]); decal = bout[bout.length - 1]; }
     const series = [{ serie: bout, couleur: '#ffd98a' }]; for (const t of temoins) series.push({ serie: t.serie, couleur: '#9ff0d0' });
-    courbe($('bilan-courbe'), series);
+    courbe($('bilan-courbe'), series, bornes);
     $('bilan-liste').innerHTML = seance.essais.map((e, i) => { const [vv, c] = verdict(e.z); return `<div class="resultat"><span>${e.temoin ? 'Témoin' : 'Essai ' + seance.essais.slice(0, i + 1).filter(x => !x.temoin).length} · ${POLES[seance.theme].find(p => p[0] === e.cible)[1].replace(/^Le /, '')}</span><span>z = ${fr(e.z, 2)} · <span class="verdict ${c}">${vv}</span></span></div>`; }).join('');
     $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + ({ ordi: ' Source : hasard de l’ordinateur (non quantique).', anu: ' Nombres fournis par le générateur quantique de l’ANU.', mixte: ' Source : générateur quantique de l’ANU, puis hasard de l’ordinateur après une interruption.', usb: ' Source : générateur USB.' }[seance.essais.some(e => e.source === 'mixte') ? 'mixte' : seance.source] || '');
     enregistrer(seance);
@@ -532,7 +534,7 @@
   }
 
   // ---------- Courbe : écart cumulé et limites du hasard ----------
-  function courbe(c, series) {
+  function courbe(c, series, bornes = []) {
     const x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h);
     const nMax = Math.max(...series.map((s) => s.serie.length - 1), 10);
     const env = (k) => SEUIL_Z * Math.sqrt(k * BITS_PAR_SECONDE / 4);
@@ -542,6 +544,12 @@
     x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 2.5;
     for (const s of [1, -1]) { x.beginPath(); for (let k = 0; k <= nMax; k++) { const X = px(k), Y = py(s * env(k)); k ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); }
     x.setLineDash([]);
+    // limites entre les essais mis bout à bout, numérotées en haut
+    if (bornes.length > 1) {
+      x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 2; x.fillStyle = 'rgba(255,246,234,.7)'; x.font = '600 22px Manrope, sans-serif'; x.textAlign = 'center';
+      bornes.forEach((k, i) => { if (i > 0) { x.beginPath(); x.moveTo(px(k), 14); x.lineTo(px(k), h - 14); x.stroke(); } const fin = bornes[i + 1] ?? nMax; x.fillText(String(i + 1), px((k + fin) / 2), 34); });
+      x.textAlign = 'start';
+    }
     for (const s of series) { x.strokeStyle = s.couleur; x.lineWidth = 4; x.shadowColor = s.couleur; x.shadowBlur = 10; x.beginPath(); s.serie.forEach((v, k) => { const X = px(k), Y = py(v); k ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.stroke(); x.shadowBlur = 0; }
     x.fillStyle = 'rgba(255,246,234,.75)'; x.font = '24px Manrope, sans-serif'; x.fillText('vers la cible', 50, 34); x.fillText('à l’opposé', 50, h - 14);
   }
@@ -551,13 +559,14 @@
   function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
   function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
   const CLE_HYP = 'pi_intention_hypothese';
-  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin' };
+  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin', anu: 'les essais avec le générateur quantique', ordi: 'les essais avec le hasard de l’ordinateur' };
   function lireHyp() { try { return JSON.parse(localStorage.getItem(CLE_HYP) || 'null'); } catch { return null; } }
   // Écart et nombre de bits retenus par l'hypothèse pour un essai (une valeur de la courbe par seconde).
   function fenetre(e, s, type) {
     const sr = e.serie, fin = sr ? sr.length - 1 : 0, b = BITS_PAR_SECONDE;
     if (['groupe', 'solo'].includes(type)) return s.mode === type ? [e.coups - e.n / 2, e.n] : null;
     if (['mandala', 'jardin'].includes(type)) return s.theme === type ? [e.coups - e.n / 2, e.n] : null;
+    if (['anu', 'ordi'].includes(type)) return e.source === type ? [e.coups - e.n / 2, e.n] : null;
     if (!sr || fin < 40) return null;
     if (type === 'debut') return [sr[20], 20 * b];
     if (type === 'fin') return [sr[fin] - sr[fin - 20], 20 * b];
