@@ -337,7 +337,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'decor-nuit', 'decor-crepuscule', 'v-jour', 'v-nuit', 'v-crepuscule', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau', 'gamelle', 'mange']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['decor-jour', 'decor-nuit', 'decor-crepuscule', 'v-jour', 'v-nuit', 'v-crepuscule', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau', 'gamelle', 'mange', 'mache']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-pose2', 'rougegorge-vol', 'chouette-pose', 'chouette-pose2', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
   const oiseau = { x: null, y: null, dir: 1, nuit: null, part: false };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et
@@ -576,7 +576,9 @@
       let gr = g.createRadialGradient(-.4 * S, -U * .002, 0, -.4 * S, -U * .002, S * .5); gr.addColorStop(0, `rgba(25,20,12,${nuit ? .3 : .24})`); gr.addColorStop(1, 'rgba(25,20,12,0)');
       g.save(); g.scale(1, .06); g.fillStyle = gr; g.beginPath(); g.arc(-.4 * S, -U * .002 / .06, S * .5, 0, TAU); g.fill(); g.restore();
       if (eclat < 1) g.filter = `brightness(${eclat}) saturate(${.9 + .1 * jour})`;
-      g.scale(1, souffle); g.drawImage(imMange, -.82 * S, -Hs * .995, S, Hs); g.restore();
+      // il plonge le museau, relève la tête pour mâcher, et recommence
+      const imMache = imgs['herisson-mache'], image = imMache && (time - hz.arrivee) % 2.1 > 1.2 ? imMache : imMange;
+      g.scale(1, souffle); g.drawImage(image, -.82 * S, -Hs * .995, S, Hs); g.restore();
     } else if (sprite) {
       // une seule image de marche : petit balancement et rebond à chaque pas
       const larg = U * .14 * (sprite === imgs['herisson-assis'] ? .82 : 1), k = larg / sprite.width, haut = sprite.height * k;
