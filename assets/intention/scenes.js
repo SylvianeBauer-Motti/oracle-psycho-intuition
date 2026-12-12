@@ -549,15 +549,19 @@
     // au-delà du hasard, il rentre jusqu'à sa gamelle (le museau au-dessus), sinon jusqu'à l'entrée
     const bolX = maisonX + (cote > 0 ? -1 : 1) * (decorsV ? .1 : .06), avecGamelle = !!(imgs['herisson-gamelle'] && decor);
     const imMange = imgs['herisson-mange'];
-    const vise = bonus ? (avecGamelle ? bolX - cote * ((imMange ? 1.27 * U * .052 : U * .14 * .4) / w) : (cote > 0 ? dx - .04 : gx + .04)) : cible;
+    // La fête dure : quand le hasard repasse un instant sous le seuil, Harry reste chez lui encore
+    // quelques secondes (sinon il repartait et revenait sans cesse, sans jamais avoir le temps de manger).
+    if (bonus) hz.dernierBonus = time; else if (hz.dernierBonus != null && time < hz.dernierBonus) hz.dernierBonus = null;
+    const enFete = bonus || (hz.dernierBonus != null && time - hz.dernierBonus < 6);
+    const vise = enFete ? (avecGamelle ? bolX - cote * ((imMange ? 1.27 * U * .052 : U * .14 * .4) / w) : (cote > 0 ? dx - .04 : gx + .04)) : cible;
     const dt = Math.min(.1, Math.max(0, time - hz.dernier)); hz.dernier = time;
     const avant = hz.x; hz.x += (vise - hz.x) * Math.min(1, dt * 1.6); const v = (hz.x - avant) / Math.max(dt, 1e-3);
     if (Math.abs(v) > .004) hz.dir = v > 0 ? 1 : -1; hz.pas += Math.min(.6, Math.abs(v) * 9);
-    hz.fete += ((bonus ? 1 : 0) - hz.fete) * Math.min(1, dt * 2);
+    hz.fete += ((enFete ? 1 : 0) - hz.fete) * Math.min(1, dt * 2);
     // arrivé chez lui : il saute de joie, puis mange ses croquettes
-    const chezLui = bonus && Math.abs(hz.x - vise) < .02;
-    if (chezLui && hz.arrivee == null) hz.arrivee = time; if (!bonus) hz.arrivee = null;
-    const mange = chezLui && avecGamelle && time - hz.arrivee > 2.2;
+    const chezLui = enFete && Math.abs(hz.x - vise) < .02;
+    if (chezLui && hz.arrivee == null) hz.arrivee = time; if (!enFete) hz.arrivee = null;
+    const mange = chezLui && avecGamelle && time - hz.arrivee > 1.6;
     if (mange) hz.dir = cote;
     const pose = mange ? 'mange' : chezLui ? 'saute' : Math.abs(v) > .006 ? 'marche' : (Math.sin(time * .7) > .2 ? 'renifle' : 'assis');
     const sx = U * .065, hx = X(hz.x), hy = Y(sol) - sx * .55 + U * .012;
