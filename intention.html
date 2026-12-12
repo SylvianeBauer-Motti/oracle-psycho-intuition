@@ -860,10 +860,20 @@
   }
   let signatureDepart = null;
   signature().then((x) => { signatureDepart = x; }).catch(() => {});
-  setInterval(async () => {
+  // Vérifie aussi dès que la page revient au premier plan (appli installée rouverte, onglet repris) :
+  // si personne n'est en plein essai, la nouvelle version se charge d'elle-même ; sinon, la bulle.
+  async function verifierVersion() {
     if (document.hidden || !signatureDepart || !$('maj').hidden) return;
-    try { const x = await signature(); if (x && x !== signatureDepart) { $('maj-texte').textContent = lireEncours() ? 'Une nouvelle version de l’Atelier est disponible. Les essais terminés seront gardés.' : 'Une nouvelle version de l’Atelier est disponible.'; $('maj').hidden = false; } } catch { }
-  }, 90000);
+    try {
+      const x = await signature(); if (!x || x === signatureDepart) return;
+      const enSeance = $('hud').classList.contains('actif') || $('pause').classList.contains('actif');
+      if (!enSeance) { location.reload(); return; }
+      $('maj-texte').textContent = lireEncours() ? 'Une nouvelle version de l’Atelier est disponible. Les essais terminés seront gardés.' : 'Une nouvelle version de l’Atelier est disponible.'; $('maj').hidden = false;
+    } catch { }
+  }
+  setInterval(verifierVersion, 90000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) verifierVersion(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) verifierVersion(); });
   $('btn-maj').addEventListener('click', () => location.reload());
 
   $('btn-commencer').addEventListener('click', commencer);
