@@ -342,7 +342,9 @@
   const oiseau = { x: null, y: null, dir: 1, nuit: null, part: false };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et
   // tourne au-dessus de la maison du hérisson quand celui-ci rentre, au-delà du hasard.
-  function dessinerOiseau(g, w, h, U, perche, maison, fete, time, nuitVoulue, eclat = 1) {
+  // L'oiseau attend le hérisson sur le rocher à côté de sa maison, tourné vers lui ; il ne
+  // s'envole que pour fêter son arrivée au-delà du hasard (et pour la relève aube/crépuscule).
+  function dessinerOiseau(g, w, h, U, perche, maison, fete, time, nuitVoulue, eclat = 1, herissonX = .5) {
     // Relève à l'aube et au crépuscule : l'oiseau en place s'envole hors de l'écran, puis l'autre
     // arrive de l'autre côté et se pose ; l'un ne se transforme jamais en l'autre.
     if (oiseau.nuit === null) oiseau.nuit = nuitVoulue;
@@ -354,7 +356,7 @@
     const vol = nuit ? (Math.sin(time * 8) > 0 ? imgs['chouette-vol1'] : imgs['chouette-vol2'] || imgs['chouette-vol1']) : imgs['rougegorge-vol'];
     // Toutes les 38 s, un vol de 11 s : il décolle du rocher, fait une grande boucle dans le ciel
     // (demi-tour au loin) et revient se poser en ralentissant. Jamais de saut d'un point à l'autre.
-    const cycle = 38, duree = 11, phase = time % cycle, k = phase / duree, enBoucle = !fete && !oiseau.part && k < 1;
+    const cycle = 38, duree = 11, phase = time % cycle, k = phase / duree, enBoucle = false && k < 1; // vols de promenade désactivés : il reste posé à attendre
     const vers = perche.x < .5 ? 1 : -1, ampX = .62, haut0 = Math.max(.12, perche.y - .5);
     let cx, cy;
     const sortie = perche.x < .5 ? 1.15 : -.15; // il s'en va du côté opposé à son rocher
@@ -373,7 +375,7 @@
     const avant = oiseau.x; oiseau.x += (cx - oiseau.x) * suit; oiseau.y += (cy - oiseau.y) * suit;
     const surRocher = !oiseau.part && Math.hypot(oiseau.x - perche.x, oiseau.y - perche.y) < .006, enVol = fete || oiseau.part || !surRocher;
     const dx = oiseau.x - avant;
-    if (Math.abs(dx) > .0004) oiseau.dir = dx > 0 ? 1 : -1; else if (!enVol) oiseau.dir = vers;
+    if (Math.abs(dx) > .0004) oiseau.dir = dx > 0 ? 1 : -1; else if (!enVol) oiseau.dir = herissonX > perche.x ? 1 : -1;
     const im = enVol ? vol : pose; if (!im) return;
     const haut = U * (enVol ? (nuit ? .085 : .07) : (nuit ? .07 : .05)), larg = haut * im.width / im.height;
     // le rouge-gorge regarde vers la gauche dans les images d'origine ; la chouette, vers la droite
@@ -524,8 +526,9 @@
       const p = .5 + .5 * Math.sin(time * 2.5), gr = g.createRadialGradient(X(maisonX), Y(ouverture) - U * .03, 0, X(maisonX), Y(ouverture) - U * .03, U * .13);
       gr.addColorStop(0, `rgba(255,236,170,${.28 + .2 * p})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(X(maisonX) - U * .14, Y(ouverture) - U * .17, U * .28, U * .28); g.globalCompositeOperation = 'source-over'; }
     // panneau planté en retrait, à côté de l'entrée : le hérisson passe devant, sans être gêné
-    const ecartPanneau = decorsV ? .16 : .095; // à la verticale, les terriers sont plus proches du bord : panneau plus en retrait
-    panneau(g, X(maisonX + (cote > 0 ? -ecartPanneau : ecartPanneau)), Y(decor ? ouverture : sol) + U * (decorsV ? -.01 : .012), U, decor ? (decorsV ? .85 : .8) : 1);
+    // panneau planté de l'autre côté de l'entrée (côté bord), pour laisser le rocher à l'oiseau
+    const panX = decor ? perX((cote > 0 ? R.d : R.g) + (cote > 0 ? 1 : -1) * (decorsV ? .115 : .085)) : maisonX + (cote > 0 ? -.095 : .095);
+    panneau(g, X(panX), Y(decor ? ouverture : sol) + U * (decorsV ? -.01 : .006), U, decor ? (decorsV ? .8 : .75) : 1);
     // fleurs et herbes
     if (!decor) for (const f of deco.fleurs) { if (Math.abs(f.y - sol) < .015) continue; const x = X(f.x), y = Y(f.y), sz = U * .006 * f.s; g.strokeStyle = '#5c9e44'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - sz * 3); g.stroke(); g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff', '#7bdff2'][Math.floor(f.c * 5)]; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + f.ph; g.beginPath(); g.arc(x + Math.cos(a) * sz * .6, y - sz * 3 + Math.sin(a) * sz * .6, sz * .5, 0, TAU); g.fill(); } }
     // position : milieu = hasard pur ; vers le terrier à mesure que la série penche de son côté
@@ -569,7 +572,7 @@
     hz.lapin = (hz.lapin || .62) + ((.62 + .38 * proche + hz.fete * .4) - (hz.lapin || .62)) * Math.min(1, dt * 2);
     lapin(g, X(lapinX), Y(decor ? ouverture : sol) - U * .004, U, Math.min(1, hz.lapin), Math.sign(hz.x - lapinX), hz.fete > .5, time);
     // l'oiseau se pose sur le rocher du côté du lapin, loin du panneau
-    if (decor) { const perche = cote < 0 ? { x: perX(R.rd[0]), y: perY(R.rd[1]) } : { x: perX(R.rg[0]), y: perY(R.rg[1]) }; dessinerOiseau(g, w, h, U, perche, { x: maisonX, y: ouverture }, hz.fete > .5, time, nuit, eclat); }
+    if (decor) { const perche = cote > 0 ? { x: perX(R.rd[0]), y: perY(R.rd[1]) } : { x: perX(R.rg[0]), y: perY(R.rg[1]) }; dessinerOiseau(g, w, h, U, perche, { x: maisonX, y: ouverture }, hz.fete > .5, time, nuit, eclat, hz.x); }
     if (!decor) for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
     // au-delà du hasard : cœurs et étincelles au-dessus du terrier
     if (hz.fete > .05) { const tx = X(cote > 0 ? dx : gx), ty = Y(decor ? ouverture : sol) - U * .1;
