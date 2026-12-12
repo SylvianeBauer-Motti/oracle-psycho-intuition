@@ -647,6 +647,9 @@
   $('code-acces').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') validerCode(); });
   try { sources.code = localStorage.getItem('pi_intention_code') || ''; } catch { }
   $('code-acces').value = sources.code;
+  // Lien direct vers un univers : /intention?univers=herisson (ou mandala, jardin)
+  const univers = new URLSearchParams(location.search).get('univers');
+  if (POLES[univers]) { const r = document.querySelector(`input[name=theme][value="${univers}"]`); if (r) { r.checked = true; vue.theme = univers; vue.pole = POLES[univers][0][0]; } }
   vue.cible = 0.32; majPastille(); sources.verifierAnu();
 })();
 </script>
