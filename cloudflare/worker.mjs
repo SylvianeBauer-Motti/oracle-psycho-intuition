@@ -25,6 +25,7 @@ const routes = new Map([
   ['/api/qrng', qrng],
   ['/api/atelier-admin', atelierAdmin],
   ['/atelier-admin/api', atelierAdmin],
+  ['/intention-admin/api', atelierAdmin],
 ]);
 
 function adaptResponse() {
@@ -71,14 +72,16 @@ export default {
     // L'Atelier d'intention et sa page de gestion, servis directement sur psycho-intuition.fr
     // (psycho-intuition.fr/intention et /atelier-admin), avec leurs images et leurs appels.
     const principal = url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr');
-    if (principal && (short === 'intention' || short === 'atelier-admin' || short === 'tci')) {
-      return env.ASSETS.fetch(new Request(new URL('/' + short, request.url), request));
+    // la page de gestion s'appelle désormais /intention-admin ; l'ancienne adresse y renvoie
+    if (principal && short === 'atelier-admin') return Response.redirect(new URL('/intention-admin', request.url).toString(), 301);
+    if (principal && (short === 'intention' || short === 'intention-admin' || short === 'tci')) {
+      return env.ASSETS.fetch(new Request(new URL('/' + (short === 'intention-admin' ? 'atelier-admin' : short), request.url), request));
     }
     if (principal && url.pathname.startsWith('/assets/intention/')) return env.ASSETS.fetch(request);
     // Les routes /intention* et /tci* (nécessaires pour les liens avec ?univers=…) attrapent aussi
     // d'éventuelles pages WordPress commençant pareil : elles repartent telles quelles vers le site.
-    if (principal && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
-    const atelier = short === 'api/qrng' || short === 'atelier-admin/api';
+    if (principal && !handler && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
+    const atelier = short === 'api/qrng' || short === 'atelier-admin/api' || short === 'intention-admin/api';
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
     if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !atelier && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {

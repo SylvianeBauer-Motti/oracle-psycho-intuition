@@ -331,7 +331,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['decor-jour', 'decor-nuit', 'decor-crepuscule', 'marche', 'marche2', 'pieds', 'diag1', 'diag2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   for (const n of ['lapin-regarde', 'lapin-applaudit', 'rougegorge-pose', 'rougegorge-pose2', 'rougegorge-vol', 'chouette-pose', 'chouette-pose2', 'chouette-vol1', 'chouette-vol2']) charger(n, n + '.webp');
   const oiseau = { x: null, y: null, dir: 1, nuit: null, part: false };
   // Rouge-gorge (jour) ou chouette (nuit) : posé sur un rocher, il traverse parfois le ciel et

@@ -57,6 +57,8 @@
   .reprise .actions{ margin-top:6px; }
   #maj{ position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:8; display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center; max-width:calc(100vw - 32px); padding:10px 12px 10px 18px; border-radius:999px; background:rgba(28,18,56,.92); border:1px solid var(--bord); color:var(--creme); font-size:14px; box-shadow:0 10px 30px -10px rgba(0,0,0,.6); backdrop-filter:blur(8px); }
   #maj[hidden]{ display:none; }
+  #bulle-info{ position:fixed; left:50%; top:64px; transform:translate(-50%,-8px); z-index:8; max-width:calc(100vw - 32px); padding:8px 16px; border-radius:999px; background:rgba(28,18,56,.85); border:1px solid var(--bord); color:var(--creme); font-size:13px; opacity:0; pointer-events:none; transition:opacity .6s, transform .6s; backdrop-filter:blur(6px); text-align:center; }
+  #bulle-info.visible{ opacity:1; transform:translate(-50%,0); }
   #maj .btn{ padding:8px 16px; font-size:14px; }
   .lien{ background:none; border:0; color:var(--lavande); text-decoration:underline; padding:0; font-size:14px; }
   /* Pendant la séance */
@@ -286,6 +288,7 @@
   <div id="chiffres"></div>
 </div>
 
+<div id="bulle-info" role="status" aria-live="polite"></div>
 <div id="maj" hidden role="status"><span id="maj-texte">Une nouvelle version de l’Atelier est disponible.</span><button class="btn" type="button" id="btn-maj">Rafraîchir la page</button></div>
 
 <script src="/assets/intention/scenes.js"></script>
@@ -466,6 +469,7 @@
   async function commencer() {
     reglages = lireReglages();
     sources.forceOrdi = false; sources.choisir();
+    if (sources.plafond && sources.etatCode && sources.etatCode.ok) bulle('Quota quantique du mois atteint : cette séance utilise le hasard de l’ordinateur.');
     son.actif = $('opt-son').checked; $('btn-son').textContent = son.actif ? '♪' : '×';
     vue.theme = reglages.theme; vue.pole = POLES[vue.theme][0][0]; vue.cible = 0; vue.bonus = false;
     sources.anuTampon = []; essais = []; if (reglages.temoin) essais.push({ temoin: true }); for (let i = 0; i < reglages.nb; i++) essais.push({ temoin: false });
@@ -506,7 +510,7 @@
       try { lot = await sources.bits(Math.min(BITS_PAR_PAS, total - n)); }
       catch {
         // quota du mois atteint : passage discret au hasard de l'ordinateur, noté dans le journal
-        if (sources.raison === 'plafond') { sources.forceOrdi = true; sources.choisir(); majCode(); if (n > 0) sourceChangee = true; else source = 'ordi'; continue; }
+        if (sources.raison === 'plafond') { sources.forceOrdi = true; sources.choisir(); majCode(); bulle('Quota quantique du mois atteint : le hasard vient maintenant de l’ordinateur.'); if (n > 0) sourceChangee = true; else source = 'ordi'; continue; }
         const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; son.arreter(); montrer('accueil'); return; } if (choix === 'ordi') { if (n > 0) sourceChangee = true; else source = 'ordi'; } t0 += performance.now() - pause0; continue; }
       for (const b of lot) { if (b === bitCible) coups++; n++; if (n % BITS_PAR_SECONDE === 0) serie.push(coups - n / 2); }
       const z = (coups - n / 2) / Math.sqrt(n / 4); maxZ = Math.max(maxZ, z);
@@ -662,6 +666,10 @@
 
   // ---------- Branchements ----------
   let retourVers = 'accueil';
+  // petite bulle discrète, qui s'efface d'elle-même après quelques secondes
+  let bulleMinuteur = null;
+  function bulle(texte, ms = 6000) { const b = $('bulle-info'); b.textContent = texte; b.classList.add('visible'); clearTimeout(bulleMinuteur); bulleMinuteur = setTimeout(() => b.classList.remove('visible'), ms); }
+
   // ---------- Arrêter, reprendre, revenir à l'accueil ----------
   // Un essai interrompu n'est jamais compté (s'arrêter quand ça va mal fausserait les statistiques) ;
   // les essais terminés sont gardés, même si la page est rechargée.
