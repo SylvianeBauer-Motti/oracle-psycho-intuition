@@ -291,7 +291,7 @@
   }
   for (const p of ['jour', 'nuit']) for (const e of ['ebauche', 'jeune', 'intermediaire', 'significatif']) charger(p + '-' + e);
   // versions verticales (téléphone tenu droit), utilisées dès qu'une série jour ou nuit est complète
-  const JARDIN_V = ['jour-ebauche', 'jour-jeune', 'jour-significatif', 'nuit-ebauche', 'nuit-jeune', 'nuit-intermediaire', 'nuit-significatif'];
+  const JARDIN_V = ['jour-ebauche', 'jour-jeune', 'jour-intermediaire', 'jour-significatif', 'nuit-ebauche', 'nuit-jeune', 'nuit-intermediaire', 'nuit-significatif'];
   for (const n of JARDIN_V) charger(n + '-v', 'jardin-' + n + '-v.webp');
   let melangeBonus = 0;
   const motes = Array.from({ length: 90 }, (_, i) => { const r = rng(900 + i); return { x: r(), y: r(), ph: r() * TAU, sp: .2 + r() * .8, s: r(), c: r() }; });
