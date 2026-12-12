@@ -112,6 +112,7 @@
         <legend>Univers</legend>
         <label class="choix"><input type="radio" name="theme" value="mandala" checked><span>Mandala (Soleil ou Lotus)</span></label>
         <label class="choix"><input type="radio" name="theme" value="jardin"><span>Jardin (jour ou nuit)</span></label>
+        <label class="choix"><input type="radio" name="theme" value="herisson"><span>Le hérisson (vers son terrier)</span></label>
       </fieldset>
       <fieldset>
         <legend>Séance</legend>
@@ -202,6 +203,7 @@
         <option value="solo">Seul·e, les résultats penchent vers la cible</option>
         <option value="mandala">Avec le mandala, les résultats penchent vers la cible</option>
         <option value="jardin">Avec le jardin, les résultats penchent vers la cible</option>
+        <option value="herisson">Avec le hérisson, les résultats penchent vers la cible</option>
         <option value="anu">Avec le générateur quantique, les résultats penchent vers la cible</option>
         <option value="ordi">Avec le hasard de l’ordinateur, les résultats penchent vers la cible</option>
         <option value="missing">Mes résultats s’écartent à l’opposé de la cible (psi-missing)</option>
@@ -401,6 +403,7 @@
     const time = (performance.now() - debut) / 1000;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (vue.theme === 'mandala') IntentionScenes.drawMandala(g, W, H, vue.t, time, vue.bonus, vue.pole);
+    else if (vue.theme === 'herisson') IntentionScenes.drawHerisson(g, W, H, vue.t, time, vue.bonus, vue.pole);
     else IntentionScenes.drawGardenArt(g, W, H, vue.t, time, vue.bonus, vue.pole);
     requestAnimationFrame(image);
   }
@@ -410,7 +413,7 @@
   const progression = (z) => Math.max(0, Math.min(1, 0.32 + z * 0.27));
 
   // ---------- Séance ----------
-  const POLES = { mandala: [['soleil', 'Le mandala Soleil'], ['lotus', 'Le mandala Lotus']], jardin: [['jour', 'Le jardin de jour'], ['nuit', 'Le jardin de nuit']] };
+  const POLES = { mandala: [['soleil', 'Le mandala Soleil'], ['lotus', 'Le mandala Lotus']], jardin: [['jour', 'Le jardin de jour'], ['nuit', 'Le jardin de nuit']], herisson: [['droite', 'Le terrier de droite'], ['gauche', 'Le terrier de gauche']] };
   let reglages, essais, indexEssai, seance, arret = false;
   const vous = () => reglages.mode === 'groupe';
   const T = (tu, vs) => vous() ? vs : tu;
@@ -457,7 +460,7 @@
     $('annonce-cible').textContent = nomPole; $('annonce').classList.add('actif');
     son.cloche();
     $('consigne').textContent = e.temoin ? T('Laisse faire', 'Laissez faire') : T('Appelle-le', 'Appelez-le');
-    $('sous').textContent = e.temoin ? T('Observe, sans chercher à influencer.', 'Observez, sans chercher à influencer.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.');
+    $('sous').textContent = e.temoin ? T('Observe, sans chercher à influencer.', 'Observez, sans chercher à influencer.') : (vue.theme === 'herisson' ? T('Imagine-le trottiner jusqu’à son terrier, ressens-le déjà arrivé.', 'Imaginez-le trottiner jusqu’à son terrier, ressentez-le déjà arrivé.') : T('Imagine-le s’épanouir, ressens-le déjà là.', 'Imaginez-le s’épanouir, ressentez-le déjà là.'));
     await attendre(3500); $('annonce').classList.remove('actif');
     // 3. L'essai : 200 bits par seconde, comparés à la cible
     const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
@@ -565,14 +568,14 @@
   function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
   function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
   const CLE_HYP = 'pi_intention_hypothese';
-  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin', anu: 'les essais avec le générateur quantique', ordi: 'les essais avec le hasard de l’ordinateur', missing: 'psi-missing, tous les essais' };
+  const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin', herisson: 'les séances avec le hérisson', anu: 'les essais avec le générateur quantique', ordi: 'les essais avec le hasard de l’ordinateur', missing: 'psi-missing, tous les essais' };
   function lireHyp() { try { return JSON.parse(localStorage.getItem(CLE_HYP) || 'null'); } catch { return null; } }
   // Écart et nombre de bits retenus par l'hypothèse pour un essai (une valeur de la courbe par seconde).
   function fenetre(e, s, type) {
     const sr = e.serie, fin = sr ? sr.length - 1 : 0, b = BITS_PAR_SECONDE;
     if (type === 'missing') return [e.coups - e.n / 2, e.n];
     if (['groupe', 'solo'].includes(type)) return s.mode === type ? [e.coups - e.n / 2, e.n] : null;
-    if (['mandala', 'jardin'].includes(type)) return s.theme === type ? [e.coups - e.n / 2, e.n] : null;
+    if (['mandala', 'jardin', 'herisson'].includes(type)) return s.theme === type ? [e.coups - e.n / 2, e.n] : null;
     if (['anu', 'ordi'].includes(type)) return e.source === type ? [e.coups - e.n / 2, e.n] : null;
     if (!sr || fin < 40) return null;
     if (type === 'debut') return [sr[20], 20 * b];
@@ -608,7 +611,7 @@
       x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; for (const s of [1, -1]) { x.beginPath(); for (let i = 0; i <= 60; i++) { const k = N * i / 60; const X = px(k), Y = py(s * SEUIL_Z * Math.sqrt(k / 4)); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } x.setLineDash([]);
       x.strokeStyle = '#ffd98a'; x.lineWidth = 4; x.beginPath(); x.moveTo(px(0), py(0)); nEssais.forEach((k, i) => x.lineTo(px(k), py(cumul[i + 1]))); x.stroke(); }
     afficherHyp(j);
-    $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${s.theme === 'mandala' ? 'Mandala' : 'Jardin'}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td></tr>`; }).join('') + '</table>' : '';
+    $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ mandala: 'Mandala', jardin: 'Jardin', herisson: 'Hérisson' }[s.theme] || s.theme}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td></tr>`; }).join('') + '</table>' : '';
     montrer('journal');
   }
   function exporter() {

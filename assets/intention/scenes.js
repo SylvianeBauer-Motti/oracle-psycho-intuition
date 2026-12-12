@@ -281,13 +281,12 @@
   // ---------- JARDIN AQUARELLE (illustrations : ébauche → intermédiaire → significatif) ----------
   // L'image « significative » (arc-en-ciel le jour, étoile filante la nuit) n'apparaît qu'au-delà
   // du hasard. Si une illustration manque, on se replie sur le jardin dessiné.
-  const IMG_BASE = '/assets/intention/jardin-';
   const imgs = {};
-  function charger(nom) {
+  function charger(nom, fichier = 'jardin-' + nom + '.webp') {
     if (imgs[nom] !== undefined) return imgs[nom];
     const im = new Image(); imgs[nom] = null;
     im.onload = () => { imgs[nom] = im; }; im.onerror = () => { imgs[nom] = false; };
-    im.src = IMG_BASE + nom + '.webp';
+    im.src = '/assets/intention/' + fichier;
     return null;
   }
   for (const p of ['jour', 'nuit']) for (const e of ['ebauche', 'intermediaire', 'significatif']) charger(p + '-' + e);
@@ -328,7 +327,84 @@
     }
     function X(x) { return x * w; } function Y(y) { return y * h; }
   }
+  // ---------- LE HÉRISSON (Tychoscope à l'écran) ----------
+  // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
+  // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
+  // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
+  for (const n of ['decor-jour', 'marche1', 'marche2', 'renifle', 'assis', 'saute']) charger('herisson-' + n, 'herisson-' + n + '.png');
+  const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
+  const deco = (() => { const r = rng(77); return {
+    fleurs: Array.from({ length: 70 }, () => ({ x: r(), y: .70 + r() * .28, c: r(), s: .6 + r() * .8, ph: r() * TAU })),
+    herbe: Array.from({ length: 420 }, () => ({ x: r(), y: .66 + r() * .34, h: .012 + r() * .022, b: (r() - .5) * .01, sh: r() })).sort((a, b) => a.y - b.y),
+    arbres: Array.from({ length: 9 }, () => ({ x: r(), s: .05 + r() * .05, sh: r() })),
+    nuages: Array.from({ length: 5 }, () => ({ x: r(), y: .06 + r() * .2, s: .05 + r() * .05, sp: .003 + r() * .004 })),
+    coeurs: Array.from({ length: 14 }, () => ({ dx: (r() - .5) * .08, ph: r(), sp: .4 + r() * .5, c: r() })),
+  }; })();
+  function terrier(g, x, y, U, actif, time) {
+    if (actif) { const p = .5 + .5 * Math.sin(time * 2.5); const gr = g.createRadialGradient(x, y - U * .02, 0, x, y - U * .02, U * .14); gr.addColorStop(0, `rgba(255,236,170,${.35 + .25 * p})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y - U * .02, U * .14, 0, TAU); g.fill(); }
+    g.fillStyle = '#8a6a4a'; g.beginPath(); g.ellipse(x, y, U * .085, U * .05, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#7a5a3c'; g.beginPath(); g.ellipse(x, y + U * .002, U * .09, U * .016, 0, 0, TAU); g.fill();
+    g.fillStyle = '#2e1f17'; g.beginPath(); g.ellipse(x, y - U * .004, U * .04, U * .03, 0, Math.PI, 0); g.fill();
+    for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff'][i % 4]; g.beginPath(); g.arc(x + Math.cos(a) * U * .095, y + Math.sin(a) * U * .055, U * .007, 0, TAU); g.fill(); }
+  }
+  function herisson(g, x, y, s, dir, pas, pose, time) {
+    g.save(); g.translate(x, y); g.scale(dir, 1);
+    const saut = pose === 'saute' ? -Math.abs(Math.sin(time * 6)) * s * .5 : 0; g.translate(0, saut);
+    const pp = Math.sin(pas) * s * .12;
+    g.fillStyle = 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(0, s * .55 - saut, s * 1.05, s * .14, 0, 0, TAU); g.fill();
+    g.fillStyle = '#5a3d2b'; for (const [lx, o] of [[-.55, pp], [-.25, -pp], [.35, -pp], [.6, pp]]) { g.beginPath(); g.ellipse(s * lx + o, s * .45, s * .1, s * .14, 0, 0, TAU); g.fill(); }
+    g.fillStyle = '#e9cfa8'; g.beginPath(); g.ellipse(s * .05, s * .12, s * .95, s * .45, 0, 0, TAU); g.fill();
+    g.fillStyle = '#6b4a35'; g.beginPath(); g.ellipse(-s * .12, -s * .05, s * .9, s * .58, -.08, Math.PI * .92, Math.PI * 2.08); g.fill();
+    for (let i = 0; i < 46; i++) { const a = Math.PI * (.95 + i / 45 * 1.05), rr = s * (.62 + (i % 3) * .07), bx = -s * .12 + Math.cos(a) * s * .82, by = -s * .05 + Math.sin(a) * s * .52;
+      g.strokeStyle = i % 2 ? '#3f2a1e' : '#8a6448'; g.lineWidth = Math.max(1, s * .05); g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a) * rr * .28, by + Math.sin(a) * rr * .32); g.stroke(); }
+    const nez = pose === 'renifle' ? Math.sin(time * 9) * s * .03 : 0, leve = pose === 'renifle' ? -s * .08 : 0;
+    g.fillStyle = '#f1dcbc'; g.beginPath(); g.moveTo(s * .55, -s * .2); g.quadraticCurveTo(s * 1.25, s * .05 + leve, s * 1.32 + nez, s * .1 + leve); g.quadraticCurveTo(s * 1.0, s * .42, s * .55, s * .38); g.closePath(); g.fill();
+    g.fillStyle = '#2b1d16'; g.beginPath(); g.arc(s * 1.33 + nez, s * .1 + leve, s * .07, 0, TAU); g.fill();
+    const cligne = Math.sin(time * 1.7) > .985 ? .2 : 1;
+    g.fillStyle = '#1e1410'; g.beginPath(); g.ellipse(s * .88, -s * .02 + leve * .5, s * .07, s * .08 * cligne, 0, 0, TAU); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(s * .9, -s * .05 + leve * .5, s * .025, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,140,150,.45)'; g.beginPath(); g.ellipse(s * .9, s * .14, s * .1, s * .06, 0, 0, TAU); g.fill();
+    g.fillStyle = '#c99d7a'; g.beginPath(); g.ellipse(s * .62, -s * .22, s * .1, s * .08, -.4, 0, TAU); g.fill();
+    if (pose === 'assis' || pose === 'saute') { g.strokeStyle = '#2b1d16'; g.lineWidth = Math.max(1, s * .03); g.beginPath(); g.arc(s * 1.12, s * .22, s * .08, .2, Math.PI - .4); g.stroke(); }
+    g.restore();
+  }
+  function drawHerisson(g, w, h, t, time, bonus, pole = 'droite') {
+    const U = Math.min(w, h * 1.6), X = (x) => x * w, Y = (y) => y * h, sol = .78, cote = pole === 'gauche' ? -1 : 1;
+    const decor = imgs['herisson-decor-jour'];
+    if (decor) couvrir(g, decor, w, h, 1, 1);
+    else {
+      const ciel = g.createLinearGradient(0, 0, 0, h); ciel.addColorStop(0, '#8fd0f5'); ciel.addColorStop(.6, '#d9f0ff'); ciel.addColorStop(1, '#fff3dc'); g.fillStyle = ciel; g.fillRect(0, 0, w, h);
+      g.fillStyle = 'rgba(255,214,102,.9)'; g.beginPath(); g.arc(X(.86), Y(.14), U * .045, 0, TAU); g.fill();
+      for (const c of deco.nuages) { const cx = X(((c.x + time * c.sp) % 1.3) - .15), cy = Y(c.y), cs = U * c.s; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx, cy, cs * .5, 0, TAU); g.arc(cx + cs * .45, cy - cs * .2, cs * .45, 0, TAU); g.arc(cx + cs * .9, cy, cs * .4, 0, TAU); g.fill(); }
+      g.fillStyle = '#b9dd96'; g.beginPath(); g.moveTo(0, Y(.62)); for (let x = 0; x <= 1.001; x += .05) g.lineTo(X(x), Y(.62 - Math.sin(x * 4 + 1) * .03)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+      const pf = puffs('jour');
+      for (const a of deco.arbres) { const x = X(a.x), y = Y(.63), s = U * a.s; g.fillStyle = '#7a5638'; g.fillRect(x - s * .07, y - s * .5, s * .14, s * .55); g.drawImage(pf[Math.floor(a.sh * 6)], x - s * .9, y - s * 1.6, s * 1.8, s * 1.6); }
+      g.fillStyle = '#9bd17a'; g.beginPath(); g.moveTo(0, Y(.68)); g.quadraticCurveTo(X(.5), Y(.64), w, Y(.69)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+    }
+    const gx = .12, dx = .88;
+    terrier(g, X(gx), Y(sol), U, cote < 0, time); terrier(g, X(dx), Y(sol), U, cote > 0, time);
+    // fleurs et herbes
+    if (!decor) for (const f of deco.fleurs) { if (Math.abs(f.y - sol) < .015) continue; const x = X(f.x), y = Y(f.y), sz = U * .006 * f.s; g.strokeStyle = '#5c9e44'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - sz * 3); g.stroke(); g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff', '#7bdff2'][Math.floor(f.c * 5)]; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + f.ph; g.beginPath(); g.arc(x + Math.cos(a) * sz * .6, y - sz * 3 + Math.sin(a) * sz * .6, sz * .5, 0, TAU); g.fill(); } }
+    // position : milieu = hasard pur ; vers le terrier à mesure que la série penche de son côté
+    const z = (t - .32) / .27, cible = .5 + cote * Math.max(-1, Math.min(1, z / 2.4)) * .3;
+    const vise = bonus ? (cote > 0 ? dx - .04 : gx + .04) : cible;
+    const dt = Math.min(.1, Math.max(0, time - hz.dernier)); hz.dernier = time;
+    const avant = hz.x; hz.x += (vise - hz.x) * Math.min(1, dt * 1.6); const v = (hz.x - avant) / Math.max(dt, 1e-3);
+    if (Math.abs(v) > .004) hz.dir = v > 0 ? 1 : -1; hz.pas += Math.min(.6, Math.abs(v) * 9);
+    hz.fete += ((bonus ? 1 : 0) - hz.fete) * Math.min(1, dt * 2);
+    const pose = bonus && Math.abs(hz.x - vise) < .02 ? 'saute' : Math.abs(v) > .006 ? 'marche' : (Math.sin(time * .7) > .2 ? 'renifle' : 'assis');
+    const sx = U * .065, hx = X(hz.x), hy = Y(sol) - sx * .55 + U * .012;
+    const sprite = imgs['herisson-' + (pose === 'marche' ? (Math.sin(hz.pas) > 0 ? 'marche1' : 'marche2') : pose)];
+    if (sprite) { g.save(); g.translate(hx, hy); g.scale(hz.dir, 1); const k = sx * 2.6 / sprite.width; g.drawImage(sprite, -sprite.width * k / 2, -sprite.height * k * .8, sprite.width * k, sprite.height * k); g.restore(); }
+    else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
+    for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
+    // au-delà du hasard : cœurs et étincelles au-dessus du terrier
+    if (hz.fete > .05) { const tx = X(cote > 0 ? dx : gx), ty = Y(sol) - U * .08;
+      deco.coeurs.forEach((c) => { const p = (c.ph + time * c.sp * .5) % 1, x = tx + X(c.dx) + Math.sin(time * 2 + c.ph * 9) * U * .01, y = ty - p * U * .25, s = U * .012 * (1 - p * .4); g.globalAlpha = hz.fete * (1 - p); g.fillStyle = ['#ff6f91', '#ff9ec4', '#ffd166'][Math.floor(c.c * 3)];
+        g.beginPath(); g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.6, y - s * .2, x - s * .6, y - s * 1.3, x, y - s * .45); g.bezierCurveTo(x + s * .6, y - s * 1.3, x + s * 1.6, y - s * .2, x, y + s * .9); g.fill(); });
+      g.globalAlpha = 1; }
+  }
   function lerpCol(a, b, k) { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const c = [16, 8, 0].map(s => Math.round(lerp((pa >> s) & 255, (pb >> s) & 255, clamp(k)))); return '#' + c.map(v => v.toString(16).padStart(2, '0')).join(''); }
 
-  global.IntentionScenes = { drawMandala, drawGarden, drawGardenArt };
+  global.IntentionScenes = { drawMandala, drawGarden, drawGardenArt, drawHerisson };
 })(window);
