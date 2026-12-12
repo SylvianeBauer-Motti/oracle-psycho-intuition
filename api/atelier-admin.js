@@ -31,5 +31,5 @@ module.exports = async function handler(req, res) {
     if (e.message === 'existe') return res.status(409).json({ error: 'Ce code existe déjà.' });
     throw e;
   }
-  return res.status(200).json({ codes: await atelier.lister(), mois: await atelier.requetesDuMois(), cleAnu: Boolean(process.env.ANU_QRNG_KEY) });
+  return res.status(200).json({ codes: await atelier.lister(), mois: await atelier.requetesDuMois(), plafond: atelier.plafond(), cleAnu: Boolean(process.env.ANU_QRNG_KEY) });
 };

@@ -49,6 +49,7 @@
   .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:999px; padding:13px 22px; font-weight:700; font-size:16px; background:var(--degrade); color:#1c1238; box-shadow:0 10px 30px -10px rgba(255,155,184,.75); }
   .btn.secondaire{ background:transparent; color:var(--creme); border:1px solid var(--bord); box-shadow:none; font-weight:600; }
   .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .carte h3{ font-size:17px; margin:20px 0 6px; color:var(--or-clair); }
   .btn-arret{ border-radius:999px; border:1px solid var(--bord); background:var(--verre); color:var(--creme); font:inherit; font-size:14px; font-weight:600; padding:8px 14px; backdrop-filter:blur(6px); }
   .btn-arret[hidden]{ display:none; }
   .reprise{ border:1px solid var(--bord); border-radius:16px; padding:12px 14px; margin:0 0 14px; background:rgba(255,217,138,.08); }
@@ -254,7 +255,12 @@
     <p>Concrètement, sur un essai d’une minute, ce que l’on voit à l’écran tient surtout au hasard. L’essai témoin le montre : le hasard seul produit lui aussi de belles séries. C’est en cumulant de nombreux essais, dans le journal ou en groupe, qu’un écart éventuel peut apparaître. Le seuil « au-delà du hasard » correspond à un résultat que le hasard seul atteint environ une fois sur 40 dans la direction visée.</p>
     <p>Un écart remarquable peut aussi apparaître à l’opposé de la cible : on parle alors de <i>psi-missing</i>. Le terme vient des travaux de J. B. Rhine ; Gertrude Schmeidler l’a notamment relié aux attitudes des participant·es (« effet moutons-chèvres »). L’Atelier le signale quand le résultat franchit le seuil dans ce sens.</p>
     <p>Source du hasard : les nombres sont fournis par le générateur quantique de l’ANU (Université nationale australienne) quand il est disponible ; sinon, par l’ordinateur, et l’écran l’indique. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public de nombres aléatoires.</p>
-    <p class="doux">Sources : Jahn, Dunne et coll., <i>Journal of Scientific Exploration</i> (1997, 2000) ; Bösch, Steinkamp et Boller, <i>Psychological Bulletin</i> (2006) ; Radin, Nelson, Dobyns et Houtkooper, <i>Psychological Bulletin</i> (2006).</p>
+    <h3>Deux façons de tirer le hasard : en direct ou à l’avance</h3>
+    <p><b>Avec l’ordinateur, le hasard se fabrique en direct</b>, pendant l’essai : chaque petit paquet de bits est tiré au moment où il s’affiche. L’ordinateur part d’une « graine » puisée dans le bruit de la machine (infimes variations de temps et de matériel), renouvelée régulièrement, puis en tire une suite par calcul. Statistiquement, elle se comporte comme un vrai hasard ; le seuil et les « 1 fois sur N » s’y appliquent de la même façon.</p>
+    <p><b>Avec l’ANU, le hasard est tiré à l’avance</b> : les bits de toute la séance sont produits d’un coup, au début, à partir des fluctuations du vide quantique, puis lus au fil des essais. Ils existent donc avant l’intention, mais personne ne les a vus. Cette situation rappelle la <b>rétro-PK</b> (psychokinèse rétroactive) : le physicien Helmut Schmidt, pionnier des générateurs aléatoires dès la fin des années 1960, a mené des expériences avec des suites de hasard enregistrées à l’avance et jamais observées, et il y a rapporté des effets comparables à ceux obtenus en direct. Ces résultats, comme le reste du domaine, restent discutés.</p>
+    <p>Une troisième lecture, la <b>théorie de l’augmentation de décision</b> d’Edwin May et Jessica Utts, propose que l’intention ne fasse pas pencher les bits, mais fasse choisir sans le savoir le bon moment pour lancer l’essai, celui où la suite à venir tombe bien. Dans cette hypothèse, la nature de la source compte peu.</p>
+    <p>Rien n’établit aujourd’hui qu’une source donne de meilleurs résultats que l’autre. Le journal permet de comparer ses propres séances « ordinateur » et « ANU » (hypothèse à fixer dans le journal). La comparaison mêle toutefois deux différences : quantique ou calculé, et direct ou à l’avance.</p>
+    <p class="doux">Sources : Jahn, Dunne et coll., <i>Journal of Scientific Exploration</i> (1997, 2000) ; Bösch, Steinkamp et Boller, <i>Psychological Bulletin</i> (2006) ; Radin, Nelson, Dobyns et Houtkooper, <i>Psychological Bulletin</i> (2006) ; Schmidt, travaux sur la rétro-PK (années 1970 à 1990) ; May, Utts et Spottiswoode, <i>Journal of Parapsychology</i> (1995).</p>
     <div class="actions"><button class="btn" type="button" data-retour>Retour</button></div>
   </div>
 </section>
@@ -294,7 +300,6 @@
   const SEUIL_Z = 1.96;                   // atteint par le hasard seul ~1 fois sur 40 dans le sens visé
   // Offre gratuite de l'ANU : 100 requêtes par mois. Une requête donne jusqu'à 1 024 nombres de
   // 16 bits (16 384 bits, soit 80 secondes d'essai) : on la demande au moment où l'essai commence.
-  const ANU_BLOC = 1024;
 
   // ---------- Sources du hasard ----------
   const sources = {
@@ -304,17 +309,18 @@
     // Vérifie que le générateur répond (au début d'une séance, ou après « Réessayer »).
     async testerAnu() { try { await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
     async verifierAnu() {
-      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.etatCode = j.code; } catch { this.anuPrete = false; this.etatCode = null; }
+      try { const r = await fetch('/api/qrng?check=1&code=' + encodeURIComponent(this.code), { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!(j.ready && j.code && j.code.ok); this.plafond = !!j.plafond; this.etatCode = j.code; } catch { this.anuPrete = false; this.etatCode = null; }
       this.choisir(); majCode();
     },
     async remplirAnu() {
       if (this.anuEnCours) return this.anuEnCours;
       this.anuEnCours = (async () => {
-        const r = await fetch('/api/qrng?n=' + ANU_BLOC + '&code=' + encodeURIComponent(this.code), { cache: 'no-store' });
+        const r = await fetch('/api/qrng?code=' + encodeURIComponent(this.code), { cache: 'no-store' });
         const j = await r.json().catch(() => ({}));
+        if (r.status === 429 && j.error === 'plafond') { this.plafond = true; this.anuPrete = false; this.raison = 'plafond'; throw new Error('plafond'); }
         if (!r.ok) { this.raison = j.error === 'code' ? j.raison : 'service'; throw new Error('anu ' + r.status); }
         this.raison = ''; if (this.etatCode && j.reste != null) { this.etatCode.reste = j.reste; majCode(); }
-        for (const v of j.data) for (let b = 15; b >= 0; b--) this.anuTampon.push((v >> b) & 1);
+        for (const c of j.hex || '') { const v = parseInt(c, 16); this.anuTampon.push((v >> 3) & 1, (v >> 2) & 1, (v >> 1) & 1, v & 1); }
       })().finally(() => { this.anuEnCours = null; });
       return this.anuEnCours;
     },
@@ -353,13 +359,14 @@
     p.classList.toggle('quantique', sources.actuelle !== 'ordi' && !panne); p.classList.toggle('panne', panne || (sources.forceOrdi && sources.anuPrete));
     $('source-explication').textContent = sources.actuelle === 'ordi'
       ? 'Version découverte : le hasard vient de l’ordinateur (générateur cryptographique, non quantique). Avec un code d’accès (stages, formations), l’Atelier utilise le générateur quantique de l’ANU. Un générateur USB branché passe en priorité.'
-      : sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU (Université nationale australienne), à partir des fluctuations du vide quantique, demandés au lancement de chaque essai. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
+      : sources.actuelle === 'anu' ? 'Nombres fournis par le générateur quantique de l’ANU (Université nationale australienne), à partir des fluctuations du vide quantique, demandés en une seule fois au début de la séance. L’Atelier est une création indépendante de Psycho-Intuition, qui s’appuie sur ce service public.' : 'Le hasard vient du générateur USB branché sur cet ordinateur.';
   }
   const RAISONS = { inconnu: 'Ce code n’existe pas.', desactive: 'Ce code a été désactivé.', expire: 'Ce code a expiré.', epuise: 'Ce code a utilisé tous ses essais.' };
   function majCode() {
     const e = sources.etatCode, el = $('code-etat'); el.className = 'doux';
     if (!sources.code) { el.textContent = ''; return; }
-    if (e && e.ok) { el.classList.add('ok'); el.textContent = `Code valable${e.label ? ' (' + e.label + ')' : ''} : générateur quantique activé` + (e.reste != null ? ` · ${e.reste} essai${e.reste > 1 ? 's' : ''} restant${e.reste > 1 ? 's' : ''}` : '') + (e.expire ? ` · jusqu’au ${e.expire.split('-').reverse().join('/')}` : '') + '.'; }
+    if (e && e.ok && sources.plafond) { el.classList.add('non'); el.textContent = 'Code valable, mais le quota quantique du mois est atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.'; return; }
+    if (e && e.ok) { el.classList.add('ok'); el.textContent = `Code valable${e.label ? ' (' + e.label + ')' : ''} : générateur quantique activé` + (e.reste != null ? ` · ${e.reste} séance${e.reste > 1 ? 's' : ''} restante${e.reste > 1 ? 's' : ''}` : '') + (e.expire ? ` · jusqu’au ${e.expire.split('-').reverse().join('/')}` : '') + '.'; }
     else { el.classList.add('non'); el.textContent = (e ? RAISONS[e.raison] || 'Code non valable.' : 'Vérification impossible pour le moment.') + ' L’Atelier utilise le hasard de l’ordinateur.'; }
   }
   async function validerCode() {
@@ -461,7 +468,7 @@
     sources.forceOrdi = false; sources.choisir();
     son.actif = $('opt-son').checked; $('btn-son').textContent = son.actif ? '♪' : '×';
     vue.theme = reglages.theme; vue.pole = POLES[vue.theme][0][0]; vue.cible = 0; vue.bonus = false;
-    essais = []; if (reglages.temoin) essais.push({ temoin: true }); for (let i = 0; i < reglages.nb; i++) essais.push({ temoin: false });
+    sources.anuTampon = []; essais = []; if (reglages.temoin) essais.push({ temoin: true }); for (let i = 0; i < reglages.nb; i++) essais.push({ temoin: false });
     seance = { date: new Date().toISOString(), theme: reglages.theme, mode: reglages.mode, duree: reglages.duree, essais: [] };
     son.demarrer();
     if (reglages.mode === 'groupe' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
@@ -492,12 +499,15 @@
     // 3. L'essai : 200 bits par seconde, comparés à la cible
     const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
     let source = sources.actuelle, sourceChangee = false;
-    sources.anuTampon = []; // des bits neufs pour chaque essai, demandés à son lancement
+    // les bits de l'ANU sont demandés une fois par séance (une requête suffit) et jamais réutilisés
     let t0 = performance.now();
     while (n < total && !fini()) {
       let lot;
       try { lot = await sources.bits(Math.min(BITS_PAR_PAS, total - n)); }
-      catch { const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; son.arreter(); montrer('accueil'); return; } if (choix === 'ordi') { if (n > 0) sourceChangee = true; else source = 'ordi'; } t0 += performance.now() - pause0; continue; }
+      catch {
+        // quota du mois atteint : passage discret au hasard de l'ordinateur, noté dans le journal
+        if (sources.raison === 'plafond') { sources.forceOrdi = true; sources.choisir(); majCode(); if (n > 0) sourceChangee = true; else source = 'ordi'; continue; }
+        const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; son.arreter(); montrer('accueil'); return; } if (choix === 'ordi') { if (n > 0) sourceChangee = true; else source = 'ordi'; } t0 += performance.now() - pause0; continue; }
       for (const b of lot) { if (b === bitCible) coups++; n++; if (n % BITS_PAR_SECONDE === 0) serie.push(coups - n / 2); }
       const z = (coups - n / 2) / Math.sqrt(n / 4); maxZ = Math.max(maxZ, z);
       vue.cible = progression(z); son.intensite(vue.cible);

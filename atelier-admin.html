@@ -36,7 +36,7 @@
 <body>
 <main>
   <h1>Codes de l’Atelier d’intention</h1>
-  <p class="doux">Sans code, l’Atelier utilise le hasard de l’ordinateur (version découverte, gratuite pour tous). Avec un code, il utilise le générateur quantique de l’ANU. Chaque essai consomme une requête (deux pour un essai de 2 minutes).</p>
+  <p class="doux">Sans code, l’Atelier utilise le hasard de l’ordinateur (version découverte, gratuite pour tous). Avec un code, il utilise le générateur quantique de l’ANU. Une séance entière (témoin et essais compris) consomme une seule requête. Au-delà du plafond du mois, l’Atelier passe de lui-même au hasard de l’ordinateur, en le signalant.</p>
 
   <section id="connexion">
     <h2>Connexion</h2>
@@ -59,7 +59,7 @@
         <div><label for="label">Pour qui, pour quoi</label><input id="label" placeholder="Stage de mars à Lyon"></div>
         <div><label for="code">Code (facultatif)</label><input id="code" placeholder="Créé automatiquement"></div>
         <div><label for="expire">Valable jusqu’au (facultatif)</label><input type="date" id="expire"></div>
-        <div><label for="max">Nombre d’essais (facultatif)</label><input type="number" id="max" min="1" step="1" placeholder="Illimité"></div>
+        <div><label for="max">Nombre de séances (facultatif)</label><input type="number" id="max" min="1" step="1" placeholder="Illimité"></div>
       </div>
       <button type="button" id="creer">Créer le code</button>
       <p class="erreur" id="erreur-creer"></p>
@@ -86,10 +86,11 @@
   }
   function afficher(j) {
     $('connexion').hidden = true; $('contenu').hidden = false;
-    $('jauge').style.width = Math.min(100, j.mois) + '%';
-    $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} envoyée${j.mois > 1 ? 's' : ''} à l’ANU ce mois-ci, sur 100 dans l’offre gratuite.` + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
+    const plafond = j.plafond || 95;
+    $('jauge').style.width = Math.min(100, 100 * j.mois / plafond) + '%';
+    $('mois').innerHTML = `<b>${j.mois}</b> requête${j.mois > 1 ? 's' : ''} sur <b>${plafond}</b> ce mois-ci (plafond fixé sous les 100 de l’offre gratuite de l’ANU), soit environ ${Math.max(0, plafond - j.mois)} séance${plafond - j.mois > 1 ? 's' : ''} quantique${plafond - j.mois > 1 ? 's' : ''} encore possible${plafond - j.mois > 1 ? 's' : ''}.` + (j.mois >= plafond ? ' <span class="erreur">Plafond atteint : l’Atelier utilise le hasard de l’ordinateur jusqu’au mois prochain.</span>' : '') + (j.cleAnu ? '' : ' <span class="erreur">La clé ANU_QRNG_KEY n’est pas installée.</span>');
     const aujourdhui = new Date().toISOString().slice(0, 10);
-    $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Essais</th><th></th></tr>' + j.codes.map((c) => {
+    $('liste').innerHTML = j.codes.length ? '<table><tr><th>Code</th><th>Pour</th><th>Validité</th><th>Séances</th><th></th></tr>' + j.codes.map((c) => {
       const fini = !c.actif || (c.expire && aujourdhui > c.expire) || (c.max && c.utilises >= c.max);
       return `<tr class="${fini ? 'off' : ''}"><td><code>${esc(c.code)}</code>${c.actif ? '' : '<br><small>désactivé</small>'}</td><td>${esc(c.label) || '—'}</td><td>${c.expire ? 'jusqu’au ' + date(c.expire) : 'sans limite'}</td><td>${c.utilises}${c.max ? ' / ' + c.max : ''}</td>
         <td><div class="actions"><button class="petit" data-basculer="${esc(c.code)}" data-actif="${c.actif ? '0' : '1'}">${c.actif ? 'Désactiver' : 'Réactiver'}</button><button class="petit danger" data-supprimer="${esc(c.code)}">Supprimer</button></div></td></tr>`;

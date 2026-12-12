@@ -2,7 +2,7 @@
 // La version découverte (hasard de l'ordinateur) est libre ; le générateur de l'ANU, limité à
 // 100 requêtes par mois dans l'offre gratuite, demande un code créé par Sylviane (stages,
 // formations, cadeaux) depuis la page /atelier-admin.
-//   atelier_code:<CODE> -> { code, label, expire (AAAA-MM-JJ ou null), max (essais ou null),
+//   atelier_code:<CODE> -> { code, label, expire (AAAA-MM-JJ ou null), max (séances ou null),
 //                           utilises, actif, cree }
 //   atelier_codes       -> ensemble des codes
 //   atelier_mois:<AAAA-MM> -> requêtes envoyées à l'ANU ce mois-là (tous codes confondus)
@@ -31,12 +31,17 @@ function etat(rec) {
   return { ok: true, label: rec.label, expire: rec.expire || null, reste: rec.max ? rec.max - rec.utilises : null };
 }
 
+// Une séance réussie compte pour le code ; chaque requête envoyée compte pour le mois.
 async function compterRequete(rec) {
   rec.utilises = (rec.utilises || 0) + 1;
   await redis.set(PREFIX + rec.code, rec);
+}
+async function compterMois() {
   const n = await redis.incr(moisCle());
   if (n === 1) await redis.expire(moisCle(), 400 * 24 * 60 * 60);
 }
+// Plafond mensuel de requêtes, sous le quota de l'ANU (100 dans l'offre gratuite).
+const plafond = () => Math.max(1, parseInt(process.env.ATELIER_PLAFOND, 10) || 95);
 
 async function lister() {
   const codes = await redis.smembers(SET);
@@ -84,4 +89,4 @@ async function sousLimite(cle, max, secondes) {
   return n <= max;
 }
 
-module.exports = { lireCode, etat, compterRequete, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };
+module.exports = { lireCode, etat, compterRequete, compterMois, plafond, lister, creer, basculer, supprimer, requetesDuMois, sousLimite, normaliser };
