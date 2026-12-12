@@ -159,6 +159,7 @@
         <label class="choix"><input type="radio" name="theme" value="mandala" checked><span>Mandala (Soleil ou Lotus)</span></label>
         <label class="choix"><input type="radio" name="theme" value="jardin"><span>Jardin (jour ou nuit)</span></label>
         <label class="choix"><input type="radio" name="theme" value="herisson"><span>Harry le hérisson (vers sa maison)</span></label>
+        <p class="doux" id="histoire-harry" hidden style="font-size:13px;margin:8px 0 0">Harry rentre chez lui, où l’attendent sa gamelle et son amie Rubis la rouge-gorge (Luna la chouette, la nuit). Dans l’autre maison, Basile le lapin fait la sieste : on ne le dérange pas.</p>
       </fieldset>
       <fieldset>
         <legend>Séance</legend>
@@ -652,6 +653,8 @@
     if (z <= -SEUIL_Z) return ['Psi-missing : au-delà du hasard, à l’opposé de la cible', 'missing'];
     return ['Dans les limites du hasard', 'dedans'];
   }
+  // l'amie qui attend Harry : Rubis la rouge-gorge le jour, Luna la chouette la nuit (19 h – 7 h)
+  const amieHarry = () => { const hh = new Date().getHours(); return hh >= 19 || hh < 7 ? 'Luna' : 'Rubis'; };
   function afficherPause(r) {
     vue.bonus = r.z >= SEUIL_Z;
     const [v] = verdict(r.z);
@@ -659,7 +662,8 @@
     $('pause-titre').textContent = v;
     $('pause-texte').innerHTML = `${fr(r.coups)} bits vers la cible sur ${fr(r.n)}, soit un écart de ${r.coups - r.n / 2 >= 0 ? '+' : ''}${fr(r.coups - r.n / 2)} (z = ${fr(r.z, 2)}). <b>${phraseHasard(r.z)}</b>` +
       (r.temoin ? ` ${T('C’est ce que le hasard produit seul : garde-le en tête pour les essais suivants.', 'C’est ce que le hasard produit seul : gardez-le en tête pour les essais suivants.')}` : (r.bonusVu && r.z < SEUIL_Z ? ' La courbe a franchi le seuil en cours de route, puis y est revenue.' : '')) +
-      (r.z <= -SEUIL_Z ? ' Un écart aussi net à l’opposé de la cible porte un nom en parapsychologie : le <i>psi-missing</i>.' : '');
+      (r.z <= -SEUIL_Z ? ' Un écart aussi net à l’opposé de la cible porte un nom en parapsychologie : le <i>psi-missing</i>.' : '') +
+      (vue.theme === 'herisson' && !r.temoin ? (r.z >= SEUIL_Z ? ` <br>${amieHarry()} fête l’arrivée de Harry, qui se régale à sa gamelle !` : r.z <= -SEUIL_Z ? ' <br>Harry s’est approché de la maison de Basile, qui voulait pourtant sa tranquillité.' : '') : '');
     courbe($('pause-courbe'), [{ serie: r.serie, couleur: r.temoin ? '#9ff0d0' : '#ffd98a' }]);
     const dernier = indexEssai >= essais.length - 1;
     $('btn-suite').textContent = dernier ? 'Voir le bilan' : 'Essai suivant';
@@ -895,7 +899,8 @@
   $('btn-plein').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
   $('btn-son').addEventListener('click', () => { son.actif = !son.actif; $('btn-son').textContent = son.actif ? '♪' : '×'; $('btn-son').setAttribute('aria-label', son.actif ? 'Couper le son' : 'Activer le son'); son.actif ? son.reprendre() : son.arreter(); });
   $('musique').addEventListener('change', (ev) => { const f = ev.target.files[0]; if (!f) return; son.musique = new Audio(URL.createObjectURL(f)); son.musique.loop = true; $('musique-nom').textContent = 'Ambiance choisie : ' + f.name; });
-  for (const r of document.querySelectorAll('input[name=theme]')) r.addEventListener('change', () => { vue.theme = r.value; vue.pole = POLES[r.value][0][0]; });
+  const majHistoire = () => { $('histoire-harry').hidden = document.querySelector('input[name=theme]:checked')?.value !== 'herisson'; };
+  for (const r of document.querySelectorAll('input[name=theme]')) r.addEventListener('change', () => { vue.theme = r.value; vue.pole = POLES[r.value][0][0]; majHistoire(); });
   addEventListener('keydown', (ev) => { if (ev.code !== 'Space' || ev.target.closest('select,input,button')) return; ev.preventDefault(); if ($('pause').classList.contains('actif')) suite(); else if ($('accueil').classList.contains('actif')) commencer(); });
   $('btn-code').addEventListener('click', validerCode);
   $('code-acces').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') validerCode(); });
@@ -904,6 +909,7 @@
   // Lien direct vers un univers : /intention?univers=herisson (ou mandala, jardin)
   const univers = new URLSearchParams(location.search).get('univers');
   if (POLES[univers]) { const r = document.querySelector(`input[name=theme][value="${univers}"]`); if (r) { r.checked = true; vue.theme = univers; vue.pole = POLES[univers][0][0]; } }
+  majHistoire();
   vue.cible = 0.32; majPastille(); sources.verifierAnu().then(() => synchroJournal());
 })();
 </script>
