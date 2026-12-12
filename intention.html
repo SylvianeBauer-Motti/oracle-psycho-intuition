@@ -231,7 +231,9 @@
   const PAS_MS = 100;                     // l'image se met à jour 10 fois par seconde
   const BITS_PAR_PAS = BITS_PAR_SECONDE * PAS_MS / 1000;
   const SEUIL_Z = 1.96;                   // atteint par le hasard seul ~1 fois sur 40 dans le sens visé
-  const ANU_BLOC = 128;                   // nombres de 16 bits par requête (2 048 bits, ~10 s)
+  // Offre gratuite de l'ANU : 100 requêtes par mois. Une requête donne jusqu'à 1 024 nombres de
+  // 16 bits (16 384 bits, soit 80 secondes d'essai) : on la demande au moment où l'essai commence.
+  const ANU_BLOC = 1024;
 
   // ---------- Sources du hasard ----------
   const sources = {
@@ -239,7 +241,7 @@
     nom(s = this.actuelle) { return { usb: 'Générateur USB', anu: 'Générateur quantique (ANU)', ordi: 'Hasard de l’ordinateur', mixte: 'ANU, puis ordinateur' }[s] || s; },
     choisir() { this.actuelle = this.usbPort ? 'usb' : (this.anuPrete && !this.forceOrdi) ? 'anu' : 'ordi'; majPastille(); },
     // Vérifie que le générateur répond (au début d'une séance, ou après « Réessayer »).
-    async testerAnu() { try { this.anuTampon = []; await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
+    async testerAnu() { try { await this.remplirAnu(); this.anuPanne = false; } catch { this.anuPanne = true; } majPastille(); return !this.anuPanne; },
     async verifierAnu() {
       try { const r = await fetch('/api/qrng?check=1', { cache: 'no-store' }); const j = await r.json(); this.anuPrete = !!j.ready; } catch { this.anuPrete = false; }
       this.choisir();
@@ -269,7 +271,6 @@
       if (this.actuelle === 'usb' && this.usbPort) return this.prendreUsb(n);
       if (this.actuelle === 'anu') {
         try {
-          if (this.anuTampon.length < n + BITS_PAR_SECONDE * 2 && !this.anuEnCours) this.remplirAnu().catch(() => {});
           if (this.anuTampon.length < n) await this.remplirAnu();
           return this.anuTampon.splice(0, n);
         } catch { this.anuPanne = true; majPastille(); throw new Error('anu_panne'); }
@@ -296,7 +297,7 @@
   function alertePanne(enCours) {
     $('alerte-texte').textContent = enCours
       ? 'L’essai est en pause. Tu peux réessayer, ou finir avec le hasard de l’ordinateur : l’essai sera alors noté « ANU, puis ordinateur » dans le bilan.'
-      : 'Le service de l’Université nationale australienne ne répond pas pour le moment. Tu peux réessayer dans un instant, ou faire la séance avec le hasard de l’ordinateur (non quantique).';
+      : 'Le service de l’Université nationale australienne ne répond pas pour le moment (ou le quota du mois est épuisé). Tu peux réessayer dans un instant, ou faire l’essai avec le hasard de l’ordinateur (non quantique).';
     const fen = $('alerte'); fen.classList.add('actif'); son.arreter(); $('alerte-reessayer').focus();
     return new Promise((resolve) => {
       const fin = (v) => { fen.classList.remove('actif'); for (const [id, f] of liens) $(id).removeEventListener('click', f); resolve(v); };
@@ -379,7 +380,6 @@
   async function commencer() {
     reglages = lireReglages();
     sources.forceOrdi = false; sources.choisir();
-    if (sources.actuelle === 'anu' && !(await sources.testerAnu())) { const choix = await alertePanne(false); if (choix === 'arret') return; }
     son.actif = $('opt-son').checked; $('btn-son').textContent = son.actif ? '♪' : '×';
     vue.theme = reglages.theme; vue.pole = POLES[vue.theme][0][0]; vue.cible = 0; vue.bonus = false;
     essais = []; if (reglages.temoin) essais.push({ temoin: true }); for (let i = 0; i < reglages.nb; i++) essais.push({ temoin: false });
@@ -413,11 +413,12 @@
     // 3. L'essai : 200 bits par seconde, comparés à la cible
     const total = reglages.duree * BITS_PAR_SECONDE; let n = 0, coups = 0; const serie = [0]; let bonusVu = false, maxZ = 0;
     const source = sources.actuelle; let sourceChangee = false;
+    sources.anuTampon = []; // des bits neufs pour chaque essai, demandés à son lancement
     let t0 = performance.now();
     while (n < total && !arret) {
       let lot;
       try { lot = await sources.bits(Math.min(BITS_PAR_PAS, total - n)); }
-      catch { const pause0 = performance.now(); const choix = await alertePanne(true); if (choix === 'arret') { arret = true; montrer('accueil'); return; } if (choix === 'ordi') sourceChangee = true; t0 += performance.now() - pause0; continue; }
+      catch { const pause0 = performance.now(); const choix = await alertePanne(n > 0); if (choix === 'arret') { arret = true; montrer('accueil'); return; } if (choix === 'ordi') sourceChangee = true; t0 += performance.now() - pause0; continue; }
       for (const b of lot) { if (b === bitCible) coups++; n++; if (n % BITS_PAR_SECONDE === 0) serie.push(coups - n / 2); }
       const z = (coups - n / 2) / Math.sqrt(n / 4); maxZ = Math.max(maxZ, z);
       vue.cible = progression(z); son.intensite(vue.cible);
