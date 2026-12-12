@@ -44,9 +44,15 @@
     // Adresse courte du calendrier, écrite sur les images (comptée, puis redirigée).
     { "pattern": "psycho-intuition.fr/avent*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/avent*", "zone_name": "psycho-intuition.fr" },
-    // Adresse courte de l'Atelier d'intention (redirigée vers oracle.psycho-intuition.fr/intention).
+    // L'Atelier d'intention et sa page de gestion sur le site principal, avec leurs images et appels.
     { "pattern": "psycho-intuition.fr/intention", "zone_name": "psycho-intuition.fr" },
-    { "pattern": "www.psycho-intuition.fr/intention", "zone_name": "psycho-intuition.fr" }
+    { "pattern": "www.psycho-intuition.fr/intention", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/atelier-admin*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/atelier-admin*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/assets/intention/*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/assets/intention/*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/api/qrng*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/api/qrng*", "zone_name": "psycho-intuition.fr" }
   ],
   // Lien interne vers Psycho-Assistant : vérifie le code d'accès pour « Mon jeu de l'Oracle ».
   // Identifiant du déploiement, pour la bulle « Une nouvelle version est disponible ».

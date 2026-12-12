@@ -24,6 +24,7 @@ const routes = new Map([
   ['/api/send-daily-oracle', sendDailyOracle],
   ['/api/qrng', qrng],
   ['/api/atelier-admin', atelierAdmin],
+  ['/atelier-admin/api', atelierAdmin],
 ]);
 
 function adaptResponse() {
@@ -67,13 +68,17 @@ export default {
     const short = url.pathname.replace(/^\/|\/$/g, '').toLowerCase();
     // Appareil exclu des compteurs (réglage « Ne plus compter cet appareil » sur /visites).
     const nc = /(?:^|;\s*)pi_nc=1(?:;|$)/.test(request.headers.get('cookie') || '');
-    // Adresse courte de l'Atelier d'intention : psycho-intuition.fr/intention → la page sur l'Oracle.
-    if (short === 'intention' && url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr')) {
-      return Response.redirect('https://oracle.psycho-intuition.fr/intention', 302);
+    // L'Atelier d'intention et sa page de gestion, servis directement sur psycho-intuition.fr
+    // (psycho-intuition.fr/intention et /atelier-admin), avec leurs images et leurs appels.
+    const principal = url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr');
+    if (principal && (short === 'intention' || short === 'atelier-admin')) {
+      return env.ASSETS.fetch(new Request(new URL('/' + short, request.url), request));
     }
+    if (principal && url.pathname.startsWith('/assets/intention/')) return env.ASSETS.fetch(request);
+    const atelier = short === 'api/qrng' || short === 'atelier-admin/api';
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
-    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {
+    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !atelier && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {
       return Response.redirect('https://oracle.psycho-intuition.fr/liens', 302);
     }
     // Pages vitrines des biais cognitifs : /biais/ et /biais/<nom-du-biais>.
