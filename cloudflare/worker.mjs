@@ -12,6 +12,7 @@ import techniquesPages from '../api/techniques-pages.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
+import atelierJournal from '../api/atelier-journal.js';
 
 const routes = new Map([
   ['/api/draw', draw],
@@ -26,6 +27,7 @@ const routes = new Map([
   ['/api/atelier-admin', atelierAdmin],
   ['/atelier-admin/api', atelierAdmin],
   ['/intention-admin/api', atelierAdmin],
+  ['/intention-journal', atelierJournal],
 ]);
 
 function adaptResponse() {
@@ -93,7 +95,7 @@ export default {
     // Les routes /intention* et /tci* (nécessaires pour les liens avec ?univers=…) attrapent aussi
     // d'éventuelles pages WordPress commençant pareil : elles repartent telles quelles vers le site.
     if (principal && !handler && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
-    const atelier = short === 'api/qrng' || short === 'atelier-admin/api' || short === 'intention-admin/api';
+    const atelier = short === 'api/qrng' || short === 'atelier-admin/api' || short === 'intention-admin/api' || short === 'intention-journal';
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
     if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !atelier && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && !go.COURTES[short]) {
@@ -125,7 +127,7 @@ export default {
     if (env.PSYCHO_ASSISTANT) globalThis.__PSYCHO_ASSISTANT_SERVICE = env.PSYCHO_ASSISTANT;
     const response = adaptResponse();
     let body;
-    if ((handler === subscribe || handler === deck || handler === preferences || handler === newsletter || handler === atelierAdmin) && request.method === 'POST') {
+    if ((handler === subscribe || handler === deck || handler === preferences || handler === newsletter || handler === atelierAdmin || handler === atelierJournal) && request.method === 'POST') {
       try {
         body = await parseBody(request);
       } catch {

@@ -198,6 +198,14 @@
       </div>
       <p class="doux" id="musique-nom" style="margin-top:8px"></p>
     </details>
+    <details class="installer">
+      <summary>📲 Installer l’Atelier sur ton écran d’accueil</summary>
+      <p class="doux" style="margin-top:8px">Ouvert depuis son icône, l’Atelier s’affiche en plein écran, sans la barre d’adresse.<br>
+      iPhone : bouton Partager (carré avec une flèche) → « Sur l’écran d’accueil ».<br>
+      Android : menu ⋮ → « Ajouter à l’écran d’accueil ».<br>
+      Ordinateur : icône d’installation dans la barre d’adresse (Chrome, Edge).<br>
+      Sur iPhone, l’Atelier installé a sa propre mémoire : entre ton code d’accès, et ton journal t’y suit.</p>
+    </details>
     <div class="actions">
       <p class="doux note-paysage" style="flex-basis:100%;margin:0 0 4px">Sur téléphone, l’Atelier se regarde de préférence à l’horizontale : tourne ton écran pour voir toute la scène.</p>
       <button class="btn" type="button" id="btn-commencer">Commencer</button>
@@ -255,7 +263,7 @@
   <div class="carte">
     <p class="kicker">Sur la durée</p>
     <h2 id="journal-titre">Mon journal</h2>
-    <p class="doux">Chaque séance s’ajoute ici, sur cet appareil. Sur une séance, le hasard domine ; c’est en cumulant les essais que l’on peut voir si quelque chose se dessine.</p>
+    <p class="doux">Chaque séance s’ajoute ici<span id="journal-ou"></span>. Sur une séance, le hasard domine ; c’est en cumulant les essais que l’on peut voir si quelque chose se dessine.</p>
     <div id="journal-total"></div>
     <div class="hypothese">
       <p class="kicker" style="margin-top:14px">Mon hypothèse</p>
@@ -457,6 +465,7 @@
     try { sources.code ? localStorage.setItem('pi_intention_code', sources.code) : localStorage.removeItem('pi_intention_code'); } catch { }
     $('code-etat').className = 'doux'; $('code-etat').textContent = sources.code ? 'Vérification…' : '';
     await sources.verifierAnu();
+    synchroJournal();
   }
   // Fenêtre « le générateur ne répond pas » : renvoie 'anu' (il répond de nouveau), 'ordi' ou 'arret'.
   function alertePanne(enCours) {
@@ -705,7 +714,31 @@
   // ---------- Journal (sur cet appareil) ----------
   const CLE = 'pi_intention_journal';
   function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
-  function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } }
+  function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } synchroJournal(); }
+  // Journal sauvegardé avec le code d'accès : fusion des séances de cet appareil et de celles
+  // enregistrées ailleurs (autre navigateur, appli installée, ordinateur).
+  let synchroEnCours = null;
+  function synchroJournal() {
+    const code = sources.code; majJournalOu();
+    if (!code) return Promise.resolve();
+    if (synchroEnCours) return synchroEnCours.then(() => synchroJournal());
+    synchroEnCours = (async () => {
+      try {
+        const r = await fetch('/intention-journal?code=' + encodeURIComponent(code), { cache: 'no-store' }); if (!r.ok) return;
+        const serveur = await r.json(), local = lireJournal(), dates = new Set(local.map((s) => s.date));
+        const tout = local.concat((serveur.journal || []).filter((s) => !dates.has(s.date))).sort((x, y) => String(x.date).localeCompare(String(y.date)));
+        const manquants = local.filter((s) => !(serveur.journal || []).some((x) => x.date === s.date));
+        localStorage.setItem(CLE, JSON.stringify(tout));
+        const hypLocale = lireHyp(), hypServeur = serveur.hypothese;
+        if (hypServeur && (!hypLocale || String(hypServeur.depuis) > String(hypLocale.depuis))) localStorage.setItem(CLE_HYP, JSON.stringify(hypServeur));
+        const envoyerHyp = hypLocale && (!hypServeur || String(hypLocale.depuis) > String(hypServeur.depuis));
+        if (manquants.length || envoyerHyp) await fetch('/intention-journal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, journal: manquants, hypothese: envoyerHyp ? hypLocale : undefined }) });
+        if ($('journal').classList.contains('actif')) afficherJournal();
+      } catch { }
+    })().finally(() => { synchroEnCours = null; });
+    return synchroEnCours;
+  }
+  function majJournalOu() { const el = $('journal-ou'); if (el) el.textContent = sources.code ? ', sauvegardée avec ton code : tu la retrouves sur tous tes appareils en entrant le même code' : ', sur cet appareil (avec un code d’accès, le journal te suit sur tous tes appareils)'; }
   const CLE_HYP = 'pi_intention_hypothese';
   const NOMS_HYP = { debut: 'les 20 premières secondes', fin: 'les 20 dernières secondes', milieu: 'le milieu de l’essai', groupe: 'les séances en groupe', solo: 'les séances seul·e', mandala: 'les séances avec le mandala', jardin: 'les séances avec le jardin', herisson: 'les séances avec le hérisson', anu: 'les essais avec le générateur quantique', ordi: 'les essais avec le hasard de l’ordinateur', missing: 'psi-missing, tous les essais' };
   function lireHyp() { try { return JSON.parse(localStorage.getItem(CLE_HYP) || 'null'); } catch { return null; } }
@@ -738,6 +771,7 @@
     zone.innerHTML = `<div class="resultat"><span>Depuis le ${depuis} · ${NOMS_HYP[h.type]} · ${essaisPris} essai${essaisPris > 1 ? 's' : ''}, ${fr(n)} bits</span><span>z = ${fr(z, 2)}</span></div><p class="doux">${phraseHasard(z)} ${conclusion}</p>`;
   }
   function afficherJournal() {
+    majJournalOu();
     const j = lireJournal(); let N = 0, K = 0, Nt = 0, Kt = 0; const cumul = [0];
     for (const s of j) for (const e of s.essais) { if (e.temoin) { Nt += e.n; Kt += e.coups; } else { N += e.n; K += e.coups; cumul.push(K - N / 2); } }
     const Z = N ? (K - N / 2) / Math.sqrt(N / 4) : 0, Zt = Nt ? (Kt - Nt / 2) / Math.sqrt(Nt / 4) : 0;
@@ -843,6 +877,7 @@
     const type = $('hyp-type').value, h = lireHyp();
     if (h && h.type !== type && !confirm('Changer d’hypothèse remet son compteur à zéro : seules les séances faites à partir de maintenant compteront. Continuer ?')) { $('hyp-type').value = h.type; return; }
     try { type ? localStorage.setItem(CLE_HYP, JSON.stringify({ type, depuis: new Date().toISOString() })) : localStorage.removeItem(CLE_HYP); } catch { }
+    synchroJournal();
     afficherHyp(lireJournal());
   });
   $('btn-effacer').addEventListener('click', () => { if (confirm('Effacer toutes les séances enregistrées sur cet appareil ?')) { try { localStorage.removeItem(CLE); } catch { } afficherJournal(); } });
@@ -859,7 +894,7 @@
   // Lien direct vers un univers : /intention?univers=herisson (ou mandala, jardin)
   const univers = new URLSearchParams(location.search).get('univers');
   if (POLES[univers]) { const r = document.querySelector(`input[name=theme][value="${univers}"]`); if (r) { r.checked = true; vue.theme = univers; vue.pole = POLES[univers][0][0]; } }
-  vue.cible = 0.32; majPastille(); sources.verifierAnu();
+  vue.cible = 0.32; majPastille(); sources.verifierAnu().then(() => synchroJournal());
 })();
 </script>
 </body>
