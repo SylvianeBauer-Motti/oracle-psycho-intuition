@@ -332,6 +332,7 @@
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
   for (const n of ['decor-jour', 'decor-nuit', 'marche', 'marche2', 'renifle', 'saute', 'assis', 'panneau']) charger('herisson-' + n, 'herisson-' + n + '.webp');
+  for (const n of ['lapin-regarde', 'lapin-applaudit']) charger(n, n + '.webp');
   const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
   const deco = (() => { const r = rng(77); return {
     fleurs: Array.from({ length: 70 }, () => ({ x: r(), y: .70 + r() * .28, c: r(), s: .6 + r() * .8, ph: r() * TAU })),
@@ -359,6 +360,15 @@
   // Le lapin, voisin du terrier qui n'est pas la maison du hérisson : il regarde, sort quand le
   // hérisson s'approche (psi-missing : visite chez le lapin), applaudit quand il rentre chez lui.
   function lapin(g, x, y, U, sortie, regard, fete, time) {
+    const im = imgs[fete ? 'lapin-applaudit' : 'lapin-regarde'] || (fete && imgs['lapin-regarde']);
+    if (im) {
+      const haut = U * (fete ? .12 : .095), larg = haut * im.width / im.height;
+      const cache = (1 - sortie) * haut * .55, rebond = fete ? Math.abs(Math.sin(time * 5)) * U * .01 : Math.sin(time * 1.1) * U * .002;
+      g.save(); g.beginPath(); g.rect(x - U * .1, y - U * .3, U * .2, U * .3 - U * .004); g.clip();
+      g.translate(x, y + cache - rebond); if (regard < 0) g.scale(-1, 1); g.rotate(fete ? Math.sin(time * 10) * .03 : 0);
+      if (nuitH()) g.filter = 'brightness(.78) saturate(.9)';
+      g.drawImage(im, -larg / 2, -haut, larg, haut); g.restore(); return;
+    }
     const s = U * .03, monte = sortie * s * 1.2 + (fete ? Math.abs(Math.sin(time * 5)) * s * .5 : 0);
     g.save(); g.beginPath(); g.rect(x - U * .06, y - U * .2, U * .12, U * .2 - U * .006); g.clip(); g.translate(x, y - monte);
     const oreille = Math.sin(time * 1.3) * .12;
@@ -445,7 +455,7 @@
     } else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
     // le lapin sort la tête quand le hérisson s'approche de chez lui ; il applaudit à l'arrivée
     const proche = Math.max(0, 1 - Math.abs(hz.x - lapinX) / .3);
-    hz.lapin = (hz.lapin || .35) + ((.35 + .65 * proche + hz.fete * .4) - (hz.lapin || .35)) * Math.min(1, dt * 2);
+    hz.lapin = (hz.lapin || .62) + ((.62 + .38 * proche + hz.fete * .4) - (hz.lapin || .62)) * Math.min(1, dt * 2);
     lapin(g, X(lapinX), Y(decor ? ouverture : sol) - U * .004, U, Math.min(1, hz.lapin), Math.sign(hz.x - lapinX), hz.fete > .5, time);
     if (!decor) for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
     // au-delà du hasard : cœurs et étincelles au-dessus du terrier
