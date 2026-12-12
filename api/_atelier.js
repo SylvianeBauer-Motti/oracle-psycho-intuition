@@ -41,7 +41,7 @@ async function compterMois() {
   if (n === 1) await redis.expire(moisCle(), 400 * 24 * 60 * 60);
 }
 // Plafond mensuel de requêtes, sous le quota de l'ANU (100 dans l'offre gratuite).
-const plafond = () => Math.max(1, parseInt(process.env.ATELIER_PLAFOND, 10) || 95);
+const plafond = () => Math.max(1, parseInt(process.env.ATELIER_PLAFOND, 10) || 99);
 
 async function lister() {
   const codes = await redis.smembers(SET);

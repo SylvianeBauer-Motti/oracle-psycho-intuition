@@ -6,7 +6,7 @@
 //   GET /api/qrng?code=X         → { source: 'anu', hex: 'chiffres hexadécimaux', bits, reste }
 // Une seule requête fournit 163 840 bits (1024 blocs de 10 × 16 bits), assez pour toute une
 // séance ; si l'ANU refuse ce format, repli sur 1024 nombres de 16 bits (16 384 bits).
-// Plafond mensuel (variable ATELIER_PLAFOND, 95 par défaut, sur les 100 de l'offre gratuite) :
+// Plafond mensuel (variable ATELIER_PLAFOND, 99 par défaut, sur les 100 de l'offre gratuite) :
 // au-delà, la page passe d'elle-même au hasard de l'ordinateur.
 const atelier = require('./_atelier.js');
 const ANU_URL = 'https://api.quantumnumbers.anu.edu.au';
