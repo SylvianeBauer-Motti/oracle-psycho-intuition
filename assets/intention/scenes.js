@@ -331,7 +331,7 @@
   // Le hérisson part du milieu ; sa position suit l'écart cumulé vers le terrier tiré au sort
   // (t = 0,32 + 0,27·z, voir intention.html). Au-delà du hasard, il rentre et fait la fête.
   // Illustrations facultatives (assets/intention/herisson-*.png) ; sinon, dessin vectoriel.
-  for (const n of ['decor-jour', 'marche1', 'marche2', 'renifle', 'assis', 'saute']) charger('herisson-' + n, 'herisson-' + n + '.png');
+  for (const n of ['decor-jour', 'decor-nuit', 'marche', 'renifle', 'saute']) charger('herisson-' + n, 'herisson-' + n + '.webp');
   const hz = { x: .5, vx: 0, dir: 1, pas: 0, dernier: 0, fete: 0 };
   const deco = (() => { const r = rng(77); return {
     fleurs: Array.from({ length: 70 }, () => ({ x: r(), y: .70 + r() * .28, c: r(), s: .6 + r() * .8, ph: r() * TAU })),
@@ -390,11 +390,19 @@
     if (pose === 'assis' || pose === 'saute') { g.strokeStyle = '#2b1d16'; g.lineWidth = Math.max(1, s * .03); g.beginPath(); g.arc(s * 1.12, s * .22, s * .08, .2, Math.PI - .4); g.stroke(); }
     g.restore();
   }
+  // Décor de nuit entre 19 h et 7 h (heure de l'appareil).
+  const nuitH = () => { const hh = new Date().getHours(); return hh >= 19 || hh < 7; };
   function drawHerisson(g, w, h, t, time, bonus, pole = 'droite') {
-    const U = Math.min(w, h * 1.6), X = (x) => x * w, Y = (y) => y * h, sol = .78, cote = pole === 'gauche' ? -1 : 1;
-    const decor = imgs['herisson-decor-jour'];
-    if (decor) couvrir(g, decor, w, h, 1, 1);
-    else {
+    const U = Math.min(w, h * 1.6), X = (x) => x * w, Y = (y) => y * h, cote = pole === 'gauche' ? -1 : 1, nuit = nuitH();
+    const decor = imgs['herisson-decor-' + (nuit ? 'nuit' : 'jour')] || imgs['herisson-decor-jour'];
+    // repères : terriers de l'illustration (ouvertures à 13 % et 87 % de la largeur), ou dessinés
+    let sol = .78, gx = .12, dx = .88, ouverture = .78;
+    if (decor) {
+      // l'image couvre l'écran : on convertit les repères de l'illustration en repères d'écran
+      const k = Math.max(w / decor.width, h / decor.height), dw = decor.width * k, dh = decor.height * k, ox = (w - dw) / 2, oy = (h - dh) * .55;
+      const ex = (u) => (ox + u * dw) / w, ey = (v) => (oy + v * dh) / h;
+      couvrir(g, decor, w, h, 1, 1); gx = ex(.132); dx = ex(.868); ouverture = ey(.712); sol = ey(.77);
+    } else {
       const ciel = g.createLinearGradient(0, 0, 0, h); ciel.addColorStop(0, '#8fd0f5'); ciel.addColorStop(.6, '#d9f0ff'); ciel.addColorStop(1, '#fff3dc'); g.fillStyle = ciel; g.fillRect(0, 0, w, h);
       g.fillStyle = 'rgba(255,214,102,.9)'; g.beginPath(); g.arc(X(.86), Y(.14), U * .045, 0, TAU); g.fill();
       for (const c of deco.nuages) { const cx = X(((c.x + time * c.sp) % 1.3) - .15), cy = Y(c.y), cs = U * c.s; g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(cx, cy, cs * .5, 0, TAU); g.arc(cx + cs * .45, cy - cs * .2, cs * .45, 0, TAU); g.arc(cx + cs * .9, cy, cs * .4, 0, TAU); g.fill(); }
@@ -403,14 +411,16 @@
       for (const a of deco.arbres) { const x = X(a.x), y = Y(.63), s = U * a.s; g.fillStyle = '#7a5638'; g.fillRect(x - s * .07, y - s * .5, s * .14, s * .55); g.drawImage(pf[Math.floor(a.sh * 6)], x - s * .9, y - s * 1.6, s * 1.8, s * 1.6); }
       g.fillStyle = '#9bd17a'; g.beginPath(); g.moveTo(0, Y(.68)); g.quadraticCurveTo(X(.5), Y(.64), w, Y(.69)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
     }
-    const gx = .12, dx = .88;
-    terrier(g, X(gx), Y(sol), U, cote < 0, time); terrier(g, X(dx), Y(sol), U, cote > 0, time);
     const maisonX = cote > 0 ? dx : gx, lapinX = cote > 0 ? gx : dx;
-    panneau(g, X(maisonX + (cote > 0 ? -.075 : .075)), Y(sol) + U * .01, U);
+    if (!decor) { terrier(g, X(gx), Y(sol), U, cote < 0, time); terrier(g, X(dx), Y(sol), U, cote > 0, time); }
+    else { // halo doux sur la maison
+      const p = .5 + .5 * Math.sin(time * 2.5), gr = g.createRadialGradient(X(maisonX), Y(ouverture) - U * .03, 0, X(maisonX), Y(ouverture) - U * .03, U * .13);
+      gr.addColorStop(0, `rgba(255,236,170,${.28 + .2 * p})`); gr.addColorStop(1, 'rgba(255,236,170,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = gr; g.fillRect(X(maisonX) - U * .14, Y(ouverture) - U * .17, U * .28, U * .28); g.globalCompositeOperation = 'source-over'; }
+    panneau(g, X(maisonX + (cote > 0 ? -.11 : .11)), Y(sol) + U * .01, U);
     // fleurs et herbes
     if (!decor) for (const f of deco.fleurs) { if (Math.abs(f.y - sol) < .015) continue; const x = X(f.x), y = Y(f.y), sz = U * .006 * f.s; g.strokeStyle = '#5c9e44'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - sz * 3); g.stroke(); g.fillStyle = ['#ff8fab', '#ffd166', '#ffffff', '#c77dff', '#7bdff2'][Math.floor(f.c * 5)]; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + f.ph; g.beginPath(); g.arc(x + Math.cos(a) * sz * .6, y - sz * 3 + Math.sin(a) * sz * .6, sz * .5, 0, TAU); g.fill(); } }
     // position : milieu = hasard pur ; vers le terrier à mesure que la série penche de son côté
-    const z = (t - .32) / .27, cible = .5 + cote * Math.max(-1, Math.min(1, z / 2.4)) * .3;
+    const z = (t - .32) / .27, cible = .5 + cote * Math.max(-1, Math.min(1, z / 2.4)) * (dx - .6);
     const vise = bonus ? (cote > 0 ? dx - .04 : gx + .04) : cible;
     const dt = Math.min(.1, Math.max(0, time - hz.dernier)); hz.dernier = time;
     const avant = hz.x; hz.x += (vise - hz.x) * Math.min(1, dt * 1.6); const v = (hz.x - avant) / Math.max(dt, 1e-3);
@@ -418,16 +428,23 @@
     hz.fete += ((bonus ? 1 : 0) - hz.fete) * Math.min(1, dt * 2);
     const pose = bonus && Math.abs(hz.x - vise) < .02 ? 'saute' : Math.abs(v) > .006 ? 'marche' : (Math.sin(time * .7) > .2 ? 'renifle' : 'assis');
     const sx = U * .065, hx = X(hz.x), hy = Y(sol) - sx * .55 + U * .012;
-    const sprite = imgs['herisson-' + (pose === 'marche' ? (Math.sin(hz.pas) > 0 ? 'marche1' : 'marche2') : pose)];
-    if (sprite) { g.save(); g.translate(hx, hy); g.scale(hz.dir, 1); const k = sx * 2.6 / sprite.width; g.drawImage(sprite, -sprite.width * k / 2, -sprite.height * k * .8, sprite.width * k, sprite.height * k); g.restore(); }
-    else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
+    const sprite = imgs['herisson-' + (pose === 'marche' ? 'marche' : pose === 'saute' ? 'saute' : 'renifle')];
+    if (sprite) {
+      // une seule image de marche : petit balancement et rebond à chaque pas
+      const larg = U * .14, k = larg / sprite.width, haut = sprite.height * k;
+      const rebond = pose === 'marche' ? -Math.abs(Math.sin(hz.pas)) * U * .006 : pose === 'saute' ? -Math.abs(Math.sin(time * 6)) * U * .04 : 0;
+      const bascule = pose === 'marche' ? Math.sin(hz.pas) * .04 : pose === 'renifle' ? Math.sin(time * .8) * .02 : 0;
+      g.save(); g.fillStyle = 'rgba(30,25,15,.18)'; g.beginPath(); g.ellipse(hx, Y(sol) + U * .004, larg * .42, U * .012, 0, 0, TAU); g.fill();
+      g.translate(hx, Y(sol) + rebond); g.scale(hz.dir, 1); g.rotate(bascule); if (nuit) g.filter = 'brightness(.78) saturate(.9)';
+      g.drawImage(sprite, -larg / 2, -haut, larg, haut); g.restore();
+    } else herisson(g, hx, hy, sx, hz.dir, hz.pas, pose, time);
     // le lapin sort la tête quand le hérisson s'approche de chez lui ; il applaudit à l'arrivée
     const proche = Math.max(0, 1 - Math.abs(hz.x - lapinX) / .3);
     hz.lapin = (hz.lapin || .35) + ((.35 + .65 * proche + hz.fete * .4) - (hz.lapin || .35)) * Math.min(1, dt * 2);
-    lapin(g, X(lapinX), Y(sol) - U * .004, U, Math.min(1, hz.lapin), Math.sign(hz.x - lapinX), hz.fete > .5, time);
-    for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
+    lapin(g, X(lapinX), Y(decor ? ouverture : sol) - U * .004, U, Math.min(1, hz.lapin), Math.sign(hz.x - lapinX), hz.fete > .5, time);
+    if (!decor) for (const gr of deco.herbe) { if (gr.y < sol + .02) continue; const hh = gr.h * U; g.strokeStyle = lerpCol('#5c9e44', '#9ad46e', gr.sh); g.lineWidth = 1.3; g.beginPath(); g.moveTo(X(gr.x), Y(gr.y)); g.quadraticCurveTo(X(gr.x) + gr.b * U * .4, Y(gr.y) - hh * .6, X(gr.x) + gr.b * U + Math.sin(time * 1.5 + gr.x * 20) * 2, Y(gr.y) - hh); g.stroke(); }
     // au-delà du hasard : cœurs et étincelles au-dessus du terrier
-    if (hz.fete > .05) { const tx = X(cote > 0 ? dx : gx), ty = Y(sol) - U * .08;
+    if (hz.fete > .05) { const tx = X(cote > 0 ? dx : gx), ty = Y(decor ? ouverture : sol) - U * .1;
       deco.coeurs.forEach((c) => { const p = (c.ph + time * c.sp * .5) % 1, x = tx + X(c.dx) + Math.sin(time * 2 + c.ph * 9) * U * .01, y = ty - p * U * .25, s = U * .012 * (1 - p * .4); g.globalAlpha = hz.fete * (1 - p); g.fillStyle = ['#ff6f91', '#ff9ec4', '#ffd166'][Math.floor(c.c * 3)];
         g.beginPath(); g.moveTo(x, y + s * .9); g.bezierCurveTo(x - s * 1.6, y - s * .2, x - s * .6, y - s * 1.3, x, y - s * .45); g.bezierCurveTo(x + s * .6, y - s * 1.3, x + s * 1.6, y - s * .2, x, y + s * .9); g.fill(); });
       g.globalAlpha = 1; }
