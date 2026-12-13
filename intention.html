@@ -172,9 +172,9 @@
       <fieldset>
         <legend>Déroulé</legend>
         <label class="choix" for="nb-essais">Essais d’intention</label>
-        <select id="nb-essais"><option value="1">1 essai</option><option value="3" selected>3 essais</option><option value="5">5 essais</option></select>
+        <select id="nb-essais"><option value="3" selected>3 essais</option><option value="5">5 essais</option></select>
         <label class="choix" for="duree" style="margin-top:8px">Durée d’un essai</label>
-        <select id="duree"><option value="30">30 secondes</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option></select>
+        <select id="duree"><option value="60" selected>1 minute</option><option value="120">2 minutes</option></select>
       </fieldset>
       <fieldset>
         <legend>Options</legend>
@@ -799,7 +799,7 @@
     const j = lireJournal(); let N = 0, K = 0, Nt = 0, Kt = 0; const cumul = [0];
     for (const s of j) for (const e of s.essais) { if (e.temoin) { Nt += e.n; Kt += e.coups; } else { N += e.n; K += e.coups; cumul.push(K - N / 2); } }
     const Z = N ? (K - N / 2) / Math.sqrt(N / 4) : 0, Zt = Nt ? (Kt - Nt / 2) / Math.sqrt(Nt / 4) : 0;
-    $('journal-total').innerHTML = j.length ? `<div class="resultat"><span>${j.length} séance${j.length > 1 ? 's' : ''} · ${fr(N)} bits d’intention</span><span>z = ${fr(Z, 2)} · <span class="verdict ${verdict(Z)[1]}">${verdict(Z)[0]}</span></span></div><p class="doux">${phraseHasard(Z)}</p>` + (Nt ? `<div class="resultat"><span>Essais témoins · ${fr(Nt)} bits</span><span>z = ${fr(Zt, 2)}</span></div>` : '') : '<p>Aucune séance pour l’instant.</p>';
+    $('journal-total').innerHTML = j.length ? `<div class="resultat"><span>${j.length} séance${j.length > 1 ? 's' : ''} · ${fr(N)} bits d’intention</span><span>z = ${fr(Z, 2)} · <span class="verdict ${verdict(Z)[1]}">${verdict(Z)[0]}</span></span></div><p class="doux">${phraseHasard(Z)} Plus le total d’essais grandit, plus le journal devient parlant : une séance seule ne permet jamais de conclure.</p>` + (Nt ? `<div class="resultat"><span>Essais témoins · ${fr(Nt)} bits</span><span>z = ${fr(Zt, 2)}</span></div>` : '') : '<p>Aucune séance pour l’instant.</p>';
     // courbe par essai (chaque point = un essai)
     const c = $('journal-courbe'), x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
     if (cumul.length > 1) { const nEssais = []; let n = 0; for (const s of j) for (const e of s.essais) if (!e.temoin) { n += e.n; nEssais.push(n); }
