@@ -333,6 +333,31 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d
   document.addEventListener('dragstart', guard, true);
 })();
 </script>
-<style>img, svg, picture, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }</style>
+<script>
+// Réglage discret pour Sylviane : un appui long (3 s) sur la ligne « Psycho-Intuition · décembre » active ou désactive
+// « Ne plus compter cet appareil » (cookie pi_nc, comme sur la page des visites). Utile dans
+// l'appli installée sur l'écran d'accueil, qui n'a pas de barre d'adresse et garde sa propre mémoire.
+(function () {
+  var etoile = document.querySelector('header .kicker');
+  if (!etoile) return;
+  var minuteur = null;
+  var stop = function () { clearTimeout(minuteur); minuteur = null; };
+  etoile.addEventListener('pointerdown', function () {
+    stop();
+    minuteur = setTimeout(function () {
+      minuteur = null;
+      var moi = /(?:^|;\s*)pi_nc=1(?:;|$)/.test(document.cookie);
+      if (!confirm(moi ? 'Cet appareil n’est pas compté dans les visites. Le compter de nouveau ?' : 'Ne plus compter cet appareil dans les visites ?')) return;
+      var dom = /(^|\.)psycho-intuition\.fr$/.test(location.hostname) ? '; Domain=psycho-intuition.fr' : '';
+      document.cookie = 'pi_nc=' + (moi ? 0 : 1) + dom + '; Path=/; Max-Age=' + (moi ? 0 : 2 * 365 * 24 * 3600) + '; Secure; SameSite=Lax';
+      var s = document.getElementById('status');
+      if (s) s.textContent = moi ? 'Cet appareil est de nouveau compté.' : '✅ Cet appareil n’est plus compté dans les visites.';
+    }, 3000);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { etoile.addEventListener(t, stop); });
+})();
+</script>
+<style>header .kicker { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+img, svg, picture, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }</style>
 </body>
 </html>
