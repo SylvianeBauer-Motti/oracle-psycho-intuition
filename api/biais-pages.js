@@ -121,7 +121,7 @@ function pageBiais(p) {
   const voisins = PAGES.filter((q) => q.categorie === p.categorie && q !== p)
     .sort((x, y) => Math.abs(x.b.num - b.num) - Math.abs(y.b.num - b.num)).slice(0, 6);
   const canonical = `${SITE}/biais/${p.slug}`;
-  const description = (b.sous_titre ? b.sous_titre + ' : ' : '') + texte;
+  const description = (b.sous_titre ? b.sous_titre + ' : ' + String(texte).replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase()) : texte);
   return gabarit({
     title: `${p.titre} : définition et exemple | Psycho-Intuition`,
     description: description.length > 158 ? description.slice(0, 155).replace(/\s+\S*$/, '') + '…' : description,

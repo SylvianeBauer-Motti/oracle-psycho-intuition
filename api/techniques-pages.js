@@ -52,7 +52,7 @@ function pageTechnique(p) {
     .sort((a, b) => a.score - b.score).slice(0, 6).map((x) => x.q);
   const canonical = `${SITE}/techniques/${p.slug}`;
   const accroche = t.situation ? 'Pour ces moments où ' + t.situation : texte;
-  const description = (t.sous_titre ? t.sous_titre + ' : ' : '') + accroche;
+  const description = (t.sous_titre ? t.sous_titre + ' : ' + String(accroche).replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase()) : accroche);
   return gabarit({
     theme: 'techniques', image: 'ampoule-techniques.png',
     title: `${p.titre} : à quoi ça sert, quand l’utiliser | Psycho-Intuition`,
