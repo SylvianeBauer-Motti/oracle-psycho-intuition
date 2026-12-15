@@ -87,6 +87,11 @@ export default {
       if (['intention', 'tci'].includes(short)) return new Response(MIGRATION_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       url.protocol = 'https:'; return Response.redirect(url.toString(), 301);
     }
+    // robots.txt de l'Oracle : tout est ouvert, et le plan du site (hébergé sur psycho-intuition.fr)
+    // liste aussi la page d'accueil de l'Oracle.
+    if (url.hostname === 'oracle.psycho-intuition.fr' && short === 'robots.txt') {
+      return new Response('User-agent: *\nAllow: /\n\nSitemap: https://psycho-intuition.fr/fiches-sitemap.xml\n', { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    }
     // robots.txt de WordPress (réglable dans All in One SEO), complété par le plan du site des
     // fiches /biais/ et /techniques/, que WordPress ne connaît pas.
     if (principal && short === 'robots.txt') {
