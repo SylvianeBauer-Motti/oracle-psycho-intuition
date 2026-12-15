@@ -219,8 +219,28 @@ async function visitStats(source, days) {
   return keys.map((k, i) => ({ jour: k[1], visites: Number(values[i] || 0) }));
 }
 
+// Liste d'attente de la version anglaise de la formation (page psycho-intuition.fr/en).
+// On ne garde que l'adresse et la date ; l'adresse se retire par le lien de l'e-mail de
+// confirmation (même jeton que le désabonnement de l'oracle).
+const EN_WAITLIST_PREFIX = 'en_waitlist:';
+const EN_WAITLIST_SET = 'en_waitlist_all';
+async function addEnWaitlist(email) {
+  const key = normalizeEmail(email);
+  const created = await redis.set(EN_WAITLIST_PREFIX + key, { email: key, at: new Date().toISOString() }, { nx: true });
+  await redis.sadd(EN_WAITLIST_SET, key);
+  return created === 'OK';
+}
+async function removeEnWaitlist(email) {
+  const key = normalizeEmail(email);
+  await redis.del(EN_WAITLIST_PREFIX + key);
+  await redis.srem(EN_WAITLIST_SET, key);
+}
+async function countEnWaitlist() {
+  return Number(await redis.scard(EN_WAITLIST_SET)) || 0;
+}
+
 module.exports = {
-  countVisit, visitStats,
+  countVisit, visitStats, addEnWaitlist, removeEnWaitlist, countEnWaitlist,
   addSubscriber, removeSubscriber, isSubscribed, listAllSubscribers, normalizeEmail,
   getSubscriber, updatePreferences, addNewsletterOnly, underLimit,
   newsletterConfirmToken, verifyNewsletterConfirmToken,

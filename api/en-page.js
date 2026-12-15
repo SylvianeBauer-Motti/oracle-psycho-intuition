@@ -1,0 +1,137 @@
+// api/en-page.js — page de test en anglais pour la formation (psycho-intuition.fr/en).
+// But : mesurer s'il existe un public anglophone avant de traduire quoi que ce soit.
+//   GET  /en          → la page (visite comptée, hors robots et appareils exclus)
+//   POST /en/notify   → inscription à la liste d'attente + e-mail de confirmation
+//   GET  /en/remove   → retrait de la liste (lien de l'e-mail de confirmation)
+// Les totaux (visites, inscrit·es) s'affichent sur psycho-intuition.fr/visites.
+
+const { countVisit, addEnWaitlist, removeEnWaitlist, normalizeEmail, underLimit, unsubscribeToken, verifyUnsubscribeToken } = require('./_db');
+const { sendEmail, escapeHtml: esc } = require('./_email');
+const { BOT_RE } = require('./go');
+
+const SITE = 'https://psycho-intuition.fr';
+const PAGE_URL = SITE + '/en';
+const NOTIFY_TO = process.env.BREVO_REPLY_TO_EMAIL;
+const jeton = (email) => unsubscribeToken('en-waitlist:' + normalizeEmail(email));
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const MODULES = [
+  ['1', 'ACTIVATION', 'Intention, attention & discernment', 'Lay the foundations of your practice: clarify your intention, direct your attention and recognise the filters that shape what you perceive.', 'About 2 weeks'],
+  ['2', 'CONNECTION', 'Body & emotions', 'Develop your body awareness: explore sensations, emotions and movement, and learn to describe what you feel with precision.', 'About 2 weeks'],
+  ['3', 'SYMBOLISM', 'Nature, dreams & synchronicities', 'Work with dreams, cards, nature and creative expression to enrich your intuitive language – without over-interpreting.', 'About 2 weeks'],
+  ['4', 'IMMERSION', 'Remote perception, practice & ethics', 'Sketching, explorations of time, complete sessions and card readings: organise your impressions, examine your interpretations and practise responsibly.', 'At your own pace'],
+];
+
+function gabarit({ title, description, body, index = true }) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? 'index, follow' : 'noindex, nofollow'}">
+<link rel="canonical" href="${PAGE_URL}"><link rel="alternate" hreflang="en" href="${PAGE_URL}"><link rel="alternate" hreflang="fr" href="${SITE}/formations/">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${PAGE_URL}">
+<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png"><meta name="theme-color" content="#0d1220">
+<style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#eef0f5;min-height:100vh;
+background:radial-gradient(ellipse at 20% -10%,rgba(64,170,190,.2),transparent 55%),radial-gradient(ellipse at 100% 30%,rgba(240,155,145,.12),transparent 55%),#0d1220}
+main{max-width:760px;margin:0 auto;padding:48px 16px 48px}a{color:#8fd3e0}
+.kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#e8c977;font-weight:700;margin:0 0 10px}
+h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7vw,48px);line-height:1.08;margin:0 0 16px}h1 em{color:#F09B91;font-style:italic}
+.intro{color:#c3cadd;font-size:17px;line-height:1.65;margin:0 0 28px}
+h2{font-family:'Cormorant Garamond',serif;font-size:28px;margin:36px 0 14px}
+.atouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.atout{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px}
+.atout b{display:block;color:#e8c977;margin-bottom:6px}.atout p{margin:0;color:#c3cadd;font-size:14.5px;line-height:1.55}
+.modules{display:grid;gap:12px}.module{background:#f6f3ec;color:#1a1a1a;border-radius:18px;padding:18px 20px}
+.module .num{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7a7a7a}.module h3{font-family:'Cormorant Garamond',serif;font-size:24px;color:#0057a3;margin:2px 0 2px}
+.module .sous{font-style:italic;color:#2a7f7e;margin:0 0 8px}.module p{margin:0;line-height:1.6;color:#333;font-size:15px}.module small{display:block;margin-top:8px;color:#8a8a8a}
+.formulaire{margin-top:36px;background:#f6f3ec;color:#1a1a1a;border-radius:20px;padding:24px 22px;box-shadow:0 25px 60px -25px rgba(0,0,0,.7)}
+.formulaire h2{color:#0057a3;margin:0 0 8px}.formulaire p{line-height:1.6;color:#333;margin:0 0 14px}
+.champ{display:flex;flex-wrap:wrap;gap:10px}.champ input[type=email]{flex:1 1 240px;min-height:48px;border:1px solid #d9d0bc;border-radius:999px;padding:0 18px;font:inherit;font-size:16px}
+button{min-height:48px;border:0;border-radius:999px;padding:0 24px;background:#0057a3;color:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer}
+.accord{display:flex;gap:10px;align-items:flex-start;margin:14px 0 16px;font-size:14px;color:#555;line-height:1.5}.accord input{margin-top:3px;width:18px;height:18px;flex:none}
+.piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.petit{font-size:13px;color:#8a8a8a;margin:12px 0 0}
+.apropos{color:#c3cadd;line-height:1.65}
+footer{margin-top:40px;text-align:center;color:#6d7489;font-size:13px;line-height:1.7}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;letter-spacing:.08em;font-size:18px}</style></head>
+<body><main>${body}<footer><div class="sig">· Psycho-Intuition ·</div>Paris, France · <a href="${SITE}/formations/" hreflang="fr" lang="fr">Version française</a></footer></main></body></html>`;
+}
+
+function page() {
+  return gabarit({
+    title: 'Online Intuition Training Grounded in Psychology | Psycho-Intuition',
+    description: 'Develop your intuition with a structured online course combining intuitive practice, body awareness, symbolism and cognitive psychology. English version in preparation – join the waiting list.',
+    body: `<p class="kicker">Online course · English version in preparation</p>
+<h1>Develop your intuition, <em>with your critical mind switched on</em></h1>
+<p class="intro">Psycho-Intuition is an online training that brings together intuitive practice, body awareness, hypnosis-based exercises and what psychology has learned about perception and cognitive biases. It is currently taught in French, and an English version is being considered. If you would like to take it, leave your email below: you will be the first to know.</p>
+<div class="atouts">
+<div class="atout"><b>Practice and discernment</b><p>Exercises to explore your impressions, and tools to examine them: telling an intuition from a hope, a fear or a cognitive bias.</p></div>
+<div class="atout"><b>A clear path</b><p>Four modules, step by step, online and at your own pace – a common thread instead of scattered exercises.</p></div>
+<div class="atout"><b>Honest about what is known</b><p>Research is cited, open questions are flagged, and no miracle is promised.</p></div>
+</div>
+<h2>The four modules</h2>
+<div class="modules">${MODULES.map(([n, nom, sous, texte, duree]) => `<section class="module"><div class="num">Module ${n}</div><h3>${nom}</h3><p class="sous">${sous}</p><p>${texte}</p><small>${duree}</small></section>`).join('')}</div>
+<form class="formulaire" method="post" action="/en/notify">
+<h2>Be the first to know</h2>
+<p>The English version will only be produced if enough people are interested. Leave your email and you will receive a single message when it opens.</p>
+<div class="champ"><input type="email" name="email" required autocomplete="email" placeholder="Your email address" aria-label="Your email address"></div>
+<div class="piege" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<label class="accord"><input type="checkbox" name="accord" value="1" required>I agree to receive an email when the English version opens. Nothing else.</label>
+<button type="submit">Notify me</button>
+<p class="petit">Your address is used for this purpose only. You can remove it at any time with the link in the confirmation email.</p>
+</form>
+<h2>About</h2>
+<p class="apropos">The course was created by Sylviane Bauer-Motti, founder of Psycho-Intuition, based in Paris. Her approach combines intuitive practice with a careful look at how the mind works: attention, memory, emotions and the cognitive biases that can make us see what we expect to see.</p>`,
+  });
+}
+
+function message(titre, texte) {
+  return gabarit({ title: titre + ' | Psycho-Intuition', description: titre, index: false,
+    body: `<p class="kicker">Psycho-Intuition</p><h1>${esc(titre)}</h1><p class="intro">${texte}</p><p><a href="${PAGE_URL}">← Back to the course page</a></p>` });
+}
+
+async function notify(req, res) {
+  const body = req.body || {};
+  if (body.website) return res.status(200).send(message('Thank you!', 'You are on the list.')); // robot
+  const email = normalizeEmail(body.email);
+  if (!EMAIL_RE.test(email) || email.length > 200) return res.status(400).send(message('Please check your email address', 'It does not look valid. Please go back and try again.'));
+  if (!body.accord) return res.status(400).send(message('One more step', 'Please tick the box to agree to receive an email when the English version opens, then try again.'));
+  if (!(await underLimit('en_waitlist', 60, 3600))) return res.status(429).send(message('Please try again later', 'Too many requests right now.'));
+  const nouveau = await addEnWaitlist(email);
+  if (nouveau) {
+    const retrait = `${PAGE_URL}/remove?e=${encodeURIComponent(email)}&t=${jeton(email)}`;
+    await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'You are on the list – Psycho-Intuition in English',
+      html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:560px">
+<p>Hello,</p><p>Thank you for your interest in the English version of the Psycho-Intuition course. You will receive one email when it opens.</p>
+<p>Warm regards,<br>Sylviane Bauer-Motti<br>Psycho-Intuition</p>
+<p style="font-size:12px;color:#888;margin-top:28px">You received this email because this address was entered on ${PAGE_URL}. <a href="${retrait}">Remove my address</a></p></div>` });
+    if (NOTIFY_TO) await sendEmail({ to: NOTIFY_TO, senderName: 'Psycho-Intuition', subject: 'Nouvelle inscription – page anglaise de la formation',
+      html: `<p>Nouvelle inscription sur la liste d’attente de la version anglaise :</p><p><b>${esc(email)}</b></p><p>Le total est visible sur ${SITE}/visites.</p>` });
+  }
+  return res.status(200).send(message('Thank you!', 'You are on the list. A confirmation email is on its way – check your spam folder if you cannot find it.'));
+}
+
+async function remove(req, res) {
+  const q = req.query || {};
+  const email = normalizeEmail(q.e);
+  if (!email || !verifyUnsubscribeToken('en-waitlist:' + email, q.t)) return res.status(400).send(message('Invalid link', 'This removal link is not valid.'));
+  await removeEnWaitlist(email);
+  return res.status(200).send(message('Your address has been removed', 'You will not receive any more emails about the English version.'));
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  const action = String(req.action || '').replace(/^\/+|\/+$/g, '');
+  try {
+    if (action === 'notify') {
+      if (req.method !== 'POST') { res.setHeader('Location', PAGE_URL); return res.status(302).send(''); }
+      return await notify(req, res);
+    }
+    if (action === 'remove') return await remove(req, res);
+    if (action) { res.setHeader('Location', PAGE_URL); return res.status(302).send(''); }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).send('');
+    if (req.method === 'GET' && req.ua && !BOT_RE.test(req.ua) && !req.nc) {
+      try { await countVisit('en:visite'); } catch (err) { console.log('[en] compteur:', err.message); }
+    }
+    return res.status(200).send(page());
+  } catch (err) {
+    console.log('[en] erreur:', err.message);
+    return res.status(500).send(message('Something went wrong', 'Please try again in a moment.'));
+  }
+};

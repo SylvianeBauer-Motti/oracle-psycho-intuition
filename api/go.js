@@ -5,7 +5,7 @@
 //   /go/<destination>?src=…    → compte le clic, puis redirige vers l'outil
 //   /visites                   → les totaux des 31 derniers jours
 // Seuls des totaux par jour sont enregistrés : ni adresse IP, ni identifiant.
-const { countVisit, visitStats } = require('./_db');
+const { countVisit, visitStats, countEnWaitlist } = require('./_db');
 
 const SOURCES = {
   tiktok: 'TikTok',
@@ -123,6 +123,14 @@ ${ligne('↳ adresse tapée ou ouverte depuis une appli', cal['oracle:direct'] +
 ${ligne('↳ depuis ton site (menu, liens)', cal['oracle:site'] + cal['courte:site'])}
 ${ligne('↳ depuis un autre site ou une appli qui le signale', cal['oracle:autre'] + cal['courte:autre'])}
 </table></section>`;
+  // Test d'un public anglophone : page psycho-intuition.fr/en et sa liste d'attente.
+  const enVisites = await visitStats('en:visite', 31);
+  let enInscrits = 0;
+  try { enInscrits = await countEnWaitlist(); } catch (err) { console.log('[go] liste anglaise:', err.message); }
+  blocs += `<section><h2>🇬🇧 Page anglaise de la formation <span>psycho-intuition.fr/en</span></h2>
+<div class="big"><b>${sum(enVisites)}</b> visite${sum(enVisites) > 1 ? 's' : ''} sur 31 jours</div><table>
+<tr><td>Inscrit·es sur la liste d’attente (depuis le début)</td><td>${enInscrits} personne${enInscrits > 1 ? 's' : ''}</td></tr>
+</table></section>`;
   return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Visites par réseau</title>
 <style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;margin:0;padding:24px 16px}main{max-width:560px;margin:0 auto}h1{font-size:21px}
 section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:0 0 16px}h2{font-size:17px;margin:0 0 8px}h2 span{display:block;font-size:12.5px;color:#8fb9c2;font-weight:400}
@@ -133,4 +141,4 @@ summary{cursor:pointer;color:#8fb9c2;margin-top:10px;font-size:13.5px}p{color:#8
 <p>Seul un total par jour est enregistré : ni adresse IP, ni identifiant. Les robots (aperçus de liens, moteurs de recherche) ne sont pas comptés. Compteurs remis à zéro le 3 décembre 2026.</p></main></body></html>`);
 }
 
-module.exports = { SOURCES, DESTINATIONS, COURTES, arrival, click, short, links, stats };
+module.exports = { SOURCES, DESTINATIONS, COURTES, BOT_RE, arrival, click, short, links, stats };
