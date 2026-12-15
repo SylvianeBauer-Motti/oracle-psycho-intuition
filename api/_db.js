@@ -224,11 +224,23 @@ async function visitStats(source, days) {
 // confirmation (même jeton que le désabonnement de l'oracle).
 const EN_WAITLIST_PREFIX = 'en_waitlist:';
 const EN_WAITLIST_SET = 'en_waitlist_all';
-async function addEnWaitlist(email) {
+// interets : ce qui intéresse la personne en anglais (formation, jeu, assistant, oracle).
+async function addEnWaitlist(email, interets = []) {
   const key = normalizeEmail(email);
-  const created = await redis.set(EN_WAITLIST_PREFIX + key, { email: key, at: new Date().toISOString() }, { nx: true });
+  const avant = await redis.get(EN_WAITLIST_PREFIX + key);
+  const tous = Array.from(new Set([...(avant && avant.interets) || [], ...interets]));
+  await redis.set(EN_WAITLIST_PREFIX + key, { email: key, at: (avant && avant.at) || new Date().toISOString(), interets: tous });
   await redis.sadd(EN_WAITLIST_SET, key);
-  return created === 'OK';
+  return !avant;
+}
+// Nombre d'inscrit·es par centre d'intérêt (la liste reste petite : une lecture groupée suffit).
+async function enWaitlistInterets() {
+  const emails = await redis.smembers(EN_WAITLIST_SET);
+  const total = {};
+  if (!emails.length) return total;
+  const recs = await redis.mget(...emails.map((e) => EN_WAITLIST_PREFIX + e));
+  for (const r of recs) for (const i of (r && r.interets) || []) total[i] = (total[i] || 0) + 1;
+  return total;
 }
 async function removeEnWaitlist(email) {
   const key = normalizeEmail(email);
@@ -240,7 +252,7 @@ async function countEnWaitlist() {
 }
 
 module.exports = {
-  countVisit, visitStats, addEnWaitlist, removeEnWaitlist, countEnWaitlist,
+  countVisit, visitStats, addEnWaitlist, removeEnWaitlist, countEnWaitlist, enWaitlistInterets,
   addSubscriber, removeSubscriber, isSubscribed, listAllSubscribers, normalizeEmail,
   getSubscriber, updatePreferences, addNewsletterOnly, underLimit,
   newsletterConfirmToken, verifyNewsletterConfirmToken,
