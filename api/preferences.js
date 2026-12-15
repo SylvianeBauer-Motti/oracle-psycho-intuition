@@ -46,7 +46,7 @@ function form(rec, token) {
       <label class="name"><span><strong>Ton prénom</strong>Pour que l’oracle te salue par ton prénom (facultatif).</span>
         <input type="text" name="firstName" maxlength="60" autocomplete="given-name" placeholder="Prénom" value="${escapeHtml(rec.firstName || '').replace(/"/g, '&quot;')}"></label>
       <label><input type="checkbox" name="oracle" ${rec.oracle ? 'checked' : ''}>
-        <span><strong>L’oracle quotidien</strong>Une carte de biais et une carte d’outil, chaque matin.</span></label>
+        <span><strong>L’oracle du jour</strong>Une carte de biais et une carte d’outil, chaque matin.</span></label>
       <label><input type="checkbox" name="newsletter" ${rec.newsletter ? 'checked' : ''}>
         <span><strong>La newsletter Psycho-Intuition</strong>Des nouvelles, de temps en temps : formations, outils, rendez-vous.</span></label>
       <button type="submit">Enregistrer mes choix</button>
@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
     }
     const message = !after.oracle && !after.newsletter
       ? 'C’est noté : tu ne recevras plus rien, et ton adresse a été effacée.'
-      : 'C’est enregistré : ' + [after.oracle && 'l’oracle quotidien', after.newsletter && 'la newsletter'].filter(Boolean).join(' et ') + '.';
+      : 'C’est enregistré : ' + [after.oracle && 'l’oracle du jour', after.newsletter && 'la newsletter'].filter(Boolean).join(' et ') + '.';
     return res.status(200).json({ message });
   }
 

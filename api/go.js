@@ -128,7 +128,7 @@ ${ligne('↳ depuis un autre site ou une appli qui le signale', cal['oracle:autr
   let enInscrits = 0;
   let enInterets = {};
   try { enInscrits = await countEnWaitlist(); enInterets = await enWaitlistInterets(); } catch (err) { console.log('[go] liste anglaise:', err.message); }
-  const EN_LIBELLES = { formation: '↳ la formation', jeu: '↳ Intuition Master', assistant: '↳ Psycho-Assistant', oracle: '↳ l’oracle quotidien' };
+  const EN_LIBELLES = { formation: '↳ la formation', jeu: '↳ Intuition Master', assistant: '↳ Psycho-Assistant', oracle: '↳ l’oracle du jour' };
   const enLignes = Object.entries(EN_LIBELLES).map(([k, l]) => `<tr><td>${l}</td><td>${enInterets[k] || 0}</td></tr>`).join('');
   blocs += `<section><h2>🇬🇧 Page anglaise de la formation <span>psycho-intuition.fr/en</span></h2>
 <div class="big"><b>${sum(enVisites)}</b> visite${sum(enVisites) > 1 ? 's' : ''} sur 31 jours</div><table>

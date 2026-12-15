@@ -308,8 +308,8 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
       <img src="https://oracle.psycho-intuition.fr/assets/email-etoiles.png" width="120" alt="" style="display:block; width:120px; height:auto; margin:14px auto 0;">
       ${ps ? `<p style="font-size:14px; color:#2c2c2c; text-align:center; margin:22px auto 0; max-width:440px; line-height:1.6; background:#fff; border:1px dashed #e8c977; border-radius:12px; padding:10px 14px;">${ps}</p>` : ''}
       <p style="font-size: 11px; color: #999; text-align:center; margin-top:30px;">
-        Tu reçois cet email car tu t'es inscrit·e à l'oracle quotidien.<br>
-        ${preferencesUrl ? `<a href="${preferencesUrl}" style="color:#999;">Gérer mes abonnements</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#999;">Ne plus recevoir l’oracle quotidien</a>
+        Tu reçois cet email car tu t'es inscrit·e à l'oracle du jour.<br>
+        ${preferencesUrl ? `<a href="${preferencesUrl}" style="color:#999;">Gérer mes abonnements</a> · ` : ''}<a href="${unsubscribeUrl}" style="color:#999;">Ne plus recevoir l’oracle du jour</a>
       </p>
     </div>
     </div>
