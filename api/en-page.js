@@ -57,6 +57,10 @@ button{min-height:48px;border:0;border-radius:999px;padding:0 24px;background:#0
 .interets{border:0;padding:0;margin:0 0 14px}.interets legend{font-weight:700;color:#1a1a1a;margin-bottom:8px;font-size:15px}.interets label{display:flex;gap:10px;align-items:center;font-size:15px;color:#333;padding:5px 0}.interets input{width:18px;height:18px;flex:none}
 .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.petit{font-size:13px;color:#8a8a8a;margin:12px 0 0}
 .apropos{color:#c3cadd;line-height:1.65}
+.lienfr{margin:14px 0 0;text-align:right}.lienfr a,.produit a{color:#8fd3e0;font-weight:600;text-decoration:none}.lienfr a:hover,.produit a:hover{text-decoration:underline}
+.produits{display:grid;gap:14px}.produit{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;overflow:hidden}
+.produit video,.produit img{display:block;width:100%;height:auto;background:#000}.produit img{max-height:420px;object-fit:cover;object-position:top}
+.produit .corps{padding:16px}.produit b{display:block;color:#e8c977;margin-bottom:6px;font-size:17px}.produit p{margin:0 0 10px;color:#c3cadd;font-size:14.5px;line-height:1.55}
 footer{margin-top:40px;text-align:center;color:#6d7489;font-size:13px;line-height:1.7}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;letter-spacing:.08em;font-size:18px}</style></head>
 <body><main>${body}<footer><div class="sig">· Psycho-Intuition ·</div>Paris, France · <a href="${SITE}/formations/" hreflang="fr" lang="fr">Version française</a></footer></main></body></html>`;
 }
@@ -75,12 +79,15 @@ function page() {
 </div>
 <h2>The four modules</h2>
 <div class="modules">${MODULES.map(([n, nom, sous, texte, duree]) => `<section class="module"><div class="num">Module ${n}</div><h3>${nom}</h3><p class="sous">${sous}</p><p>${texte}</p><small>${duree}</small></section>`).join('')}</div>
+<p class="lienfr"><a href="${SITE}/formations/" hreflang="fr">See the full course page (in French) ›</a></p>
 <h2>Also from Psycho-Intuition</h2>
-<p class="apropos">Currently available in French only.</p>
-<div class="atouts">
-<div class="atout"><b>Intuition Master, the game</b><p>An investigation game to train your intuition and discernment, with interactive mini-games and personal statistics to see whether your hunches beat chance.</p></div>
-<div class="atout"><b>Psycho-Assistant</b><p>Describe a situation and get help spotting the cognitive biases that may be at play, along with psychological techniques suited to it: 319 biases and 218 techniques, with their sources.</p></div>
-<div class="atout"><b>The daily oracle</b><p>Every morning, for free: one cognitive bias card and one psychological technique card, to observe your inner world and take care of it.</p></div>
+<p class="apropos">Currently available in French only – have a look, and tell us below what you would like in English.</p>
+<div class="produits">
+<section class="produit"><video controls playsinline preload="none" poster="https://psycho-intuition.fr/wp-content/uploads/2026/10/Capture-decran-2026-10-10-a-13.40.40.png"><source src="https://psycho-intuition.fr/wp-content/uploads/2026/11/Intuition-Master-Trailer-2.mp4" type="video/mp4"></video>
+<div class="corps"><b>Intuition Master, the game</b><p>An investigation game set around a burglary at the Louvre: 20 mini-games and 25 suspects to train your intuition and discernment, with personal statistics to see whether your hunches beat chance.</p><a href="https://psycho-intuition.fr/intuition-master/">Watch and play the free demo (in French) ›</a></div></section>
+<section class="produit"><img src="https://psycho-intuition.fr/wp-content/uploads/2026/07/Capture-decran-2026-07-25-a-19.58.27.png" alt="Psycho-Assistant: describe a situation and get an analysis" loading="lazy">
+<div class="corps"><b>Psycho-Assistant</b><p>Describe a situation and get help spotting the cognitive biases that may be at play, along with psychological techniques suited to it: 319 biases and 218 techniques, with their sources.</p><a href="https://psycho-intuition.fr/psycho-assistant/">Discover Psycho-Assistant (in French) ›</a></div></section>
+<section class="produit"><div class="corps"><b>The daily oracle</b><p>Every morning, for free: one cognitive bias card and one psychological technique card, to observe your inner world and take care of it.</p><a href="https://oracle.psycho-intuition.fr/">Draw today’s cards (in French) ›</a></div></section>
 </div>
 <form class="formulaire" method="post" action="/en/notify">
 <h2>Be the first to know</h2>
