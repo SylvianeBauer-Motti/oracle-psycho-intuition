@@ -10,7 +10,7 @@
 const techniques = require('./_oracle_techniques.json');
 const biaisPages = require('./biais-pages.js');
 
-const { gabarit, esc, slugify, joliTitre, SITE, PA_URL, ORACLE_URL } = biaisPages.outils;
+const { gabarit, esc, slugify, joliTitre, SITE, PA_URL, ORACLE_URL, FORMATION_URL } = biaisPages.outils;
 const PUBLIC_POUR_GOOGLE = biaisPages.PUBLIC_POUR_GOOGLE;
 
 const NOMS = ['Milton', 'Photolangage', 'Karpman', 'Feynman', 'Metta'];
@@ -66,7 +66,8 @@ function pageTechnique(p) {
 ${t.situation ? `<p class="voix">Pour ces moments où <span>${esc(t.situation)}</span></p>` : ''}
 <p class="texte">${esc(texte)}</p>
 <div class="fiche"><h2>Dans la fiche complète de Psycho-Assistant</h2><ul>${sommaire.map((s) => `<li>${s}</li>`).join('')}</ul>
-<div class="btns"><a class="btn pa" href="${PA_URL}">Voir la fiche complète dans Psycho-Assistant</a><a class="btn oracle" href="${ORACLE_URL}">Recevoir une technique chaque matin, gratuitement</a></div></div></article>
+<div class="btns"><a class="btn pa" href="${PA_URL}">Voir la fiche complète dans Psycho-Assistant</a><a class="btn oracle" href="${ORACLE_URL}">Recevoir une technique chaque matin, gratuitement</a></div>
+<p class="formation"><a href="${FORMATION_URL}"><b>Intégrer ces outils à ton travail intuitif</b> <span>– Formation en ligne, à ton rythme ›</span></a></p></div></article>
 ${voisins.length ? `<section class="voisins"><h2>Dans la même famille</h2><ul>${voisins.map((q) => `<li><a href="${SITE}/techniques/${q.slug}">${esc(q.titre)}${q.t.sous_titre ? `<small>${esc(q.t.sous_titre)}</small>` : ''}</a></li>`).join('')}</ul></section>` : ''}`,
   });
 }

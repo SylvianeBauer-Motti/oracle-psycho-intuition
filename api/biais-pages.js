@@ -14,6 +14,7 @@ const PUBLIC_POUR_GOOGLE = true;
 const SITE = 'https://psycho-intuition.fr';
 const PA_URL = 'https://psycho-intuition.fr/psycho-assistant/';
 const ORACLE_URL = 'https://oracle.psycho-intuition.fr/';
+const FORMATION_URL = 'https://psycho-intuition.fr/formations/';
 
 // Noms propres et sigles à rétablir après la mise en minuscules des titres.
 const NOMS_PROPRES = ['Baader-Meinhof', 'Stroop', 'Restorff', 'Google', 'Zeigarnik', 'Ebbinghaus', 'Maslow',
@@ -82,6 +83,7 @@ h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(28px,6
 @media (max-width:560px){.fiche ul{columns:1}}
 .btns{display:flex;flex-wrap:wrap;gap:10px}.btn{flex:1 1 220px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14.5px;text-decoration:none}
 .btn.pa{background:#0057a3;color:#fff}.btn.oracle{background:#fff;color:#1a1a1a;border:1px solid #d9d0bc}
+.formation{margin:16px 0 0;font-size:14.5px;line-height:1.5;text-align:center}.formation a{color:#0057a3;text-decoration:none}.formation a:hover{text-decoration:underline}.formation span{color:#6b6458}.techniques .formation a{color:#8a3b32}
 .voisins{margin-top:30px}.voisins h2,.liste h2{font-family:'Cormorant Garamond',serif;font-size:24px;margin:0 0 10px;color:#eef0f5}
 .voisins ul,.liste ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .voisins a,.liste a{display:block;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#eef0f5;text-decoration:none;font-size:14px;line-height:1.35}
@@ -134,7 +136,8 @@ function pageBiais(p) {
 ${b.petite_voix ? `<p class="voix">Tu t’es peut-être dit&#160;: <span>«&#8239;${esc(b.petite_voix)}&#8239;»</span></p>` : ''}
 <p class="texte">${esc(texte)}</p>${b.mention ? `<p class="mention">✦ ${esc(b.mention)}</p>` : ''}
 <div class="fiche"><h2>Dans la fiche complète de Psycho-Assistant</h2><ul>${sommaire.map((s) => `<li>${s}</li>`).join('')}</ul>
-<div class="btns"><a class="btn pa" href="${PA_URL}">Voir la fiche complète dans Psycho-Assistant</a><a class="btn oracle" href="${ORACLE_URL}">Recevoir un biais chaque matin, gratuitement</a></div></div></article>
+<div class="btns"><a class="btn pa" href="${PA_URL}">Voir la fiche complète dans Psycho-Assistant</a><a class="btn oracle" href="${ORACLE_URL}">Recevoir un biais chaque matin, gratuitement</a></div>
+<p class="formation"><a href="${FORMATION_URL}"><b>Apprendre à repérer ces biais dans ta propre pratique intuitive</b> <span>– Formation en ligne, à ton rythme ›</span></a></p></div></article>
 ${voisins.length ? `<section class="voisins"><h2>Dans la même famille</h2><ul>${voisins.map((q) => `<li><a href="${SITE}/biais/${q.slug}">${esc(q.titre)}${q.b.sous_titre ? `<small>${esc(q.b.sous_titre)}</small>` : ''}</a></li>`).join('')}</ul></section>` : ''}`,
   });
 }
@@ -163,5 +166,5 @@ module.exports = function handler(req, res) {
   return res.status(200).send(pageBiais(p));
 };
 module.exports.PAGES = PAGES;
-module.exports.outils = { gabarit, esc, slugify, joliTitre, SITE, PA_URL, ORACLE_URL };
+module.exports.outils = { gabarit, esc, slugify, joliTitre, SITE, PA_URL, ORACLE_URL, FORMATION_URL };
 module.exports.PUBLIC_POUR_GOOGLE = PUBLIC_POUR_GOOGLE;
