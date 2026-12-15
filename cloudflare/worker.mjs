@@ -87,6 +87,16 @@ export default {
       if (['intention', 'tci'].includes(short)) return new Response(MIGRATION_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
       url.protocol = 'https:'; return Response.redirect(url.toString(), 301);
     }
+    // robots.txt de WordPress (réglable dans All in One SEO), complété par le plan du site des
+    // fiches /biais/ et /techniques/, que WordPress ne connaît pas.
+    if (principal && short === 'robots.txt') {
+      const origine = await fetch(request);
+      if (!origine.ok) return origine;
+      let texte = await origine.text();
+      const ligne = 'Sitemap: https://psycho-intuition.fr/fiches-sitemap.xml';
+      if (!texte.includes('fiches-sitemap.xml')) texte = texte.replace(/\s*$/, '\n') + ligne + '\n';
+      return new Response(texte, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+    }
     // la page de gestion s'appelle désormais /intention-admin ; l'ancienne adresse y renvoie
     if (principal && short === 'atelier-admin') return Response.redirect(new URL('/intention-admin', request.url).toString(), 301);
     if (principal && (short === 'intention' || short === 'intention-admin' || short === 'tci')) {
