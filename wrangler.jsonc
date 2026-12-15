@@ -41,6 +41,9 @@
     { "pattern": "psycho-intuition.fr/techniques/*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/techniques", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/techniques/*", "zone_name": "psycho-intuition.fr" },
+    // Plan du site des pages vitrines (api/fiches-sitemap.js).
+    { "pattern": "psycho-intuition.fr/fiches-sitemap.xml", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/fiches-sitemap.xml", "zone_name": "psycho-intuition.fr" },
     // Adresse courte du calendrier, écrite sur les images (comptée, puis redirigée).
     { "pattern": "psycho-intuition.fr/avent*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/avent*", "zone_name": "psycho-intuition.fr" },

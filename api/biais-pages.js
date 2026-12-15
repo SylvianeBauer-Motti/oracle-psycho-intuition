@@ -5,12 +5,12 @@
 // dans l'Oracle). La question du jour et le mantra restent réservés au jeu des abonnés, et la
 // fiche complète (définition détaillée, études, exemples, clé, renvois) à Psycho-Assistant :
 // la page n'en montre que le sommaire.
-// Tant que PUBLIC_POUR_GOOGLE vaut false, les pages sont marquées « noindex » (invisibles dans
-// les moteurs de recherche) : on les ouvre à Google une fois la relecture terminée.
+// Si PUBLIC_POUR_GOOGLE vaut false, les pages sont marquées « noindex » (invisibles dans les
+// moteurs de recherche). Ouvertes à Google le 15 décembre 2026 ; plan du site : /fiches-sitemap.xml.
 
 const biais = require('./_oracle_biais.json');
 
-const PUBLIC_POUR_GOOGLE = false;
+const PUBLIC_POUR_GOOGLE = true;
 const SITE = 'https://psycho-intuition.fr';
 const PA_URL = 'https://psycho-intuition.fr/psycho-assistant/';
 const ORACLE_URL = 'https://oracle.psycho-intuition.fr/';
