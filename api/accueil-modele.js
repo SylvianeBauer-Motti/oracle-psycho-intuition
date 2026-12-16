@@ -302,12 +302,18 @@ nav.menu .a-sous ul a{color:var(--encre)}
   nav.menu .a-sous ul{position:static;box-shadow:none;margin:2px 0 8px}
 }
 /* héros */
-.heros{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(56px,8vw,110px);background:
- radial-gradient(ellipse 700px 520px at 92% 8%,rgba(240,155,145,.26),transparent 62%),
- radial-gradient(ellipse 760px 560px at 4% 96%,rgba(64,170,190,.18),transparent 64%),
- radial-gradient(ellipse 520px 420px at 55% 40%,rgba(201,162,75,.10),transparent 70%),var(--papier)}
+.heros{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(56px,8vw,110px);color:#fff;background:
+ radial-gradient(circle at 88% 6%,rgba(255,220,150,.62) 0,rgba(246,214,171,.30) 16%,rgba(246,214,171,0) 42%),
+ radial-gradient(ellipse 760px 520px at 0% 100%,rgba(240,155,145,.24),transparent 62%),
+ linear-gradient(160deg,#2E8798 0%,#1F6577 70%,#1a5868 100%)}
+.heros h1{color:#fff}.heros .kicker{color:#F6D6AB}.heros .kicker::before{background:#F6D6AB}
+.heros .lead{color:rgba(255,255,255,.92)}
+.heros .note{color:rgba(255,255,255,.85)!important}.heros .note span::before{color:#F6D6AB!important}
+.heros .btn-plein{background:linear-gradient(135deg,#F9D89A,#F2B872);color:#1F4F5C;box-shadow:0 14px 30px -14px rgba(242,184,114,.9)}
+.heros .btn-ligne{border-color:rgba(255,255,255,.75);color:#fff}
+.heros .arche{background:#f6efe2;box-shadow:0 40px 70px -36px rgba(0,0,0,.55)}
 .heros .grille{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,6vw,80px);align-items:center}
-.heros h1 em{font-style:italic;color:var(--t2)}
+.heros h1 em{font-style:italic;color:#F6D6AB}
 .arche{position:relative;border-radius:999px 999px 28px 28px;overflow:hidden;box-shadow:0 40px 70px -40px rgba(31,101,119,.55);background:#f1ebe0}
 .arche img{width:100%;aspect-ratio:4/5;object-fit:cover}
 .arche-cadre{position:relative}
@@ -319,7 +325,7 @@ nav.menu .a-sous ul a{color:var(--encre)}
 .sec.creme{background:var(--creme)}
 /* piliers */
 .piliers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,36px);margin-top:48px}
-.pilier{background:#fff;border-radius:24px;overflow:hidden;border:1px solid var(--ligne);display:flex;flex-direction:column}
+.pilier{background:var(--creme);border-radius:24px;box-shadow:0 14px 34px -24px rgba(31,101,119,.45);overflow:hidden;border:1px solid var(--ligne);display:flex;flex-direction:column}
 .pilier img{aspect-ratio:4/3;object-fit:cover;width:100%}
 .pilier .corps{padding:24px 26px 28px}
 .pilier .num{font:italic 600 2.4rem/1 'Cormorant Garamond',serif;color:var(--or);display:block;margin-bottom:6px}
@@ -345,13 +351,12 @@ nav.menu .a-sous ul a{color:var(--encre)}
 .coches strong{display:block;font-weight:600;color:var(--t)}
 .coches span{font-size:.94rem;color:var(--doux)}
 /* gratuit : bande de nuit */
-.nuit{background:radial-gradient(ellipse 900px 500px at 80% 0%,rgba(64,170,190,.28),transparent 60%),radial-gradient(ellipse 700px 500px at 10% 100%,rgba(201,162,75,.16),transparent 60%),var(--nuit);color:#e9f1f1;position:relative;overflow:hidden}
-.nuit::before{content:'';position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 32% 72%,#fff6,transparent),radial-gradient(1.5px 1.5px at 58% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 62%,#fff7,transparent),radial-gradient(1.5px 1.5px at 90% 30%,#fff8,transparent),radial-gradient(1px 1px at 46% 90%,#fff5,transparent),radial-gradient(1px 1px at 6% 80%,#fff6,transparent);pointer-events:none}
-.nuit h2{color:#fff}.nuit .kicker{color:#f2d79e}.nuit .lead{color:rgba(233,241,241,.82)}
+.nuit{background:radial-gradient(circle at 92% 0%,rgba(255,220,150,.40) 0,rgba(246,214,171,.16) 20%,transparent 46%),radial-gradient(ellipse 700px 500px at 6% 100%,rgba(240,155,145,.18),transparent 60%),linear-gradient(160deg,#21707f,#1a5868);color:#eef6f6;position:relative;overflow:hidden}
+.nuit h2{color:#fff}.nuit .kicker{color:#F6D6AB}.nuit .kicker::before,.nuit .kicker::after{background:#F6D6AB}.nuit .lead{color:rgba(233,241,241,.82)}
 .tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px;position:relative}
 .tuile{display:block;text-decoration:none;color:inherit;padding:24px 24px 22px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:background .2s,transform .2s}
 .tuile:hover{background:rgba(255,255,255,.11);transform:translateY(-2px)}
-.tuile .ic{font-size:1.4rem;color:#f2d79e;display:block;margin-bottom:10px}
+.tuile .ic{font-size:1.4rem;color:#F6D6AB;display:block;margin-bottom:10px}
 .tuile h3{color:#fff;font-size:1.45rem;margin-bottom:.3em}
 .tuile p{margin:0;font-size:.94rem;color:rgba(233,241,241,.78)}
 /* avis */
@@ -370,12 +375,12 @@ nav.menu .a-sous ul a{color:var(--encre)}
 .apropos .photo-douce img{aspect-ratio:4/5}
 .signature{font:italic 600 1.7rem/1 'Cormorant Garamond',serif;color:var(--s2);margin-top:10px}
 /* appel final */
-.final{position:relative;color:#fff;text-align:center;padding:clamp(80px,11vw,140px) 0;background:linear-gradient(rgba(15,47,58,.72),rgba(31,101,119,.80)),var(--fond-final) center/cover no-repeat}
+.final{position:relative;color:#fff;text-align:center;padding:clamp(80px,11vw,140px) 0;background:radial-gradient(circle at 85% 10%,rgba(255,220,150,.35),transparent 45%),linear-gradient(rgba(31,101,119,.80),rgba(26,88,104,.86)),var(--fond-final) center/cover no-repeat}
 .final h2{color:#fff}.final p{color:rgba(255,255,255,.88);max-width:580px;margin:0 auto}
 /* pied */
-footer.pied{background:var(--nuit);color:rgba(233,241,241,.78);font-size:.92rem;padding:64px 0 calc(30px + env(safe-area-inset-bottom))}
+footer.pied{background:#1a5868;color:rgba(233,241,241,.78);font-size:.92rem;padding:64px 0 calc(30px + env(safe-area-inset-bottom))}
 .pied-grille{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:32px}
-.pied h4{font:600 .74rem/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#f2d79e;margin:6px 0 16px}
+.pied h4{font:600 .74rem/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F6D6AB;margin:6px 0 16px}
 .pied ul{list-style:none;margin:0;padding:0}.pied li{margin:0 0 9px}
 .pied a{color:#e9f1f1;text-decoration:none}.pied a:hover{text-decoration:underline}
 .pied .logo-pied{background:var(--papier);border-radius:18px;padding:10px 14px;display:inline-block;margin-bottom:14px}
