@@ -21,6 +21,8 @@ const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.K
 const SITE = 'https://psycho-intuition.fr';
 const BASE = SITE + '/synchronicites';
 const IMAGES = 'https://oracle.psycho-intuition.fr/assets/synchro/';
+// Genre du message, annoncé sous le titre dans l’e-mail.
+const GENRE = { texte: 'un texte', poeme: 'un poème', art: 'une œuvre', histoire: 'une histoire vraie', vivant: 'le vivant', livre: 'un livre', ecran: 'un film', musique: 'une musique', question: 'une question' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const JOUR = 86400000;
 // Rythmes : durée moyenne entre deux signes. L'intervalle suit une loi exponentielle (on ne sait
@@ -98,19 +100,26 @@ async function envoyerSigne(ab) {
   const params = s.variable === 'livre' ? consignesLivre() : null;
   await redis.set(cleSigne(jeton), { email: ab.email, id: s.id, envoye: Date.now(), params, aime: null, note: '' });
   const lien = `${BASE}/signe/${jeton}`;
-  const html = `<div style="background:#0c2c3a;padding:28px 12px;font-family:Georgia,'Times New Roman',serif">
-<div style="max-width:520px;margin:0 auto;background:#fbf6ea;border-radius:18px;overflow:hidden;text-align:center">
-${IMG[s.id] ? `<a href="${lien}"><img src="${IMAGES}${s.id}.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto"></a>` : ''}
-<div style="padding:24px 22px 26px">
+  const html = `<div style="background:#0c2c3a;padding:0 0 30px;font-family:Georgia,'Times New Roman',serif">
+<div style="max-width:520px;margin:0 auto">
+<img src="${IMAGES}bandeau.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0">
+<div style="text-align:center;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f0c04e;margin:2px 0 16px">✦ &nbsp;Générateur de synchronicités&nbsp; ✦</div>
+<div style="margin:0 12px;background:#fbf6ea;border:1px solid #d9b45a;border-radius:20px;padding:6px">
+<div style="border:1px solid #ecd9a6;border-radius:15px;overflow:hidden;text-align:center">
+${IMG[s.id] ? `<a href="${lien}" style="text-decoration:none"><img src="${IMAGES}${s.id}.jpg" width="506" alt="" style="display:block;width:100%;height:auto;border:0"></a>
+<div style="font-family:Arial,sans-serif;font-size:10.5px;color:#9a917c;text-align:right;padding:5px 12px 0">${esc(IMG[s.id])}</div>` : ''}
+<div style="padding:${IMG[s.id] ? 18 : 28}px 24px 26px">
 <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b07c1c">Un message pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
-<div style="font-size:26px;color:#12384a;margin:8px 0 18px">${esc(s.titre)}</div>
-<a href="${lien}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">Découvrir ce message</a>
-<div style="margin-top:14px"><a href="${lien}#parle" style="display:inline-block;background:#ffffff;color:#b07c1c;border:1.5px solid #f0c04e;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;padding:10px 20px;border-radius:999px">✦ Ça m’a parlé</a></div>
-<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8270;margin-top:10px;line-height:1.5">Garde cet e-mail : le jour où ce message devient pour toi synchronicité, même dans plusieurs semaines, clique sur « ✦ Ça m’a parlé ». La date sera consignée dans ton carnet.</div>
-</div></div>
-<p style="max-width:520px;margin:16px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6">
-Tu reçois ces messages parce que tu t’es inscrit·e au générateur de synchronicités de Psycho-Intuition.<br>
-<a href="${lienPerso('carnet', ab.email)}" style="color:#8fa8ae">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#8fa8ae">Changer de rythme ou me désinscrire</a></p></div>`;
+<div style="font-size:28px;line-height:1.2;color:#12384a;margin:10px 0 6px">${esc(s.titre)}</div>
+${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b;margin:0 0 4px">— ${GENRE[s.famille]} —</div>` : ''}
+<div style="color:#d9a43a;font-size:13px;letter-spacing:.5em;margin:14px 0 18px">✦ · ✦</div>
+<a href="${lien}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:14px 30px;border-radius:999px">Découvrir ce message</a>
+<div style="margin-top:12px"><a href="${lien}#parle" style="display:inline-block;background:#fffdf7;color:#b07c1c;border:1.5px solid #f0c04e;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;padding:10px 22px;border-radius:999px">✦ Ça m’a parlé</a></div>
+<div style="font-family:Arial,sans-serif;font-size:12.5px;color:#6f6a5c;margin:20px auto 0;max-width:400px;line-height:1.55;background:#fff;border:1px dashed #e3c271;border-radius:12px;padding:10px 14px">Garde cet e-mail : le jour où ce message devient pour toi synchronicité, même dans plusieurs semaines, clique sur « ✦ Ça m’a parlé ». La date sera consignée dans ton carnet.</div>
+</div></div></div>
+<p style="margin:18px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6;padding:0 12px">Tu reçois ces messages parce que tu t’es inscrit·e au générateur de synchronicités de Psycho-Intuition.<br>
+<a href="${lienPerso('carnet', ab.email)}" style="color:#cfe3e4">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#cfe3e4">Changer de rythme ou me désinscrire</a></p>
+</div></div>`;
   const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Un message est arrivé', html });
   if (!r.ok) { await redis.del(cleSigne(jeton)); return false; }
   await redis.lpush(cleCarnet(ab.email), jeton);
@@ -230,7 +239,7 @@ async function pageSigne(jeton) {
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
 <div class="ornement">✦</div>
 <p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div><p class="question">${esc(s.question)}</p>
-<p class="echo">Dans les jours qui viennent, observe si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation, sans chercher à provoquer cet écho ni à lui donner forcément un sens.</p>
+<p class="echo">Dans les jours qui viennent, remarque si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation. Il peut aussi n’en trouver aucun.</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
 <textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
