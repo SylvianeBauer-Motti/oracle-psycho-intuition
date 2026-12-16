@@ -28,6 +28,7 @@ const DESTINATIONS = {
 // redirigées vers la page. On ne sait pas de quel réseau vient la personne qui la tape.
 const COURTES = {
   avent: { label: 'Le calendrier de l’avant-après', detail: 'adresse écrite sur les images', to: 'https://oracle.psycho-intuition.fr/avent' },
+  scarabee: { label: 'Le Scarabée (synchronicités)', detail: 'adresse courte', to: 'https://psycho-intuition.fr/synchronicites' },
 };
 
 const cleanSource = (s) => (SOURCES[s] ? s : 'autre');

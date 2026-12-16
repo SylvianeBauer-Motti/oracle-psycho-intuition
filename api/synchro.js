@@ -112,25 +112,25 @@ async function envoyerSigne(ab) {
   const html = `<div style="background:#0c2c3a;padding:0 0 30px;font-family:Georgia,'Times New Roman',serif">
 <div style="max-width:520px;margin:0 auto">
 <img src="${IMAGES}bandeau.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0">
-<div style="text-align:center;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f0c04e;margin:2px 0 16px">✦ &nbsp;Générateur de synchronicités&nbsp; ✦</div>
+<div style="text-align:center;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f0c04e;margin:2px 0 16px">✦ &nbsp;Le Scarabée&nbsp; ✦</div>
 <div style="margin:0 12px;background:#fbf6ea;border:1px solid #d9b45a;border-radius:20px;padding:6px">
 <div style="border:1px solid #ecd9a6;border-radius:15px;overflow:hidden;text-align:center">
 ${IMG[s.id] ? `<a href="${lien}" style="text-decoration:none"><img src="${IMAGES}${s.id}.jpg" width="506" alt="" style="display:block;width:100%;height:auto;border:0"></a>
 <div style="font-family:Arial,sans-serif;font-size:10.5px;color:#9a917c;text-align:right;padding:5px 12px 0">${esc(IMG[s.id])}</div>` : ''}
 <div style="padding:${IMG[s.id] ? 18 : 28}px 24px 26px">
-<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b07c1c">Un message pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
+<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b07c1c">Un clin d’œil pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
 <div style="font-size:28px;line-height:1.2;color:#12384a;margin:10px 0 6px">${esc(s.titre)}</div>
 ${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b;margin:0 0 4px">— ${GENRE[s.famille]} —</div>` : ''}
 <div style="color:#d9a43a;font-size:13px;letter-spacing:.5em;margin:14px 0 12px">✦ · ✦</div>
 <div style="font-style:italic;font-size:14.5px;line-height:1.55;color:#4c5f63;margin:0 auto 20px;max-width:400px">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</div>
 <a href="${lien}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:14px 30px;border-radius:999px">Découvrir ce message</a>
 <div style="margin-top:12px"><a href="${lien}#parle" style="display:inline-block;background:#fffdf7;color:#b07c1c;border:1.5px solid #f0c04e;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;padding:10px 22px;border-radius:999px">✦ Ça m’a parlé</a></div>
-<div style="font-family:Arial,sans-serif;font-size:12.5px;color:#6f6a5c;margin:20px auto 0;max-width:400px;line-height:1.55;background:#fff;border:1px dashed #e3c271;border-radius:12px;padding:10px 14px">Garde cet e-mail : le jour où ce message devient pour toi synchronicité, même dans plusieurs semaines, clique sur « ✦ Ça m’a parlé ». La date sera consignée dans ton carnet.</div>
+<div style="font-family:Arial,sans-serif;font-size:12.5px;color:#6f6a5c;margin:20px auto 0;max-width:400px;line-height:1.55;background:#fff;border:1px dashed #e3c271;border-radius:12px;padding:10px 14px">Garde cet e-mail : le jour où ce message devient pour toi synchronicité, même dans plusieurs semaines, clique sur « ✦ Ça m’a parlé ». La date sera consignée dans ton carnet.</div>
 </div></div></div>
-<p style="margin:18px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6;padding:0 12px">Tu reçois ces messages parce que tu t’es inscrit·e au générateur de synchronicités de Psycho-Intuition.<br>
+<p style="margin:18px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6;padding:0 12px">Tu reçois ces messages parce que tu t’es inscrit·e au Scarabée, le générateur de synchronicités de Psycho-Intuition.<br>
 <a href="${lienPerso('carnet', ab.email)}" style="color:#cfe3e4">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#cfe3e4">Changer de rythme ou me désinscrire</a></p>
 </div></div>`;
-  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Un message est arrivé', html });
+  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Le scarabée t’apporte un clin d’œil', html });
   if (!r.ok) { await redis.del(cleSigne(jeton)); return false; }
   await redis.lpush(cleCarnet(ab.email), jeton);
   await redis.incr('synchro_envois:' + s.id);
@@ -170,7 +170,7 @@ function gabarit(titre, corps, { description = '', index = false, manifeste = BA
 <title>${esc(titre)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="robots" content="${index ? 'index, follow' : 'noindex'}">
 ${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}">` : ''}
 <link rel="manifest" href="${manifeste}"><link rel="apple-touch-icon" href="${BASE}/icone-180.png"><meta name="theme-color" content="#0c2c3a">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Synchronicités"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Le Scarabée"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#eef3f1;min-height:100vh;line-height:1.6;
 background:linear-gradient(180deg,#0c2c3a 0,rgba(12,44,58,0) 130px),radial-gradient(circle at 50% 150px,rgba(47,183,196,.20),transparent 150px),radial-gradient(ellipse 90% 340px at 50% 160px,rgba(47,183,196,.10),transparent),radial-gradient(ellipse at 100% 80%,rgba(240,138,106,.10),transparent 50%),radial-gradient(ellipse at 0% 60%,rgba(43,95,174,.22),transparent 55%),#0c2c3a;background-attachment:scroll,fixed,fixed,fixed,fixed}
@@ -223,29 +223,31 @@ Ordinateur : <b>icône d’installation dans la barre d’adresse</b> (Chrome, E
 
 function pageAccueil(message = '') {
   const options = Object.entries(RYTHMES).map(([k, r], i) => `<label><input type="radio" name="frequence" value="${k}"${i === 1 ? ' checked' : ''}> ${r.nom}</label>`).join('');
-  return gabarit('Le générateur de synchronicités | Psycho-Intuition', `<p class="centre" style="margin:0 0 10px"><img src="${BASE}/icone-180.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)"></p><p class="kicker">Psycho-Intuition</p>
-<h1>Le générateur de synchronicités</h1>
-<p class="clair">À un moment que tu ne connais pas d’avance, un message arrive dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
-<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Ce générateur ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
+  return gabarit('Le Scarabée, générateur de synchronicités | Psycho-Intuition', `<p class="centre" style="margin:0 0 10px"><img src="${BASE}/icone-180.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)"></p><p class="kicker">Psycho-Intuition</p>
+<h1>Le Scarabée</h1>
+<p class="centre" style="margin:-6px 0 18px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.25em;color:#f0c04e">un générateur de synchronicités</p>
+<p class="clair">À un moment que tu ne connais pas d’avance, le scarabée t’apporte un clin d’œil dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
+<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
+<p class="clair">Les Grecs avaient deux mots pour dire le temps. <i>Chronos</i>, celui des horloges, qui se compte et se mesure. Et <i>kairos</i>, le moment opportun : un temps qui ne se compte pas mais se vit, l’instant où quelque chose prend sens pour toi. Le scarabée arrive au hasard du chronos. Le kairos, c’est toi qui le reconnais.</p>
 <p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
-<div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
+<div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
 ${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
 <label for="prenom">Ton prénom (facultatif)</label><input class="champ" type="text" id="prenom" name="prenom" maxlength="40" autocomplete="given-name">
 <div class="choix"><b style="font-size:14px">À quel rythme ?</b>${options}</div>
 <p class="petit clair" style="margin:10px 0 14px">Les messages arrivent entre 9 h et 21 h, à des moments tirés au hasard. Tu recevras d’abord un e-mail pour confirmer ton inscription. Tu peux changer de rythme ou te désinscrire à tout moment, en un clic.</p>
 <div class="centre"><button type="submit">Recevoir des messages</button></div></form>`}`,
-  { description: 'À des moments imprévisibles, recevez un message : poème, pensée, œuvre d’art, histoire vraie, invitation dans la nature. Un générateur de synchronicités, gratuit.', index: !message });
+  { description: 'Le Scarabée : à des moments imprévisibles, recevez un clin d’œil par e-mail – poème, pensée, œuvre d’art, histoire vraie, curiosité de la nature. Un générateur de synchronicités gratuit.', index: !message });
 }
 
 async function pageSigne(jeton) {
   const rec = /^[a-f0-9]{24}$/.test(jeton) ? await redis.get(cleSigne(jeton)) : null;
   const s = rec && parId.get(rec.id);
-  if (!s) return gabarit('Message introuvable | Psycho-Intuition', `<h1>Ce message n’existe plus</h1><p class="centre"><a href="${BASE}">Le générateur de synchronicités</a></p>`);
+  if (!s) return gabarit('Message introuvable | Psycho-Intuition', `<h1>Ce message n’existe plus</h1><p class="centre"><a href="${BASE}">Le Scarabée, générateur de synchronicités</a></p>`);
   const date = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.envoye));
   // les vers séparés par « / » passent à la ligne, comme dans le poème
   const texte = s.texte.map((p) => `<p>${esc(remplir(p, rec.params)).replace(/ \/ /g, '<br>')}</p>`).join('');
-  return gabarit(s.titre + ' | Un message pour toi', `<p class="kicker">Un message pour toi · ${esc(date)}</p>
+  return gabarit(s.titre + ' | Le Scarabée', `<p class="kicker">Un clin d’œil pour toi · ${esc(date)}</p>
 <h1>${esc(s.titre)}</h1>
 <div class="carte">${IMG[s.id] ? `<div class="visuel"><img src="${IMAGES}${s.id}.jpg" alt=""><div class="credit">${esc(IMG[s.id])}</div></div>` : ''}
 <div class="corps"><div class="medaillon"><img src="${BASE}/icone-180.png" alt=""></div><p class="regard">${esc(s.regard || 'Prends un instant pour accueillir ce message avant de le découvrir.')}</p>
@@ -275,7 +277,7 @@ async function pageCarnet(email) {
   const delai = (a, b) => { const j = Math.round((b - a) / JOUR); return j <= 0 ? 'le jour même' : j === 1 ? 'le lendemain' : `${j} jours après`; };
   const lignes = jetons.map((j, i) => [j, recs[i]]).filter(([, r]) => r && parId.get(r.id));
   const aimes = lignes.filter(([, r]) => r.aime);
-  return gabarit('Mon carnet | Psycho-Intuition', `<p class="kicker">Le générateur de synchronicités</p><h1>Mon carnet</h1>
+  return gabarit('Mon carnet | Psycho-Intuition', `<p class="kicker">Le Scarabée</p><h1>Mon carnet</h1>
 <p class="clair centre">${lignes.length} message${lignes.length > 1 ? 's' : ''} reçu${lignes.length > 1 ? 's' : ''}${lignes.length ? ` · ${aimes.length} ${aimes.length > 1 ? 'ont' : 'a'} parlé` : ''}</p>
 <div class="liste">${lignes.map(([j, r]) => { const s = parId.get(r.id); return `<a href="${BASE}/signe/${j}#ouvert">${IMG[s.id] ? `<img src="${IMAGES}${s.id}.jpg" alt="" loading="lazy">` : '<img alt="">'}<span><b>${r.aime ? '✦ ' : ''}${esc(s.titre)}</b><small>Reçu le ${fmt(r.envoye)}${r.aime ? ` · a parlé ${delai(r.envoye, r.aime)}` : ''}${r.note ? ` · « ${esc(r.note.slice(0, 80))}${r.note.length > 80 ? '…' : ''} »` : ''}</small></span></a>`; }).join('') || '<p class="clair centre">Ton premier message arrivera bientôt.</p>'}</div>
 <p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>`, { manifeste: lienPerso('manifest.webmanifest', email) });
@@ -283,7 +285,7 @@ async function pageCarnet(email) {
 
 function pageReglages(email, ab, message = '') {
   const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${ab.rythme === k ? ' checked' : ''}> ${r.nom}</label>`).join('');
-  return gabarit('Mes réglages | Psycho-Intuition', `<p class="kicker">Le générateur de synchronicités</p><h1>Mes réglages</h1>
+  return gabarit('Mes réglages | Psycho-Intuition', `<p class="kicker">Le Scarabée</p><h1>Mes réglages</h1>
 ${message ? `<div class="bloc centre">${message}</div>` : ''}
 ${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><b style="font-size:14px">Rythme des messages</b>${options}</div>
 <div class="centre" style="margin-top:12px"><button type="submit" name="action" value="rythme">Enregistrer</button></div></form>
@@ -301,9 +303,9 @@ async function inscrire(b) {
   ab.rythme = rythme; if (prenom) ab.prenom = prenom;
   if (ab.statut === 'actif') { await redis.set(cleAb(email), ab); return pageAccueil('Tu es déjà inscrit·e : ton rythme est mis à jour. Le prochain message arrivera quand il voudra.'); }
   ab.statut = 'attente'; await redis.set(cleAb(email), ab);
-  await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'Confirme ton inscription au générateur de synchronicités',
+  await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'Confirme ton inscription au Scarabée',
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:520px"><p>Bonjour${prenom ? ' ' + esc(prenom) : ''},</p>
-<p>Pour recevoir les messages du générateur de synchronicités, confirme ton inscription :</p>
+<p>Pour que le Scarabée t’apporte ses messages, confirme ton inscription :</p>
 <p><a href="${lienPerso('confirmer', email)}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Je confirme</a></p>
 <p style="font-size:13px;color:#777">Si tu n’es pas à l’origine de cette demande, ignore simplement cet e-mail : rien ne te sera envoyé.</p></div>` });
   return pageAccueil('Presque fini : un e-mail de confirmation vient de partir. Clique sur le lien qu’il contient (pense à regarder dans les indésirables).');
@@ -365,7 +367,7 @@ async function handler(req, res) {
     if (chemin === 'manifest.webmanifest') {
       const e = verifier(q);
       res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-      return res.status(200).send(JSON.stringify({ name: 'Synchronicités – Psycho-Intuition', short_name: 'Synchronicités', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/synchronicites', scope: '/synchronicites', display: 'standalone', background_color: '#0c2c3a', theme_color: '#0c2c3a',
+      return res.status(200).send(JSON.stringify({ name: 'Le Scarabée – Psycho-Intuition', short_name: 'Le Scarabée', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/synchronicites', scope: '/synchronicites', display: 'standalone', background_color: '#0c2c3a', theme_color: '#0c2c3a',
         icons: [{ src: '/synchronicites/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/synchronicites/icone-512.png', sizes: '512x512', type: 'image/png' }] }));
     }
     if (chemin === 'inscription') return req.method === 'POST' ? res.status(200).send(await inscrire(b)) : (res.setHeader('Location', BASE), res.status(302).send(''));
