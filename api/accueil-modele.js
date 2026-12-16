@@ -244,7 +244,7 @@ function page(contenu, { menu = [], logo = LOGO, pied = '', titre, description, 
 <meta name="description" content="${e(description || 'Apprenez à développer votre intuition grâce à la psychologie, aux biais cognitifs, aux exercices intuitifs et à la créativité : formations en ligne, outils interactifs et accompagnement.')}">
 ${essai ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <link rel="canonical" href="${S}/">
-<meta name="theme-color" content="#FBF8F1">
+<meta name="theme-color" content="#2E8798">
 <meta property="og:locale" content="fr_FR"><meta property="og:type" content="website"><meta property="og:url" content="${S}/">
 <meta property="og:site_name" content="Psycho-Intuition">
 <meta property="og:title" content="${e(titre || 'Psycho-Intuition')}">
@@ -258,7 +258,7 @@ ${ldjson.map((j) => `<script type="application/ld+json">${j.replace(/<\/script/g
 <style>
 :root{--t:#1F6577;--t2:#2E8798;--t3:#40AABE;--s:#F09B91;--s2:#C77B6F;--or:#C9A24B;--creme:#F7F1E4;--papier:#FBF8F1;--nuit:#0f2f3a;--encre:#22282a;--doux:#5b6566;--ligne:#e8e0cc}
 *{box-sizing:border-box}
-html{background:var(--papier);scroll-behavior:smooth}
+html{background:#1F6577;scroll-behavior:smooth}
 body{margin:0;background:var(--papier);color:var(--encre);font:17px/1.65 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 img{max-width:100%;height:auto;display:block}
 a{color:var(--t)}
@@ -275,7 +275,7 @@ em.or{font-style:italic;color:var(--s2)}
 .centre .kicker::after{content:'';width:28px;height:1px;background:var(--or)}
 .lead{font-size:1.12rem;color:var(--doux);max-width:620px}
 .centre .lead{margin-left:auto;margin-right:auto}
-.essai{background:#fff7e0;color:#6b5414;text-align:center;font-size:.85rem;padding:8px 16px;border-bottom:1px solid #eadcae}
+.essai{position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff7e0;color:#6b5414;text-align:center;font-size:.85rem;padding:8px 16px;border-bottom:1px solid #eadcae}
 /* boutons */
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .centre .btns{justify-content:center}
@@ -288,30 +288,35 @@ em.or{font-style:italic;color:var(--s2)}
 .fleche{font-weight:600;text-decoration:none;color:var(--t2);display:inline-flex;gap:6px;align-items:center}
 .fleche:hover{text-decoration:underline}
 /* en-tête */
-header.tete{position:sticky;top:0;z-index:50;background:rgba(251,248,241,.94);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--ligne);padding-top:env(safe-area-inset-top)}
+/* en-tête : transparent sur le turquoise du haut de page, turquoise uni dès qu’on fait défiler */
+header.tete{position:fixed;top:0;left:0;right:0;z-index:50;background:transparent;padding-top:env(safe-area-inset-top);transition:background .3s,box-shadow .3s}
+header.tete.defile,header.tete.ouvert{background:rgba(31,101,119,.94);-webkit-backdrop-filter:saturate(1.3) blur(10px);backdrop-filter:saturate(1.3) blur(10px);box-shadow:0 6px 24px -12px rgba(0,0,0,.35)}
 .tete-in{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px}
+/* logo : léger halo doré derrière (le bleu et le vert du nom se lisent sur le turquoise) */
+.marque{display:flex;align-items:center;border-radius:50%;padding:4px 8px;background:radial-gradient(ellipse at 50% 55%,rgba(255,244,214,.92) 0,rgba(255,236,190,.6) 45%,rgba(255,236,190,0) 72%)}
 .marque img{height:58px;width:auto}
 nav.menu ul{list-style:none;margin:0;padding:0}
 nav.menu>ul{display:flex;gap:2px;align-items:center}
-nav.menu a,nav.menu summary{color:var(--t);text-decoration:none;font-size:.92rem;font-weight:500;padding:10px 12px;border-radius:10px;display:block;cursor:pointer}
+nav.menu a,nav.menu summary{color:#fff;text-decoration:none;font-size:.92rem;font-weight:500;padding:10px 12px;border-radius:10px;display:block;cursor:pointer}
 nav.menu summary{list-style:none}nav.menu summary::-webkit-details-marker{display:none}
 nav.menu summary::after{content:' ▾';font-size:.72em;opacity:.7}
-nav.menu a:hover,nav.menu summary:hover{background:rgba(64,170,190,.12)}
+nav.menu a:hover,nav.menu summary:hover{background:rgba(255,255,255,.14)}
 nav.menu .a-sous{position:relative}
 nav.menu .a-sous ul{position:absolute;top:100%;left:0;min-width:270px;background:#fff;border:1px solid var(--ligne);border-radius:16px;padding:8px;box-shadow:0 22px 44px -20px rgba(0,0,0,.25)}
 nav.menu .a-sous ul a{color:var(--encre)}
 .tete .btn{padding:10px 18px;font-size:.88rem}
-#ouvrir-menu{display:none;background:none;border:0;color:var(--t);font-size:1.7rem;padding:8px;cursor:pointer}
+#ouvrir-menu{display:none;background:none;border:0;color:#fff;font-size:1.7rem;padding:8px;cursor:pointer}
 @media (max-width:1080px){
   .tete .btn{display:none}
   #ouvrir-menu{display:block}
-  nav.menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--papier);border-bottom:1px solid var(--ligne);max-height:calc(100vh - 90px);overflow:auto;padding:8px 20px 22px;box-shadow:0 20px 30px -20px rgba(0,0,0,.25)}
+  nav.menu{display:none;position:absolute;left:0;right:0;top:100%;background:rgba(31,101,119,.97);max-height:calc(100vh - 90px);overflow:auto;padding:8px 20px 22px;box-shadow:0 20px 30px -20px rgba(0,0,0,.35)}
   header.tete.ouvert nav.menu{display:block}
   nav.menu>ul{flex-direction:column;align-items:stretch}
-  nav.menu .a-sous ul{position:static;box-shadow:none;margin:2px 0 8px}
+  nav.menu .a-sous ul{position:static;box-shadow:none;margin:2px 0 8px;background:rgba(255,255,255,.08);border:0}
+  nav.menu .a-sous ul a{color:#fff}
 }
 /* héros */
-.heros{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(56px,8vw,110px);color:#fff;background:
+.heros{position:relative;padding:calc(84px + env(safe-area-inset-top) + clamp(24px,5vw,72px)) 0 clamp(56px,8vw,110px);color:#fff;background:
  radial-gradient(circle at 88% 6%,rgba(255,220,150,.62) 0,rgba(246,214,171,.30) 16%,rgba(246,214,171,0) 42%),
  radial-gradient(ellipse 760px 520px at 0% 100%,rgba(240,155,145,.24),transparent 62%),
  linear-gradient(160deg,#2E8798 0%,#1F6577 70%,#1a5868 100%)}
@@ -450,6 +455,7 @@ ${stats}
 <script>
 (function(){
   var t=document.getElementById('tete'),b=document.getElementById('ouvrir-menu');
+  var maj=function(){t.classList.toggle('defile',window.scrollY>24);};maj();window.addEventListener('scroll',maj,{passive:true});
   b.addEventListener('click',function(){var o=t.classList.toggle('ouvert');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰';});
   var ds=document.querySelectorAll('nav.menu details');
   ds.forEach(function(d){d.addEventListener('toggle',function(){if(d.open)ds.forEach(function(x){if(x!==d)x.open=false;});});});
