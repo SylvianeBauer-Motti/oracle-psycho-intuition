@@ -166,7 +166,7 @@ module.exports = [
     famille: 'histoire',
     tonalite: 'curiosite',
     titre: 'Le scarabée à la fenêtre',
-    image: 'Cetonia aurata 1.jpg',
+    image: 'Cetonia aurata take off composition 05172009.jpg',
     texte: ['Une patiente raconte à Carl Gustav Jung un rêve dans lequel elle reçoit un scarabée d’or. Pendant qu’elle parle, un insecte frappe contre la fenêtre. Jung ouvre, attrape une cétoine aux reflets dorés et la lui présente, en faisant le rapprochement avec son rêve.', 'Jung a rapporté cet épisode pour illustrer sa notion de synchronicité : le rapprochement, chargé de sens, d’événements entre lesquels aucun lien de cause n’est établi.'],
     source: 'Carl Gustav Jung, essai sur la synchronicité (1952 ; récit de l’auteur, reformulé)',
     ouverture: 'Une coïncidence devient synchronicité quand elle prend sens pour la personne qui la vit. Ici, la patiente, très rationnelle, butait depuis des semaines sur ce qu’elle ne pouvait pas encore entendre. Jung n’a pas eu besoin de la convaincre : un insecte venu cogner à la vitre a ouvert ce que les arguments laissaient fermé.',
