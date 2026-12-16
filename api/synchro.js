@@ -225,6 +225,7 @@ h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7
 .texte p{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;margin:0 0 14px}
 .source{font-size:13px;color:#8a8270;margin:0 0 18px}.ouverture{font-size:16px;line-height:1.6;margin:0 0 14px}
 .question{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:23px;line-height:1.4;color:#17806b;text-align:center;margin:0}
+.meditation{text-align:center;margin:0}.meditation small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#b07c1c;margin-bottom:8px}.meditation blockquote{margin:0;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;line-height:1.45;color:#17806b}.meditation cite{display:block;font-style:normal;font-size:13px;color:#8a8270;margin-top:10px}
 .credit{font-size:11px;color:#8a9aa0;padding:6px 12px;text-align:right}
 button,.bouton{display:inline-block;border:0;border-radius:999px;padding:13px 26px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;background:#17806b;color:#fffaf0}
 .centre{text-align:center}.cache{display:none}
@@ -287,7 +288,7 @@ async function pageSigne(jeton) {
 <div id="revele" class="cache"><div class="texte">${texte}</div>
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
 <div class="ornement">✦</div>
-<p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div><p class="question">${esc(s.question)}</p>
+<p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div>${s.citation ? `<div class="meditation"><small>À méditer</small><blockquote>${esc(s.citation.texte).replace(/ \/ /g, '<br>')}</blockquote><cite>${esc(s.citation.auteur)}${s.citation.source ? ', ' + esc(s.citation.source) : ''}</cite></div>` : `<p class="question">${esc(s.question)}</p>`}
 <p class="echo">Dans les jours qui viennent, remarque si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation. Il peut aussi n’en trouver aucun, et rester simplement une découverte à savourer pour elle-même.</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
