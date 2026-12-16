@@ -22,7 +22,7 @@ const SITE = 'https://psycho-intuition.fr';
 const BASE = SITE + '/scarabee';
 const IMAGES = 'https://oracle.psycho-intuition.fr/assets/synchro/';
 // Genre du message, annoncé sous le titre dans l’e-mail.
-const GENRE = { texte: 'un texte', poeme: 'un poème', art: 'une œuvre', histoire: 'une histoire vraie', vivant: 'le vivant', livre: 'un livre', ecran: 'un film', musique: 'une musique', question: 'une question' };
+const GENRE = { texte: 'un texte', poeme: 'un poème', art: 'une œuvre', histoire: 'une histoire vraie', vivant: 'le vivant', livre: 'un livre', ecran: 'un film', musique: 'une musique', question: 'une question', science: 'une curiosité scientifique' };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const JOUR = 86400000;
 // Rythmes : durée moyenne entre deux signes. L'intervalle suit une loi exponentielle (on ne sait

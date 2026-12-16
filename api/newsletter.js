@@ -19,7 +19,7 @@ const SITE_HOME = 'https://psycho-intuition.fr/';
 
 function page(title, body, back) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}</style>
     <title>${escapeHtml(title)} — Psycho-Intuition</title>
     <style>
       body{font-family:Montserrat,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#8BC9CF;color:#fff;

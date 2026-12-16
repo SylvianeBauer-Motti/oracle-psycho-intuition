@@ -65,7 +65,7 @@ function links(req, res) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   const buttons = Object.entries(DESTINATIONS).map(([key, d]) =>
     `<a class="lien" href="/go/${key}?src=${src}"><span class="em" aria-hidden="true">${d.emoji}</span><span><b>${d.titre}</b><small>${d.detail}</small></span></a>`).join('');
-  return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}</style>
 <title>Psycho-Intuition – tous les liens</title><meta name="description" content="Le calendrier de l’avant-après, l’oracle du jour, Intuition Master, Psycho-Assistant et les formations Psycho-Intuition.">
 <link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png"><meta name="theme-color" content="#0d1220">
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Manrope:wght@400;600;700&display=swap');
@@ -135,7 +135,7 @@ ${ligne('↳ depuis un autre site ou une appli qui le signale', cal['oracle:autr
 <tr><td>Inscrit·es sur la liste d’attente (depuis le début)</td><td>${enInscrits} personne${enInscrits > 1 ? 's' : ''}</td></tr>
 ${enLignes}
 </table></section>`;
-  return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Visites par réseau</title>
+  return res.status(200).send(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}</style><meta name="robots" content="noindex"><title>Visites par réseau</title>
 <style>body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;margin:0;padding:24px 16px}main{max-width:560px;margin:0 auto}h1{font-size:21px}
 section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 16px;margin:0 0 16px}h2{font-size:17px;margin:0 0 8px}h2 span{display:block;font-size:12.5px;color:#8fb9c2;font-weight:400}
 .big{margin:0 0 10px;color:#c3cadd}.big b{font-size:26px;color:#e8c977;margin-right:6px}table{width:100%;border-collapse:collapse;font-size:14px}td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.07)}td:last-child{text-align:right;white-space:nowrap}
