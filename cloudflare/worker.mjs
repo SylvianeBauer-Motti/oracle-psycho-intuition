@@ -131,6 +131,8 @@ export default {
     // Le générateur de synchronicités (api/synchro.js).
     if (principal && (short === 'synchronicites' || short.startsWith('synchronicites/'))) {
       const chemin = url.pathname.replace(/^\/synchronicites\/?/i, '').replace(/\/$/, '');
+      const icone = /^icone-(180|192|512)\.png$/.exec(chemin);
+      if (icone) return env.ASSETS.fetch(new Request(new URL('/assets/synchro/' + chemin, request.url)));
       return synchro({ method: request.method, chemin, query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined }, adaptResponse());
     }
     // Page de test en anglais pour la formation, et sa liste d'attente (api/en-page.js).

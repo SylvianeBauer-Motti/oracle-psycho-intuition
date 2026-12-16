@@ -98,17 +98,17 @@ async function envoyerSigne(ab) {
   const params = s.variable === 'livre' ? consignesLivre() : null;
   await redis.set(cleSigne(jeton), { email: ab.email, id: s.id, envoye: Date.now(), params, aime: null, note: '' });
   const lien = `${BASE}/signe/${jeton}`;
-  const html = `<div style="background:#0d1220;padding:28px 12px;font-family:Georgia,'Times New Roman',serif">
-<div style="max-width:520px;margin:0 auto;background:#f6f3ec;border-radius:18px;overflow:hidden;text-align:center">
+  const html = `<div style="background:#1c2418;padding:28px 12px;font-family:Georgia,'Times New Roman',serif">
+<div style="max-width:520px;margin:0 auto;background:#f7f1e3;border-radius:18px;overflow:hidden;text-align:center">
 ${IMG[s.id] ? `<a href="${lien}"><img src="${IMAGES}${s.id}.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto"></a>` : ''}
 <div style="padding:24px 22px 26px">
-<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a7f6a">Un message pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
-<div style="font-size:26px;color:#2b2140;margin:8px 0 18px">${esc(s.titre)}</div>
-<a href="${lien}" style="display:inline-block;background:#2b2140;color:#f6e7b8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">Découvrir ce message</a>
+<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a07a2c">Un message pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
+<div style="font-size:26px;color:#2f3a24;margin:8px 0 18px">${esc(s.titre)}</div>
+<a href="${lien}" style="display:inline-block;background:#4a6b3a;color:#fbf3dc;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">Découvrir ce message</a>
 </div></div>
-<p style="max-width:520px;margin:16px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8892a8;text-align:center;line-height:1.6">
+<p style="max-width:520px;margin:16px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#9aa38a;text-align:center;line-height:1.6">
 Tu reçois ces messages parce que tu t’es inscrit·e au générateur de synchronicités de Psycho-Intuition.<br>
-<a href="${lienPerso('carnet', ab.email)}" style="color:#8892a8">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#8892a8">Changer de rythme ou me désinscrire</a></p></div>`;
+<a href="${lienPerso('carnet', ab.email)}" style="color:#9aa38a">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#9aa38a">Changer de rythme ou me désinscrire</a></p></div>`;
   const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Un message est arrivé', html });
   if (!r.ok) { await redis.del(cleSigne(jeton)); return false; }
   await redis.lpush(cleCarnet(ab.email), jeton);
@@ -142,37 +142,46 @@ async function tic(maintenant = Date.now()) {
 }
 
 // ---------- Pages ----------
-function gabarit(titre, corps, { description = '', index = false } = {}) {
+function gabarit(titre, corps, { description = '', index = false, manifeste = BASE + '/manifest.webmanifest' } = {}) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titre)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="robots" content="${index ? 'index, follow' : 'noindex'}">
 ${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}">` : ''}
-<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png"><meta name="theme-color" content="#120f24">
+<link rel="manifest" href="${manifeste}"><link rel="apple-touch-icon" href="${BASE}/icone-180.png"><meta name="theme-color" content="#1c2418">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Synchronicités"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
-*{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#efe9f7;min-height:100vh;line-height:1.6;
-background:radial-gradient(ellipse at 50% -10%,rgba(232,201,119,.14),transparent 55%),radial-gradient(ellipse at 100% 60%,rgba(150,120,220,.14),transparent 55%),#120f24}
-main{max-width:640px;margin:0 auto;padding:40px 16px 48px}a{color:#e8c977}
-.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e8c977;font-weight:700;margin:0 0 10px;text-align:center}
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#f1ecd9;min-height:100vh;line-height:1.6;
+background:radial-gradient(ellipse at 50% -10%,rgba(212,162,76,.22),transparent 55%),radial-gradient(ellipse at 0% 70%,rgba(130,170,100,.16),transparent 55%),#1c2418}
+main{max-width:640px;margin:0 auto;padding:40px 16px 48px}a{color:#e2b866}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e2b866;font-weight:700;margin:0 0 10px;text-align:center}
 h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 18px;text-align:center}
-.carte{background:#f6f3ec;color:#2b2140;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
-.carte img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#1b1730}
-.carte .corps{padding:22px 22px 24px}.regard{font-style:italic;color:#6b5f80;text-align:center;margin:0 0 16px}
+.carte{background:#f7f1e3;color:#2f3a24;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.carte img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#141b11}
+.carte .corps{padding:22px 22px 24px}.regard{font-style:italic;color:#6d7a5a;text-align:center;margin:0 0 16px}
 .texte p{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;margin:0 0 14px}
-.source{font-size:13px;color:#8a7f6a;margin:0 0 18px}.ouverture{font-size:16px;line-height:1.6;margin:0 0 14px}
-.question{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#5b3f8a;border-left:3px solid #e8c977;padding-left:14px;margin:0}
-.credit{font-size:11px;color:#9a90a8;padding:6px 12px;text-align:right}
-button,.bouton{display:inline-block;border:0;border-radius:999px;padding:13px 26px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;background:#2b2140;color:#f6e7b8}
+.source{font-size:13px;color:#8a7d5e;margin:0 0 18px}.ouverture{font-size:16px;line-height:1.6;margin:0 0 14px}
+.question{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#4a6b3a;border-left:3px solid #d4a24c;padding-left:14px;margin:0}
+.credit{font-size:11px;color:#8f977f;padding:6px 12px;text-align:right}
+button,.bouton{display:inline-block;border:0;border-radius:999px;padding:13px 26px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;background:#4a6b3a;color:#fbf3dc}
 .centre{text-align:center}.cache{display:none}
-.parle{margin-top:22px;padding-top:18px;border-top:1px solid #e3dccb;text-align:center}
-.parle button{background:#fff;color:#5b3f8a;border:1.5px solid #c9b6e8}.parle button.on{background:#5b3f8a;color:#fff;border-color:#5b3f8a}
-.parle textarea{width:100%;margin-top:12px;border:1px solid #d9d0bc;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-height:80px;color:#2b2140}
-.petit{font-size:13px;color:#8a7f6a}.clair{color:#c9c0da}
-form .champ{width:100%;min-height:48px;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:rgba(255,255,255,.07);color:#efe9f7;margin:6px 0 12px}
+.parle{margin-top:22px;padding-top:18px;border-top:1px solid #e5dcc6;text-align:center}
+.parle button{background:#fff;color:#4a6b3a;border:1.5px solid #b9c9a4}.parle button.on{background:#c9932f;color:#fff;border-color:#c9932f}
+.parle textarea{width:100%;margin-top:12px;border:1px solid #d9cfb4;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-height:80px;color:#2f3a24}
+.petit{font-size:13px;color:#8a7d5e}.clair{color:#d3d6bf}
+form .champ{width:100%;min-height:48px;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:rgba(255,255,255,.07);color:#f1ecd9;margin:6px 0 12px}
 form label{font-weight:600;font-size:14px}.choix label{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:500}.choix input{width:18px;height:18px}
 .bloc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;margin:18px 0}
-.liste a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;text-decoration:none;color:#efe9f7;border:1px solid rgba(255,255,255,.08);margin:0 0 8px;background:rgba(255,255,255,.04)}
-.liste img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:#1b1730}.liste small{display:block;color:#a99fbd}
-footer{margin-top:36px;text-align:center;color:#8a82a0;font-size:13px}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;letter-spacing:.08em;font-size:18px}</style></head>
-<body><main>${corps}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/">psycho-intuition.fr</a></footer></main></body></html>`;
+.liste a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;text-decoration:none;color:#f1ecd9;border:1px solid rgba(255,255,255,.08);margin:0 0 8px;background:rgba(255,255,255,.04)}
+.liste img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:#141b11}.liste small{display:block;color:#b5bb9f}
+.installer{margin-top:22px}.installer button{background:transparent;color:#b5bb9f;border:1px solid rgba(255,255,255,.15);padding:8px 16px;font-size:13px;font-weight:600}
+.installer div{margin:10px auto 0;max-width:460px;text-align:left;font-size:13px;line-height:1.6;color:#d3d6bf;background:rgba(255,255,255,.05);border-radius:12px;padding:12px 14px}
+footer{margin-top:36px;text-align:center;color:#8f977f;font-size:13px}.sig{font-family:'Cormorant Garamond',serif;color:#d4a24c;letter-spacing:.08em;font-size:18px}</style></head>
+<body><main>${corps}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/">psycho-intuition.fr</a>
+<div class="installer" id="installer"><button type="button" aria-expanded="false" onclick="var d=this.nextElementSibling;d.hidden=!d.hidden;this.setAttribute('aria-expanded',String(!d.hidden))">📲 Ajouter les synchronicités à ton écran d’accueil</button>
+<div hidden>Ouvre de préférence cette page depuis <b>ton carnet</b> (lien en bas de chaque message) : l’icône t’y ramènera directement.<br><br>
+iPhone : <b>menu de la barre d’adresse (icône ≡ ou •••) → Partager → « Sur l’écran d’accueil »</b> ou « Ajouter à l’écran d’accueil ».<br>
+Android : <b>Menu ⋮ → « Ajouter à l’écran d’accueil »</b>.<br>
+Ordinateur : <b>icône d’installation dans la barre d’adresse</b> (Chrome, Edge) ou <b>Fichier → Ajouter au Dock</b> (Safari).</div></div>
+<script>if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('installer').hidden=true;</script></footer></main></body></html>`;
 }
 
 function pageAccueil(message = '') {
@@ -181,7 +190,7 @@ function pageAccueil(message = '') {
 <h1>Le générateur de synchronicités</h1>
 <p class="clair">À un moment que tu ne connais pas d’avance, un message arrive dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie de courage, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
 <p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Ce générateur ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
-<div class="bloc"><b>Quand un message devient un signe</b><p class="clair" style="margin:6px 0 0">Un message ne devient un signe que s’il te parle. Au moment où il te parle, le jour même ou trois semaines plus tard, reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est daté et consigné dans ton carnet. Tu peux aussi noter en une phrase ce qui s’est passé. Avec le temps, ton carnet montre ce qui a résonné, et au bout de combien de temps.</p></div>
+<div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
 ${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
 <label for="prenom">Ton prénom (facultatif)</label><input class="champ" type="text" id="prenom" name="prenom" maxlength="40" autocomplete="given-name">
@@ -206,7 +215,7 @@ async function pageSigne(jeton) {
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
 <p class="ouverture">${esc(s.ouverture)}</p><p class="question">${esc(s.question)}</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
-<p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Au moment où ce message te parle, aujourd’hui ou dans quelques semaines, clique sur ce bouton : la date est consignée dans ton carnet.'}</p>
+<p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
 <textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
 <p class="petit" id="note-info"></p></div></div></div></div>
 <p class="centre" style="margin-top:18px"><a href="${lienPerso('carnet', rec.email)}">Mon carnet</a></p>
@@ -214,7 +223,7 @@ ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !
 function envoyer(){return fetch('${BASE}/aime',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jeton:'${jeton}',aime:aime,note:n.value})}).then(function(r){return r.json()})}
 b.onclick=function(){aime=!aime;b.classList.toggle('on',aime);b.textContent=aime?'✦ Ce message m’a parlé':'✦ Ça m’a parlé';envoyer().then(function(j){document.getElementById('aime-info').textContent=aime?'Consigné aujourd’hui.':'Retiré.'})};
 n.oninput=function(){clearTimeout(t);t=setTimeout(function(){envoyer().then(function(){document.getElementById('note-info').textContent='Enregistré.'})},900)};
-if(location.hash==='#ouvert'){document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')}})();</script>`);
+if(location.hash==='#ouvert'){document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')}})();</script>`, { manifeste: lienPerso('manifest.webmanifest', rec.email) });
 }
 
 async function pageCarnet(email) {
@@ -227,7 +236,7 @@ async function pageCarnet(email) {
   return gabarit('Mon carnet | Psycho-Intuition', `<p class="kicker">Le générateur de synchronicités</p><h1>Mon carnet</h1>
 <p class="clair centre">${lignes.length} message${lignes.length > 1 ? 's' : ''} reçu${lignes.length > 1 ? 's' : ''}${lignes.length ? ` · ${aimes.length} ${aimes.length > 1 ? 'ont' : 'a'} parlé` : ''}</p>
 <div class="liste">${lignes.map(([j, r]) => { const s = parId.get(r.id); return `<a href="${BASE}/signe/${j}#ouvert">${IMG[s.id] ? `<img src="${IMAGES}${s.id}.jpg" alt="" loading="lazy">` : '<img alt="">'}<span><b>${r.aime ? '✦ ' : ''}${esc(s.titre)}</b><small>Reçu le ${fmt(r.envoye)}${r.aime ? ` · a parlé ${delai(r.envoye, r.aime)}` : ''}${r.note ? ` · « ${esc(r.note.slice(0, 80))}${r.note.length > 80 ? '…' : ''} »` : ''}</small></span></a>`; }).join('') || '<p class="clair centre">Ton premier message arrivera bientôt.</p>'}</div>
-<p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>`);
+<p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>`, { manifeste: lienPerso('manifest.webmanifest', email) });
 }
 
 function pageReglages(email, ab, message = '') {
@@ -253,7 +262,7 @@ async function inscrire(b) {
   await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'Confirme ton inscription au générateur de synchronicités',
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:520px"><p>Bonjour${prenom ? ' ' + esc(prenom) : ''},</p>
 <p>Pour recevoir les messages du générateur de synchronicités, confirme ton inscription :</p>
-<p><a href="${lienPerso('confirmer', email)}" style="display:inline-block;background:#2b2140;color:#f6e7b8;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Je confirme</a></p>
+<p><a href="${lienPerso('confirmer', email)}" style="display:inline-block;background:#4a6b3a;color:#fbf3dc;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Je confirme</a></p>
 <p style="font-size:13px;color:#777">Si tu n’es pas à l’origine de cette demande, ignore simplement cet e-mail : rien ne te sera envoyé.</p></div>` });
   return pageAccueil('Presque fini : un e-mail de confirmation vient de partir. Clique sur le lien qu’il contient (pense à regarder dans les indésirables).');
 }
@@ -308,6 +317,13 @@ async function handler(req, res) {
   const q = req.query || {}, b = req.body || {};
   try {
     if (!chemin) return res.status(200).send(pageAccueil());
+    // Manifeste de l'appli : depuis le carnet ou un message (lien personnel), l'icône ouvre le carnet.
+    if (chemin === 'manifest.webmanifest') {
+      const e = verifier(q);
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      return res.status(200).send(JSON.stringify({ name: 'Synchronicités – Psycho-Intuition', short_name: 'Synchronicités', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/synchronicites', scope: '/synchronicites', display: 'standalone', background_color: '#1c2418', theme_color: '#1c2418',
+        icons: [{ src: '/synchronicites/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/synchronicites/icone-512.png', sizes: '512x512', type: 'image/png' }] }));
+    }
     if (chemin === 'inscription') return req.method === 'POST' ? res.status(200).send(await inscrire(b)) : (res.setHeader('Location', BASE), res.status(302).send(''));
     if (chemin === 'confirmer') { const e = verifier(q); return e ? res.status(200).send(await confirmer(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
     if (chemin.startsWith('signe/')) return res.status(200).send(await pageSigne(chemin.slice(6)));
