@@ -197,6 +197,7 @@
         s.mois.map((m) => `<tr><td>${m.nom.split('-').reverse().join('/')}</td><td class="n">${nf(m.personnes)}</td><td class="n">${nf(m.seances)}</td><td class="n">${nf(m.essais)}</td><td class="n">${zc(m.zGlobal)}</td><td class="n">${nf(m.audela)}</td><td class="n">${nf(m.missing)}</td></tr>`).join('') + '</table></div>' : '');
     } catch (err) { $('stats').innerHTML = `<p class="erreur">${esc(err.message)}</p>`; }
   }
+  const TONALITES = { joie: 'Joie et épanouissement (visé : 30 %)', curiosite: 'Curiosité et contemplation (30 %)', introspection: 'Introspection et évolution (25 %)', epreuve: 'Épreuves et réparation (15 %)' };
   const FAMILLES = { texte: 'Textes', poeme: 'Poèmes', art: 'Art', histoire: 'Histoires vraies', vivant: 'Le vivant', livre: 'Livre au hasard', ecran: 'Cinéma', musique: 'Musique', question: 'Questions' };
   const RYTHMES = { jour: 'environ 1 par jour', semaine: '2 à 3 par semaine', quinzaine: '1 tous les 15 jours' };
   async function chargerSynchro() {
@@ -212,6 +213,7 @@
       </div>
       <p class="doux">${Object.entries(s.parRythme).map(([k, n]) => `${nf(n)} au rythme « ${RYTHMES[k] || k} »`).join(' · ') || 'Aucun abonnement actif pour l’instant.'}</p>
       <h3>Par famille</h3><div class="defile"><table><tr><th></th><th class="n">Signes</th><th class="n">Envois</th><th class="n">Ça m’a parlé</th><th class="n">Taux</th></tr>${Object.entries(s.familles).map(([f, x]) => `<tr><td>${FAMILLES[f] || f}</td><td class="n">${nf(x.signes)}</td><td class="n">${nf(x.envois)}</td><td class="n">${nf(x.aimes)}</td><td class="n">${taux(x.aimes, x.envois)}</td></tr>`).join('')}</table></div>
+      <h3>Par tonalité</h3><div class="defile"><table><tr><th></th><th class="n">Messages</th><th class="n">Envois</th><th class="n">Ça m’a parlé</th><th class="n">Taux</th></tr>${Object.entries(s.tonalites || {}).map(([f, x]) => `<tr><td>${TONALITES[f] || f}</td><td class="n">${nf(x.signes)}</td><td class="n">${nf(x.envois)}</td><td class="n">${nf(x.aimes)}</td><td class="n">${taux(x.aimes, x.envois)}</td></tr>`).join('')}</table></div>
       ${s.meilleurs.length ? `<h3>Les signes qui parlent le plus</h3><div class="defile"><table><tr><th></th><th class="n">Envois</th><th class="n">Ça m’a parlé</th><th class="n">Taux</th></tr>${s.meilleurs.map((x) => `<tr><td>${esc(x.titre)} <small>(${FAMILLES[x.famille] || x.famille})</small></td><td class="n">${nf(x.envois)}</td><td class="n">${nf(x.aimes)}</td><td class="n">${taux(x.aimes, x.envois)}</td></tr>`).join('')}</table></div>` : ''}`;
     } catch (err) { $('synchro').innerHTML = `<p class="erreur">${esc(err.message)}</p>`; }
   }

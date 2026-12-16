@@ -84,13 +84,22 @@ function consignesLivre() {
     phrase: pioche(['la première phrase que ton regard rencontre', `la ${pioche(['troisième', 'cinquième', 'septième', 'dixième'])} ligne de la page de gauche`, 'le dernier paragraphe de la page de droite', 'la phrase la plus courte de la double page', 'la première phrase du premier paragraphe complet']),
   };
 }
+// Proportions visées par tonalité (direction où l’ouverture et la question emmènent la personne),
+// quel que soit le nombre de messages disponibles dans chaque tonalité.
+const PROPORTIONS = { joie: 0.30, curiosite: 0.30, introspection: 0.25, epreuve: 0.15 };
 function choisir(ab) {
   const recus = new Set(ab.envoyes || []);
   let candidats = VIVIER.filter((s) => !s.off && !recus.has(s.id));
   if (!candidats.length) { ab.envoyes = []; candidats = VIVIER.filter((s) => !s.off); }
   // un peu de variété : pas deux fois de suite la même famille
   const autres = candidats.filter((s) => s.famille !== ab.derniereFamille);
-  return pioche(autres.length ? autres : candidats);
+  if (autres.length) candidats = autres;
+  // tirage de la tonalité selon les proportions (parmi celles qui ont encore des messages), puis d’un message
+  const groupes = {}; for (const s of candidats) (groupes[s.tonalite] || (groupes[s.tonalite] = [])).push(s);
+  const tons = Object.keys(groupes); const poids = tons.map((k) => PROPORTIONS[k] || 0.1);
+  let r = crypto.randomInt(1e9) / 1e9 * poids.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < tons.length; i++) { r -= poids[i]; if (r < 0) return pioche(groupes[tons[i]]); }
+  return pioche(candidats);
 }
 const remplir = (texte, p) => texte.replace(/\{(\w+)\}/g, (_, k) => (p && p[k]) || '');
 
@@ -112,7 +121,8 @@ ${IMG[s.id] ? `<a href="${lien}" style="text-decoration:none"><img src="${IMAGES
 <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b07c1c">Un message pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
 <div style="font-size:28px;line-height:1.2;color:#12384a;margin:10px 0 6px">${esc(s.titre)}</div>
 ${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b;margin:0 0 4px">— ${GENRE[s.famille]} —</div>` : ''}
-<div style="color:#d9a43a;font-size:13px;letter-spacing:.5em;margin:14px 0 18px">✦ · ✦</div>
+<div style="color:#d9a43a;font-size:13px;letter-spacing:.5em;margin:14px 0 12px">✦ · ✦</div>
+<div style="font-style:italic;font-size:14.5px;line-height:1.55;color:#4c5f63;margin:0 auto 20px;max-width:400px">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</div>
 <a href="${lien}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:14px 30px;border-radius:999px">Découvrir ce message</a>
 <div style="margin-top:12px"><a href="${lien}#parle" style="display:inline-block;background:#fffdf7;color:#b07c1c;border:1.5px solid #f0c04e;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;padding:10px 22px;border-radius:999px">✦ Ça m’a parlé</a></div>
 <div style="font-family:Arial,sans-serif;font-size:12.5px;color:#6f6a5c;margin:20px auto 0;max-width:400px;line-height:1.55;background:#fff;border:1px dashed #e3c271;border-radius:12px;padding:10px 14px">Garde cet e-mail : le jour où ce message devient pour toi synchronicité, même dans plusieurs semaines, clique sur « ✦ Ça m’a parlé ». La date sera consignée dans ton carnet.</div>
@@ -211,8 +221,9 @@ function pageAccueil(message = '') {
   const options = Object.entries(RYTHMES).map(([k, r], i) => `<label><input type="radio" name="frequence" value="${k}"${i === 1 ? ' checked' : ''}> ${r.nom}</label>`).join('');
   return gabarit('Le générateur de synchronicités | Psycho-Intuition', `<p class="centre" style="margin:0 0 10px"><img src="${BASE}/icone-180.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)"></p><p class="kicker">Psycho-Intuition</p>
 <h1>Le générateur de synchronicités</h1>
-<p class="clair">À un moment que tu ne connais pas d’avance, un message arrive dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie de courage, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
+<p class="clair">À un moment que tu ne connais pas d’avance, un message arrive dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
 <p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Ce générateur ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
+<p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#17806b">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
 <div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
 ${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
@@ -239,7 +250,7 @@ async function pageSigne(jeton) {
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
 <div class="ornement">✦</div>
 <p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div><p class="question">${esc(s.question)}</p>
-<p class="echo">Dans les jours qui viennent, remarque si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation. Il peut aussi n’en trouver aucun.</p>
+<p class="echo">Dans les jours qui viennent, remarque si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation. Il peut aussi n’en trouver aucun, et rester simplement une découverte à savourer pour elle-même.</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
 <textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
@@ -331,11 +342,12 @@ async function statistiques() {
   const parRythme = {}; for (const a of abs) if (a) parRythme[a.rythme] = (parRythme[a.rythme] || 0) + 1;
   const ids = VIVIER.map((s) => s.id);
   const envois = await redis.mget(...ids.map((i) => 'synchro_envois:' + i)), aimes = await redis.mget(...ids.map((i) => 'synchro_aimes:' + i));
-  const signes = VIVIER.map((s, i) => ({ id: s.id, titre: s.titre, famille: s.famille, envois: Number(envois[i]) || 0, aimes: Number(aimes[i]) || 0 }));
+  const signes = VIVIER.map((s, i) => ({ id: s.id, titre: s.titre, famille: s.famille, tonalite: s.tonalite, envois: Number(envois[i]) || 0, aimes: Number(aimes[i]) || 0 }));
+  const tonalites = {}; for (const s of signes) { const f = tonalites[s.tonalite] || (tonalites[s.tonalite] = { envois: 0, aimes: 0, signes: 0 }); f.envois += s.envois; f.aimes += s.aimes; f.signes++; }
   const familles = {}; for (const s of signes) { const f = familles[s.famille] || (familles[s.famille] = { envois: 0, aimes: 0, signes: 0 }); f.envois += s.envois; f.aimes += s.aimes; f.signes++; }
   const delais = (await redis.lrange('synchro_delais', 0, 4999)).map((x) => (typeof x === 'string' ? JSON.parse(x) : x)).map((x) => x.j).sort((a, b) => a - b);
   return { abonnes: abs.filter(Boolean).length, parRythme, envois: signes.reduce((a, s) => a + s.envois, 0), aimes: signes.reduce((a, s) => a + s.aimes, 0),
-    delaiMedianHeures: delais.length ? delais[Math.floor(delais.length / 2)] : null, familles, meilleurs: signes.filter((s) => s.envois).sort((a, b) => b.aimes / b.envois - a.aimes / a.envois || b.aimes - a.aimes).slice(0, 10), vivier: VIVIER.length };
+    delaiMedianHeures: delais.length ? delais[Math.floor(delais.length / 2)] : null, familles, tonalites, meilleurs: signes.filter((s) => s.envois).sort((a, b) => b.aimes / b.envois - a.aimes / a.envois || b.aimes - a.aimes).slice(0, 10), vivier: VIVIER.length };
 }
 
 async function handler(req, res) {
@@ -377,3 +389,4 @@ module.exports.statistiques = statistiques;
 module.exports.prochainEnvoi = prochainEnvoi;
 module.exports.consignesLivre = consignesLivre;
 module.exports.RYTHMES = RYTHMES;
+module.exports.choisir = choisir;
