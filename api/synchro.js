@@ -163,6 +163,8 @@ async function tic(maintenant = Date.now()) {
 }
 
 // ---------- Pages ----------
+// Empreinte de version (calculée au démarrage) : la page la compare au serveur et propose de rafraîchir si elle a changé.
+let VERSION = '';
 function gabarit(titre, corps, { description = '', index = false, manifeste = BASE + '/manifest.webmanifest' } = {}) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titre)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="robots" content="${index ? 'index, follow' : 'noindex'}">
@@ -171,7 +173,7 @@ ${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" conten
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Synchronicités"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#eef3f1;min-height:100vh;line-height:1.6;
-background:radial-gradient(ellipse at 50% -15%,rgba(47,183,196,.24),transparent 55%),radial-gradient(ellipse at 100% 80%,rgba(240,138,106,.10),transparent 50%),radial-gradient(ellipse at 0% 60%,rgba(43,95,174,.22),transparent 55%),#0c2c3a;background-attachment:fixed}
+background:radial-gradient(circle at 50% 150px,rgba(47,183,196,.20),transparent 150px),radial-gradient(ellipse 90% 340px at 50% 160px,rgba(47,183,196,.10),transparent),radial-gradient(ellipse at 100% 80%,rgba(240,138,106,.10),transparent 50%),radial-gradient(ellipse at 0% 60%,rgba(43,95,174,.22),transparent 55%),#0c2c3a;background-attachment:fixed}
 body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.8;
 background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff6d6,transparent),radial-gradient(1px 1px at 28% 72%,#bff3ea,transparent),radial-gradient(1.5px 1.5px at 44% 34%,#fff6d6,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 78% 56%,#f4c64f,transparent),radial-gradient(1px 1px at 88% 28%,#bff3ea,transparent),radial-gradient(1.2px 1.2px at 8% 84%,#f4c64f,transparent),radial-gradient(1px 1px at 52% 90%,#fff,transparent),radial-gradient(1.4px 1.4px at 93% 86%,#fff6d6,transparent),radial-gradient(1px 1px at 36% 50%,#fff,transparent);
 background-size:420px 420px}
@@ -214,7 +216,8 @@ footer{margin-top:36px;text-align:center;color:#7f9aa2;font-size:13px}.sig{font-
 iPhone : <b>menu de la barre d’adresse (icône ≡ ou •••) → Partager → « Sur l’écran d’accueil »</b> ou « Ajouter à l’écran d’accueil ».<br>
 Android : <b>Menu ⋮ → « Ajouter à l’écran d’accueil »</b>.<br>
 Ordinateur : <b>icône d’installation dans la barre d’adresse</b> (Chrome, Edge) ou <b>Fichier → Ajouter au Dock</b> (Safari).</div></div>
-<script>if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('installer').hidden=true;</script></footer></main></body></html>`;
+<script>if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.getElementById('installer').hidden=true;</script></footer></main><div id="maj" hidden style="position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;background:#fbf6ea;color:#12384a;border:1px solid #d9b45a;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px;width:max-content;max-width:calc(100vw - 24px)">✦ Une nouvelle version est disponible <button type="button" onclick="location.reload()" style="margin-left:8px;background:#17806b;color:#fffaf0;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer">Rafraîchir</button></div>
+<script>(function(){var v='${VERSION}',b=document.getElementById('maj');function verif(){fetch('${BASE}/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(x){if(x&&x.v&&x.v!==v)b.hidden=false}).catch(function(){})}document.addEventListener('visibilitychange',function(){if(!document.hidden)verif()});window.addEventListener('pageshow',function(e){if(e.persisted)verif()});setInterval(verif,600000)})();</script></body></html>`;
 }
 
 function pageAccueil(message = '') {
@@ -223,7 +226,7 @@ function pageAccueil(message = '') {
 <h1>Le générateur de synchronicités</h1>
 <p class="clair">À un moment que tu ne connais pas d’avance, un message arrive dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
 <p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Ce générateur ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
-<p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#17806b">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
+<p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
 <div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
 ${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
@@ -356,6 +359,7 @@ async function handler(req, res) {
   const q = req.query || {}, b = req.body || {};
   try {
     if (!chemin) return res.status(200).send(pageAccueil());
+    if (chemin === 'version') { res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(JSON.stringify({ v: VERSION })); }
     // Manifeste de l'appli : depuis le carnet ou un message (lien personnel), l'icône ouvre le carnet.
     if (chemin === 'manifest.webmanifest') {
       const e = verifier(q);
@@ -390,3 +394,4 @@ module.exports.prochainEnvoi = prochainEnvoi;
 module.exports.consignesLivre = consignesLivre;
 module.exports.RYTHMES = RYTHMES;
 module.exports.choisir = choisir;
+VERSION = crypto.createHash('sha1').update([gabarit, pageAccueil, pageSigne, pageCarnet, pageReglages, envoyerSigne].map(String).join('') + JSON.stringify(VIVIER)).digest('hex').slice(0, 12);
