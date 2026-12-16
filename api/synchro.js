@@ -49,8 +49,9 @@ const sansBalises = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nb
 async function imageDe(s, chercher = true) {
   if (!s || !s.image) return null;
   const x = await redis.get(cleImg(s.id));
-  if (x && x.url) return x;
-  if (x && Date.now() - x.t < 7 * JOUR) return null; // fichier introuvable : on ne redemande qu’au bout d’une semaine
+  const memeNom = x && x.nom === s.image;
+  if (memeNom && x.url) return x;
+  if (memeNom && Date.now() - x.t < 7 * JOUR) return null; // fichier introuvable : on ne redemande qu’au bout d’une semaine
   if (!chercher) return null;
   try {
     const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime&iiurlwidth=960&titles=' + encodeURIComponent('File:' + s.image), { headers: { 'User-Agent': UA_IMAGES } });
@@ -58,11 +59,11 @@ async function imageDe(s, chercher = true) {
     const d = await r.json();
     const page = Object.values((d.query && d.query.pages) || {})[0];
     const ii = page && page.imageinfo && page.imageinfo[0];
-    if (!ii || !/^image\//.test(ii.mime || '')) { await redis.set(cleImg(s.id), { t: Date.now() }); return null; }
+    if (!ii || !/^image\//.test(ii.mime || '')) { await redis.set(cleImg(s.id), { nom: s.image, t: Date.now() }); return null; }
     const m = ii.extmetadata || {};
     const auteur = sansBalises(m.Artist && m.Artist.value).slice(0, 80);
     const licence = sansBalises(m.LicenseShortName && m.LicenseShortName.value);
-    const im = { url: ii.thumburl || ii.url, credit: [auteur || 'Wikimedia Commons', licence].filter(Boolean).join(', '), page: ii.descriptionurl, t: Date.now() };
+    const im = { url: ii.thumburl || ii.url, credit: [auteur || 'Wikimedia Commons', licence].filter(Boolean).join(', '), page: ii.descriptionurl, nom: s.image, t: Date.now() };
     await redis.set(cleImg(s.id), im);
     return im;
   } catch (e) { return null; }
@@ -461,10 +462,18 @@ async function handler(req, res) {
       if (!e) return res.status(200).send(pageAcces('Ce code n’est pas le bon, ou il a expiré.', normalizeEmail(b.email)));
       res.setHeader('Location', lienPerso('carnet', e)); return res.status(303).send('');
     }
+    if (chemin === 'images-recherche') {
+      res.setHeader('Content-Type', 'application/json');
+      const n = await redis.incr('synchro_recherche:' + new Date().toISOString().slice(0, 10)); if (n === 1) await redis.expire('synchro_recherche:' + new Date().toISOString().slice(0, 10), 2 * 86400);
+      if (n > 400 || !q.q) return res.status(429).send('[]');
+      const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=12&srsearch=' + encodeURIComponent(String(q.q).slice(0, 120)), { headers: { 'User-Agent': UA_IMAGES } });
+      const d = r.ok ? await r.json() : {};
+      return res.status(200).send(JSON.stringify(((d.query && d.query.search) || []).map((x) => x.title.replace(/^File:/, ''))));
+    }
     if (chemin === 'images-etat') {
       const v = await redis.mget(...VIVIER.map((s) => cleImg(s.id)));
       const etat = { total: VIVIER.length, avecImage: 0, introuvables: [], aVerifier: [] };
-      VIVIER.forEach((s, i) => { const x = v[i]; if (x && x.url) etat.avecImage++; else if (x) etat.introuvables.push(s.id + ' | ' + s.image); else etat.aVerifier.push(s.id); });
+      VIVIER.forEach((s, i) => { const x = v[i]; if (x && x.url && x.nom === s.image) etat.avecImage++; else if (x && x.nom === s.image) etat.introuvables.push(s.id + ' | ' + s.image); else etat.aVerifier.push(s.id); });
       res.setHeader('Content-Type', 'application/json'); return res.status(200).send(JSON.stringify(etat, null, 1));
     }
     if (chemin === 'inscription') { const etat = req.method === 'POST' ? await inscrire(b) : ''; res.setHeader('Location', BASE + (etat ? '?inscription=' + etat : '')); return res.status(303).send(''); }
