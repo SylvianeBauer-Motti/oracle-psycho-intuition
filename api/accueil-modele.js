@@ -403,7 +403,7 @@ footer.pied{background:#1a5868;color:rgba(233,241,241,.78);font-size:.92rem;padd
 .pied h4{font:600 .74rem/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F6D6AB;margin:6px 0 16px}
 .pied ul{list-style:none;margin:0;padding:0}.pied li{margin:0 0 9px}
 .pied a{color:#e9f1f1;text-decoration:none}.pied a:hover{text-decoration:underline}
-.pied .logo-pied{background:var(--papier);border-radius:18px;padding:10px 14px;display:inline-block;margin-bottom:14px}
+.pied .logo-pied{display:inline-block;margin-bottom:14px;border-radius:50%;padding:6px 10px;background:radial-gradient(ellipse at 50% 55%,rgba(255,244,214,.85) 0,rgba(255,236,190,.5) 45%,rgba(255,236,190,0) 72%)}
 .pied .logo-pied img{height:64px;width:auto}
 .pied-bas{border-top:1px solid rgba(255,255,255,.12);margin-top:44px;padding-top:22px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;font-size:.84rem}
 /* apparition douce */

@@ -150,6 +150,12 @@ export default {
     if (principal && url.pathname === '/') return fetch(request);
     // Deuxième essai : la nouvelle page d’accueil, modifiable dans la page WordPress
     // « Accueil (nouvelle version) » (api/accueil-modele.js). /blocs : les blocs à coller dans WordPress.
+    // Page Contact (api/contact-page.js) : /contact et /contact/ ; les autres adresses commençant
+    // par « contact » (route contact*) repartent vers WordPress.
+    if (principal && short === 'contact') {
+      return contactMod.contactPage({ method: request.method, query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined, ip: request.headers.get('cf-connecting-ip') || '', chemin: '/contact/' }, { essai: false });
+    }
+    if (principal && short.startsWith('contact')) return fetch(request);
     // Essai de la nouvelle page Contact (api/contact-page.js), avant de remplacer /contact/.
     if (principal && short === 'essai-contact') {
       return contactMod.contactPage({ method: request.method, query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined, ip: request.headers.get('cf-connecting-ip') || '', chemin: '/essai-contact' }, { essai: true });
