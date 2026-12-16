@@ -228,7 +228,7 @@ async function pageSigne(jeton) {
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
 <div class="ornement">✦</div>
 <p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div><p class="question">${esc(s.question)}</p>
-<p class="echo">Dans les jours qui viennent, remarque si ce message trouve un écho autour de toi : une rencontre, un mot, une image.</p>
+<p class="echo">Dans les jours qui viennent, observe si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation, sans chercher à provoquer cet écho ni à lui donner forcément un sens.</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
 <textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
