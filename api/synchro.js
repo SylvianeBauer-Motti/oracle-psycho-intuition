@@ -15,7 +15,6 @@ const { sendEmail, escapeHtml: esc } = require('./_email');
 const { unsubscribeToken, verifyUnsubscribeToken, normalizeEmail } = require('./_db');
 const VIVIER = require('./_synchro.js');
 // Images téléchargées depuis Wikimedia Commons (assets/synchro/<id>.jpg) et leur crédit : { id: "Auteur, licence" }
-const IMG = require('./_synchro_images.json');
 
 const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
 const SITE = 'https://psycho-intuition.fr';
@@ -41,6 +40,34 @@ const jetonPerso = (e) => unsubscribeToken('synchro:' + normalizeEmail(e));
 const lienPerso = (chemin, e) => `${BASE}/${chemin}?e=${encodeURIComponent(e)}&t=${jetonPerso(e)}`;
 const verifier = (q) => { const e = normalizeEmail(q && q.e); return e && verifyUnsubscribeToken('synchro:' + e, q.t) ? e : null; };
 const parId = new Map(VIVIER.map((s) => [s.id, s]));
+
+// Images : le serveur demande à Wikimedia Commons l’adresse de la vignette et le crédit (auteur, licence),
+// les garde dans Redis, et sert l’image sous psycho-intuition.fr/scarabee/image/<id> (cache de 30 jours).
+const cleImg = (id) => 'synchro_img:' + id;
+const UA_IMAGES = 'Mozilla/5.0 (compatible; ImageFetcher/1.0)';
+const sansBalises = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+async function imageDe(s, chercher = true) {
+  if (!s || !s.image) return null;
+  const x = await redis.get(cleImg(s.id));
+  if (x && x.url) return x;
+  if (x && Date.now() - x.t < 7 * JOUR) return null; // fichier introuvable : on ne redemande qu’au bout d’une semaine
+  if (!chercher) return null;
+  try {
+    const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url%7Cextmetadata%7Cmime&iiurlwidth=960&titles=' + encodeURIComponent('File:' + s.image), { headers: { 'User-Agent': UA_IMAGES } });
+    if (!r.ok) return null; // refus passager (429…) : on réessaiera
+    const d = await r.json();
+    const page = Object.values((d.query && d.query.pages) || {})[0];
+    const ii = page && page.imageinfo && page.imageinfo[0];
+    if (!ii || !/^image\//.test(ii.mime || '')) { await redis.set(cleImg(s.id), { t: Date.now() }); return null; }
+    const m = ii.extmetadata || {};
+    const auteur = sansBalises(m.Artist && m.Artist.value).slice(0, 80);
+    const licence = sansBalises(m.LicenseShortName && m.LicenseShortName.value);
+    const im = { url: ii.thumburl || ii.url, credit: [auteur || 'Wikimedia Commons', licence].filter(Boolean).join(', '), page: ii.descriptionurl, t: Date.now() };
+    await redis.set(cleImg(s.id), im);
+    return im;
+  } catch (e) { return null; }
+}
+const adresseImage = (s) => BASE + '/image/' + s.id;
 
 // ---------- Heure de Paris et prochain envoi ----------
 function heureParis(ms) {
@@ -109,15 +136,16 @@ async function envoyerSigne(ab) {
   const params = s.variable === 'livre' ? consignesLivre() : null;
   await redis.set(cleSigne(jeton), { email: ab.email, id: s.id, envoye: Date.now(), params, aime: null, note: '' });
   const lien = `${BASE}/signe/${jeton}`;
+  const im = await imageDe(s);
   const html = `<div style="background:#0c2c3a;padding:0 0 30px;font-family:Georgia,'Times New Roman',serif">
 <div style="max-width:520px;margin:0 auto">
 <img src="${IMAGES}bandeau.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0">
 <div style="text-align:center;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f0c04e;margin:2px 0 16px">✦ &nbsp;Le Scarabée&nbsp; ✦</div>
 <div style="margin:0 12px;background:#fbf6ea;border:1px solid #d9b45a;border-radius:20px;padding:6px">
 <div style="border:1px solid #ecd9a6;border-radius:15px;overflow:hidden;text-align:center">
-${IMG[s.id] ? `<a href="${lien}" style="text-decoration:none"><img src="${IMAGES}${s.id}.jpg" width="506" alt="" style="display:block;width:100%;height:auto;border:0"></a>
-<div style="font-family:Arial,sans-serif;font-size:10.5px;color:#9a917c;text-align:right;padding:5px 12px 0">${esc(IMG[s.id])}</div>` : ''}
-<div style="padding:${IMG[s.id] ? 18 : 28}px 24px 26px">
+${im ? `<a href="${lien}" style="text-decoration:none"><img src="${adresseImage(s)}" width="506" alt="" style="display:block;width:100%;height:auto;border:0"></a>
+<div style="font-family:Arial,sans-serif;font-size:10.5px;color:#9a917c;text-align:right;padding:5px 12px 0">${esc(im.credit)}</div>` : ''}
+<div style="padding:${im ? 18 : 28}px 24px 26px">
 <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b07c1c">Un clin d’œil pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
 <div style="font-size:28px;line-height:1.2;color:#12384a;margin:10px 0 6px">${esc(s.titre)}</div>
 ${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b;margin:0 0 4px">— ${GENRE[s.famille]} —</div>` : ''}
@@ -226,6 +254,8 @@ function pageAccueil(message = '') {
   return gabarit('Le Scarabée, générateur de synchronicités | Psycho-Intuition', `<p class="centre" style="margin:0 0 10px"><img src="${BASE}/icone-180.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)"></p><p class="kicker">Psycho-Intuition</p>
 <h1>Le Scarabée</h1>
 <p class="centre" style="margin:-6px 0 18px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.25em;color:#f0c04e">un générateur de synchronicités</p>
+<p class="centre petit" style="margin:-8px 0 18px"><a href="${BASE}/carnet-acces" id="lien-carnet">📖 Déjà inscrit·e ? Ouvrir mon carnet</a></p>
+<script>try{var c=localStorage.getItem('scarabee_carnet');if(c)document.getElementById('lien-carnet').href=c}catch(e){}</script>
 <p class="clair">À un moment que tu ne connais pas d’avance, le Scarabée t’apporte un clin d’œil dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
 <p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour la personne qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le Scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
 <p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
@@ -245,11 +275,12 @@ async function pageSigne(jeton) {
   const s = rec && parId.get(rec.id);
   if (!s) return gabarit('Message introuvable | Psycho-Intuition', `<h1>Ce message n’existe plus</h1><p class="centre"><a href="${BASE}">Le Scarabée, générateur de synchronicités</a></p>`);
   const date = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.envoye));
+  const im = await imageDe(s);
   // les vers séparés par « / » passent à la ligne, comme dans le poème
   const texte = s.texte.map((p) => `<p>${esc(remplir(p, rec.params)).replace(/ \/ /g, '<br>')}</p>`).join('');
   return gabarit(s.titre + ' | Le Scarabée', `<p class="kicker">Un clin d’œil pour toi · ${esc(date)}</p>
 <h1>${esc(s.titre)}</h1>
-<div class="carte">${IMG[s.id] ? `<div class="visuel"><img src="${IMAGES}${s.id}.jpg" alt=""><div class="credit">${esc(IMG[s.id])}</div></div>` : ''}
+<div class="carte">${im ? `<div class="visuel"><img src="${adresseImage(s)}" alt=""><div class="credit">${im.page ? `<a href="${esc(im.page)}" style="color:inherit">${esc(im.credit)}</a>` : esc(im.credit)}</div></div>` : ''}
 <div class="corps"><div class="medaillon"><img src="${BASE}/icone-180.png" alt=""></div><p class="regard">${esc(s.regard || 'Prends un instant pour accueillir ce message avant de le découvrir.')}</p>
 <div class="centre" id="ouvrir"><button type="button" onclick="document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')">Découvrir</button></div>
 <div id="revele" class="cache"><div class="texte">${texte}</div>
@@ -261,7 +292,8 @@ ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
 <textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
 <p class="petit" id="note-info"></p></div></div></div></div>
-<p class="centre" style="margin-top:18px"><a href="${lienPerso('carnet', rec.email)}">Mon carnet</a></p>
+<p class="centre" style="margin-top:18px"><a href="${lienPerso('carnet', rec.email)}">📖 Mon carnet</a></p>
+<script>try{localStorage.setItem('scarabee_carnet','${lienPerso('carnet', rec.email)}')}catch(e){}</script>
 <script>(function(){var aime=${rec.aime ? 'true' : 'false'},b=document.getElementById('aime'),n=document.getElementById('note'),t;
 function envoyer(){return fetch('${BASE}/aime',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jeton:'${jeton}',aime:aime,note:n.value})}).then(function(r){return r.json()})}
 b.onclick=function(){aime=!aime;b.classList.toggle('on',aime);b.textContent=aime?'✦ Ce message m’a parlé':'✦ Ça m’a parlé';envoyer().then(function(j){document.getElementById('aime-info').textContent=aime?'Consigné aujourd’hui.':'Retiré.'})};
@@ -277,10 +309,13 @@ async function pageCarnet(email) {
   const delai = (a, b) => { const j = Math.round((b - a) / JOUR); return j <= 0 ? 'le jour même' : j === 1 ? 'le lendemain' : `${j} jours après`; };
   const lignes = jetons.map((j, i) => [j, recs[i]]).filter(([, r]) => r && parId.get(r.id));
   const aimes = lignes.filter(([, r]) => r.aime);
+  const imgs = lignes.length ? await redis.mget(...lignes.map(([, r]) => cleImg(r.id))) : [];
+  const avecImage = new Set(lignes.filter((l, i) => imgs[i] && imgs[i].url).map(([, r]) => r.id));
   return gabarit('Mon carnet | Psycho-Intuition', `<p class="kicker">Le Scarabée</p><h1>Mon carnet</h1>
 <p class="clair centre">${lignes.length} message${lignes.length > 1 ? 's' : ''} reçu${lignes.length > 1 ? 's' : ''}${lignes.length ? ` · ${aimes.length} ${aimes.length > 1 ? 'ont' : 'a'} parlé` : ''}</p>
-<div class="liste">${lignes.map(([j, r]) => { const s = parId.get(r.id); return `<a href="${BASE}/signe/${j}#ouvert">${IMG[s.id] ? `<img src="${IMAGES}${s.id}.jpg" alt="" loading="lazy">` : '<img alt="">'}<span><b>${r.aime ? '✦ ' : ''}${esc(s.titre)}</b><small>Reçu le ${fmt(r.envoye)}${r.aime ? ` · a parlé ${delai(r.envoye, r.aime)}` : ''}${r.note ? ` · « ${esc(r.note.slice(0, 80))}${r.note.length > 80 ? '…' : ''} »` : ''}</small></span></a>`; }).join('') || '<p class="clair centre">Ton premier message arrivera bientôt.</p>'}</div>
-<p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>`, { manifeste: lienPerso('manifest.webmanifest', email) });
+<div class="liste">${lignes.map(([j, r]) => { const s = parId.get(r.id); return `<a href="${BASE}/signe/${j}#ouvert">${avecImage.has(s.id) ? `<img src="${adresseImage(s)}" alt="" loading="lazy">` : '<img alt="">'}<span><b>${r.aime ? '✦ ' : ''}${esc(s.titre)}</b><small>Reçu le ${fmt(r.envoye)}${r.aime ? ` · a parlé ${delai(r.envoye, r.aime)}` : ''}${r.note ? ` · « ${esc(r.note.slice(0, 80))}${r.note.length > 80 ? '…' : ''} »` : ''}</small></span></a>`; }).join('') || '<p class="clair centre">Ton premier message arrivera bientôt.</p>'}</div>
+<p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>
+<script>try{localStorage.setItem('scarabee_carnet','${lienPerso('carnet', email)}')}catch(e){}</script>`, { manifeste: lienPerso('manifest.webmanifest', email) });
 }
 
 function pageReglages(email, ab, message = '') {
@@ -317,6 +352,46 @@ const MESSAGES_INSCRIPTION = {
   deja: 'Tu es déjà inscrit·e : ton rythme est mis à jour. Le prochain message arrivera quand il voudra.',
   invalide: 'Cette adresse e-mail ne semble pas valide. <a href="' + BASE + '">Réessayer</a>',
 };
+
+// Ouvrir son carnet sans le lien de l’e-mail (par exemple dans l’appli installée) : un code à 6 chiffres par e-mail.
+const cleCode = (e) => 'synchro_code:' + e;
+function pageAcces(message = '', email = '') {
+  const etapeCode = !!email;
+  return gabarit('Mon carnet | Le Scarabée', `<p class="kicker">Le Scarabée</p><h1>Ouvrir mon carnet</h1>
+${message ? `<div class="bloc">${message}</div>` : ''}
+${etapeCode ? `<form method="post" action="${BASE}/carnet-code" class="bloc"><input type="hidden" name="email" value="${esc(email)}">
+<label for="code">Le code reçu par e-mail</label><input class="champ" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+<div class="centre"><button type="submit">Ouvrir mon carnet</button></div></form>
+<p class="centre petit"><a href="${BASE}/carnet-acces">Recommencer avec une autre adresse</a></p>`
+  : `<form method="post" action="${BASE}/carnet-acces" class="bloc"><p class="clair" style="margin-top:0">Indique l’adresse avec laquelle tu t’es inscrit·e : tu recevras un code pour ouvrir ton carnet ici, y compris dans l’appli installée.</p>
+<label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
+<div class="centre"><button type="submit">Recevoir un code</button></div></form>`}
+<p class="centre petit"><a href="${BASE}">Retour à l’accueil</a></p>`);
+}
+async function envoyerCode(b) {
+  const email = normalizeEmail(b.email);
+  if (!EMAIL_RE.test(email)) return null;
+  const ab = await redis.get(cleAb(email));
+  const deja = await redis.get(cleCode(email));
+  if (ab && ab.statut === 'actif' && !(deja && Date.now() - deja.cree < 2 * 60 * 1000)) {
+    const code = String(crypto.randomInt(100000, 1000000));
+    await redis.set(cleCode(email), { code, cree: Date.now(), essais: 0 }, { ex: 15 * 60 });
+    await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'Ton code pour ouvrir ton carnet du Scarabée',
+      html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:520px"><p>Voici ton code pour ouvrir ton carnet du Scarabée :</p>
+<p style="font-size:30px;letter-spacing:.3em;font-weight:bold;color:#12384a">${code}</p>
+<p style="font-size:13px;color:#777">Il reste valable 15 minutes. Si tu n’as rien demandé, ignore simplement cet e-mail.</p></div>` });
+  }
+  return email; // même réponse dans tous les cas : on ne révèle pas qui est inscrit·e
+}
+async function verifierCode(b) {
+  const email = normalizeEmail(b.email);
+  const x = await redis.get(cleCode(email));
+  if (!x) return null;
+  if (x.essais >= 5) { await redis.del(cleCode(email)); return null; }
+  if (String(b.code || '').trim() !== x.code) { x.essais++; await redis.set(cleCode(email), x, { ex: 15 * 60 }); return null; }
+  await redis.del(cleCode(email));
+  return email;
+}
 
 async function confirmer(email) {
   const ab = await redis.get(cleAb(email));
@@ -377,6 +452,21 @@ async function handler(req, res) {
       return res.status(200).send(JSON.stringify({ name: 'Le Scarabée – Psycho-Intuition', short_name: 'Le Scarabée', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/scarabee', scope: '/scarabee', display: 'standalone', background_color: '#0c2c3a', theme_color: '#0c2c3a',
         icons: [{ src: '/scarabee/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/scarabee/icone-512.png', sizes: '512x512', type: 'image/png' }] }));
     }
+    if (chemin === 'carnet-acces') {
+      if (req.method === 'POST') { const e = await envoyerCode(b); if (!e) return res.status(200).send(pageAcces('Cette adresse ne semble pas valide.')); res.setHeader('Location', BASE + '/carnet-acces?e=' + encodeURIComponent(e)); return res.status(303).send(''); }
+      return res.status(200).send(q.e ? pageAcces('Si cette adresse est inscrite, un code vient de partir (pense aux indésirables).', String(q.e)) : pageAcces());
+    }
+    if (chemin === 'carnet-code' && req.method === 'POST') {
+      const e = await verifierCode(b);
+      if (!e) return res.status(200).send(pageAcces('Ce code n’est pas le bon, ou il a expiré.', normalizeEmail(b.email)));
+      res.setHeader('Location', lienPerso('carnet', e)); return res.status(303).send('');
+    }
+    if (chemin === 'images-etat') {
+      const v = await redis.mget(...VIVIER.map((s) => cleImg(s.id)));
+      const etat = { total: VIVIER.length, avecImage: 0, introuvables: [], aVerifier: [] };
+      VIVIER.forEach((s, i) => { const x = v[i]; if (x && x.url) etat.avecImage++; else if (x) etat.introuvables.push(s.id + ' | ' + s.image); else etat.aVerifier.push(s.id); });
+      res.setHeader('Content-Type', 'application/json'); return res.status(200).send(JSON.stringify(etat, null, 1));
+    }
     if (chemin === 'inscription') { const etat = req.method === 'POST' ? await inscrire(b) : ''; res.setHeader('Location', BASE + (etat ? '?inscription=' + etat : '')); return res.status(303).send(''); }
     if (chemin === 'confirmer') { const e = verifier(q); return e ? res.status(200).send(await confirmer(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
     if (chemin.startsWith('signe/')) return res.status(200).send(await pageSigne(chemin.slice(6)));
@@ -404,4 +494,5 @@ module.exports.prochainEnvoi = prochainEnvoi;
 module.exports.consignesLivre = consignesLivre;
 module.exports.RYTHMES = RYTHMES;
 module.exports.choisir = choisir;
+module.exports.imageDe = (id) => imageDe(parId.get(id));
 VERSION = crypto.createHash('sha1').update([gabarit, pageAccueil, pageSigne, pageCarnet, pageReglages, envoyerSigne].map(String).join('') + JSON.stringify(VIVIER)).digest('hex').slice(0, 12);

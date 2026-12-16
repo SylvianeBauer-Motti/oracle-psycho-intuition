@@ -136,6 +136,15 @@ export default {
       const chemin = url.pathname.replace(/^\/scarabee\/?/i, '').replace(/\/$/, '');
       const icone = /^icone-(180|192|512)\.png$/.exec(chemin);
       if (icone) return env.ASSETS.fetch(new Request(new URL('/assets/synchro/' + chemin, request.url)));
+      // Images des messages : vignette Wikimedia Commons servie depuis notre adresse (cache 30 jours).
+      const image = /^image\/([a-z0-9-]+)$/.exec(chemin);
+      if (image) {
+        const im = await synchro.imageDe(image[1]);
+        if (!im) return new Response('', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+        const r = await fetch(im.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ImageFetcher/1.0)' }, cf: { cacheEverything: true, cacheTtl: 2592000 } });
+        if (!r.ok) return new Response('', { status: 502, headers: { 'Cache-Control': 'no-store' } });
+        return new Response(r.body, { headers: { 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=2592000' } });
+      }
       return synchro({ method: request.method, chemin, query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined }, adaptResponse());
     }
     // Page de test en anglais pour la formation, et sa liste d'attente (api/en-page.js).
