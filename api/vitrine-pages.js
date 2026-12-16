@@ -38,10 +38,18 @@ const CSS = `
 .vit .barre{margin:10px 0 16px}.vit .barre span{display:block;font-weight:600;color:var(--t);margin-bottom:6px}.vit .barre i{display:block;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--t3),#F2B872)}
 .vit .heros .barre span,.vit .accent .barre span{color:#fff}
 .vit .col>*:first-child{margin-top:0}.vit .col>p:last-child{margin-bottom:0}
-.vit figure.image{margin:0 0 14px}
+.vit figure.image{margin:18px auto;text-align:center}
+.vit figure.image img{display:inline-block;width:auto;max-width:100%;max-height:480px;object-fit:contain}
+.vit figure.image.petite img{max-width:160px;max-height:160px}
+/* colonne de lecture : textes, titres, listes et images hors cartes */
+.vit .sec .wrap>*:not(.rangee):not(.galerie),.vit .heros .wrap>*:not(.rangee):not(.galerie){max-width:820px;margin-left:auto;margin-right:auto}
+.vit .rangee.duo{max-width:1040px;margin-left:auto;margin-right:auto}
+.vit .rangee.duo figure.image img,.vit .col-image figure.image img{width:100%;max-height:520px;object-fit:cover}
+.vit .rangee.cartes figure.image{margin:0 0 14px}
 .vit figure.image img{border-radius:18px}
 .vit .col-image figure.image img{border-radius:26px;box-shadow:0 30px 60px -36px rgba(0,0,0,.5)}
-.vit .rangee.cartes figure.image img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.vit .rangee.cartes figure.image img{width:100%;max-height:none;aspect-ratio:4/3;object-fit:cover}
+.vit .rangee.cartes figure.image.petite img{width:auto;aspect-ratio:auto;max-width:120px}
 .vit .ornement{display:block;color:var(--or);font-size:1.3rem;margin-bottom:6px}
 .vit .actions{margin-top:1.1em}
 .vit .bouton{display:inline-block;background:var(--s);color:#fff;text-decoration:none;font-weight:600;padding:14px 26px;border-radius:999px;box-shadow:0 12px 26px -14px rgba(199,123,111,.95);transition:transform .15s}
@@ -49,7 +57,7 @@ const CSS = `
 .vit .heros .bouton{background:linear-gradient(135deg,#F9D89A,#F2B872);color:#1F4F5C;box-shadow:0 14px 30px -14px rgba(242,184,114,.9)}
 .vit .lien-fleche{font-weight:600;text-decoration:none;color:var(--t2)}
 .vit .accent .lien-fleche{display:inline-block;font:600 clamp(1.8rem,4vw,2.5rem)/1.2 'Cormorant Garamond',Georgia,serif;color:#fff}
-.vit .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:18px 0}
+.vit .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:22px auto;max-width:1040px}
 .vit .galerie img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px}
 .vit .compteur{text-align:center;margin:8px 0}
 .vit .compteur b{display:block;font:600 clamp(2.3rem,4.6vw,3.2rem)/1 'Cormorant Garamond',serif;color:var(--t)}

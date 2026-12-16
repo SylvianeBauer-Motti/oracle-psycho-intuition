@@ -219,8 +219,9 @@ function rendreBloc(b, i, items, etat) {
   if (b.t === 'image') {
     const premier = !etat.image; etat.image = true;
     const taille = b.l && b.ht ? ` width="${b.l}" height="${b.ht}"` : '';
+    const petite = b.l && b.l < 220;
     const srcset = b.srcset ? ` srcset="${echap(b.srcset)}" sizes="(max-width: 700px) 92vw, 520px"` : '';
-    return `<figure class="image"><img src="${echap(b.src)}"${srcset} alt="${echap(b.alt)}"${taille}${premier ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></figure>`;
+    return `<figure class="image${petite ? ' petite' : ''}"><img src="${echap(b.src)}"${srcset} alt="${echap(b.alt)}"${taille}${premier ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"></figure>`;
   }
   if (b.t === 'bouton') return b.href ? `<p class="actions"><a class="bouton" href="${echap(b.href)}">${b.texte}</a></p>` : '';
   if (b.t === 'lien') return b.href ? `<p class="actions"><a class="lien-fleche" href="${echap(b.href)}">${b.texte} <span aria-hidden="true">→</span></a></p>` : '';
@@ -241,18 +242,23 @@ function rendreItems(items, etat) {
   // une icône seule en tête de colonne devient un petit ornement ; ailleurs, on l’ignore
   return items.map((b, i) => (b.t === 'icone' && i > 0 ? '' : rendreBloc(b, i, items, etat))).join('\n');
 }
+// Mise en page volontairement simple et régulière (on n’imite pas les colonnes de Kubio) :
+// - côte à côte seulement pour une image + un texte, ou deux à quatre cartes courtes et semblables ;
+// - tout le reste est empilé sur une colonne de lecture.
+const longueur = (items) => items.reduce((t, b) => t + (b.html || b.texte || b.titre || '').replace(/<[^>]+>/g, '').length + (b.cols ? b.cols.reduce((u, c) => u + longueur(c), 0) : 0) + (b.items ? longueur(b.items) : 0), 0);
+const seuleImage = (c) => c.length === 1 && c[0].t === 'image';
+const courte = (c, max) => !c.some((b) => b.t === 'rangee') && c.length <= 8 && longueur(c) <= max;
 function rendreRangee(r, etat) {
-  const n = r.cols.length;
-  const avecImage = r.cols.some((c) => c.length === 1 && c[0].t === 'image');
-  // une colonne qui contient elle-même une rangée de cartes (formules, prix) : on empile les
-  // colonnes sur toute la largeur, sinon les cartes se retrouvent serrées dans un tiers de page
-  const lourd = n > 1 && r.cols.some((c) => c.some((b) => b.t === 'rangee' && (b.cartes || b.cols.length >= 3)));
-  const type = lourd ? 'pile' : r.cartes || n >= 3 ? 'cartes' : n === 2 && avecImage ? 'duo' : n === 2 ? 'deux' : 'une';
-  const cols = r.cols.map((c) => {
-    const seuleImage = c.length === 1 && c[0].t === 'image';
-    return `<div class="col${seuleImage ? ' col-image' : ''}">${rendreItems(c, etat)}</div>`;
-  }).join('\n');
-  return `<div class="rangee ${type}" style="--n:${n}">${cols}</div>`;
+  const cols = r.cols.filter((c) => c.length);
+  const n = cols.length;
+  let type = 'pile';
+  if (n === 1) type = 'pile';
+  else if (n === 2 && cols.filter(seuleImage).length === 1 && cols.some((c) => !seuleImage(c) && longueur(c) > 0)) type = 'duo';
+  else if (r.cartes && cols.length > 1) type = 'cartes';
+  else if (n >= 2 && n <= 6 && cols.every((c) => courte(c, 420)) && cols.filter((c) => c.some((b) => b.t === 'titre' || b.t === 'image' || b.t === 'compteur')).length >= Math.ceil(n / 2)) type = 'cartes';
+  if (type === 'pile') return cols.map((c) => rendreItems(c, etat)).join('\n');
+  const html = cols.map((c) => `<div class="col${seuleImage(c) ? ' col-image' : ''}">${rendreItems(c, etat)}</div>`).join('\n');
+  return `<div class="rangee ${type}" style="--n:${n}">${html}</div>`;
 }
 
 function rendreMenu(menu) {
