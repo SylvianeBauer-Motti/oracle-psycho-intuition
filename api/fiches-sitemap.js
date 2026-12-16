@@ -13,7 +13,7 @@ module.exports = function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).send('');
   // Le calendrier et la page d'accueil de l'Oracle (sous-domaine : autorisé par le robots.txt
   // d'oracle.psycho-intuition.fr, qui renvoie vers ce plan du site).
-  const urls = [`${SITE}/synchronicites`, `${SITE}/en`, `${SITE}/avent`, 'https://oracle.psycho-intuition.fr/', `${SITE}/biais/`, `${SITE}/techniques/`]
+  const urls = [`${SITE}/scarabee`, `${SITE}/en`, `${SITE}/avent`, 'https://oracle.psycho-intuition.fr/', `${SITE}/biais/`, `${SITE}/techniques/`]
     .concat(biaisPages.PAGES.map((p) => `${SITE}/biais/${p.slug}`))
     .concat(techniquesPages.PAGES.map((p) => `${SITE}/techniques/${p.slug}`));
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');

@@ -1,11 +1,11 @@
-// Le générateur de synchronicités : psycho-intuition.fr/synchronicites
-//   GET  /synchronicites                    → présentation et inscription
-//   POST /synchronicites/inscription        → { email, prenom, frequence } : e-mail de confirmation
-//   GET  /synchronicites/confirmer?e=&t=     → inscription confirmée, premier signe dans les heures qui suivent
-//   GET  /synchronicites/signe/<jeton>      → la page d'un signe reçu (image d'abord, puis le texte)
-//   POST /synchronicites/aime               → { jeton, aime, note } : « ça m'a parlé », à tout moment
-//   GET  /synchronicites/carnet?e=&t=        → tous les signes reçus, ceux qui ont parlé
-//   GET|POST /synchronicites/reglages?e=&t=  → changer de rythme, ou se désinscrire
+// Le générateur de synchronicités : psycho-intuition.fr/scarabee
+//   GET  /scarabee                    → présentation et inscription
+//   POST /scarabee/inscription        → { email, prenom, frequence } : e-mail de confirmation
+//   GET  /scarabee/confirmer?e=&t=     → inscription confirmée, premier signe dans les heures qui suivent
+//   GET  /scarabee/signe/<jeton>      → la page d'un signe reçu (image d'abord, puis le texte)
+//   POST /scarabee/aime               → { jeton, aime, note } : « ça m'a parlé », à tout moment
+//   GET  /scarabee/carnet?e=&t=        → tous les signes reçus, ceux qui ont parlé
+//   GET|POST /scarabee/reglages?e=&t=  → changer de rythme, ou se désinscrire
 //   tic()                                   → appelé chaque heure par la tâche planifiée : envoie les signes dus
 // Les moments d'envoi sont tirés au hasard (entre 9 h et 21 h, heure de Paris), selon le rythme choisi.
 // Données gardées : adresse, prénom facultatif, rythme, signes reçus et ceux qui ont parlé.
@@ -19,7 +19,7 @@ const IMG = require('./_synchro_images.json');
 
 const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
 const SITE = 'https://psycho-intuition.fr';
-const BASE = SITE + '/synchronicites';
+const BASE = SITE + '/scarabee';
 const IMAGES = 'https://oracle.psycho-intuition.fr/assets/synchro/';
 // Genre du message, annoncé sous le titre dans l’e-mail.
 const GENRE = { texte: 'un texte', poeme: 'un poème', art: 'une œuvre', histoire: 'une histoire vraie', vivant: 'le vivant', livre: 'un livre', ecran: 'un film', musique: 'une musique', question: 'une question' };
@@ -130,7 +130,7 @@ ${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b
 <p style="margin:18px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6;padding:0 12px">Tu reçois ces messages parce que tu t’es inscrit·e au Scarabée, le générateur de synchronicités de Psycho-Intuition.<br>
 <a href="${lienPerso('carnet', ab.email)}" style="color:#cfe3e4">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#cfe3e4">Changer de rythme ou me désinscrire</a></p>
 </div></div>`;
-  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Le scarabée t’apporte un clin d’œil', html });
+  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Le Scarabée t’apporte un clin d’œil', html });
   if (!r.ok) { await redis.del(cleSigne(jeton)); return false; }
   await redis.lpush(cleCarnet(ab.email), jeton);
   await redis.incr('synchro_envois:' + s.id);
@@ -226,11 +226,11 @@ function pageAccueil(message = '') {
   return gabarit('Le Scarabée, générateur de synchronicités | Psycho-Intuition', `<p class="centre" style="margin:0 0 10px"><img src="${BASE}/icone-180.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)"></p><p class="kicker">Psycho-Intuition</p>
 <h1>Le Scarabée</h1>
 <p class="centre" style="margin:-6px 0 18px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.25em;color:#f0c04e">un générateur de synchronicités</p>
-<p class="clair">À un moment que tu ne connais pas d’avance, le scarabée t’apporte un clin d’œil dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
-<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
-<p class="clair">Les Grecs avaient deux mots pour dire le temps. <i>Chronos</i>, celui des horloges, qui se compte et se mesure. Et <i>kairos</i>, le moment opportun : un temps qui ne se compte pas mais se vit, l’instant où quelque chose prend sens pour toi. Le scarabée arrive au hasard du chronos. Le kairos, c’est toi qui le reconnais.</p>
+<p class="clair">À un moment que tu ne connais pas d’avance, le Scarabée t’apporte un clin d’œil dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
+<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le Scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
 <p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
 <div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
+<p class="clair">Les Grecs avaient deux mots pour dire le temps. <i>Chronos</i>, celui des horloges, qui se compte et se mesure. Et <i>kairos</i>, le moment opportun : un temps qui ne se compte pas mais se vit, l’instant où quelque chose prend sens pour toi. Le Scarabée arrive au hasard du chronos. Le kairos, c’est toi qui le reconnais.</p>
 ${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
 <label for="prenom">Ton prénom (facultatif)</label><input class="champ" type="text" id="prenom" name="prenom" maxlength="40" autocomplete="given-name">
@@ -367,8 +367,8 @@ async function handler(req, res) {
     if (chemin === 'manifest.webmanifest') {
       const e = verifier(q);
       res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-      return res.status(200).send(JSON.stringify({ name: 'Le Scarabée – Psycho-Intuition', short_name: 'Le Scarabée', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/synchronicites', scope: '/synchronicites', display: 'standalone', background_color: '#0c2c3a', theme_color: '#0c2c3a',
-        icons: [{ src: '/synchronicites/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/synchronicites/icone-512.png', sizes: '512x512', type: 'image/png' }] }));
+      return res.status(200).send(JSON.stringify({ name: 'Le Scarabée – Psycho-Intuition', short_name: 'Le Scarabée', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/scarabee', scope: '/scarabee', display: 'standalone', background_color: '#0c2c3a', theme_color: '#0c2c3a',
+        icons: [{ src: '/scarabee/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/scarabee/icone-512.png', sizes: '512x512', type: 'image/png' }] }));
     }
     if (chemin === 'inscription') return req.method === 'POST' ? res.status(200).send(await inscrire(b)) : (res.setHeader('Location', BASE), res.status(302).send(''));
     if (chemin === 'confirmer') { const e = verifier(q); return e ? res.status(200).send(await confirmer(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
