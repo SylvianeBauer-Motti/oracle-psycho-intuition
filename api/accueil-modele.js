@@ -203,11 +203,13 @@ const RENDUS = {
   gratuit: (s) => `<section class="sec nuit" id="gratuit"><div class="wrap">${entete(s)}
     <div class="tuiles">${s.cartes.map((c, i) => { const l = c.lien || ['', '#']; return `<a class="tuile revele" href="${e(l[1])}"><span class="ic" aria-hidden="true">${ICONES[i % ICONES.length]}</span>${c.titre ? `<h3>${c.titre.replace(/<\/?a[^>]*>/g, '')}</h3>` : ''}${c.textes.map((t) => `<p>${t.replace(/<\/?a[^>]*>/g, '')}</p>`).join('')}</a>`; }).join('')}</div>
   </div></section>`,
-  avis: (s, tout) => `<section class="sec"><div class="wrap">${entete(s)}
+  // sans aucun témoignage dans le groupe WordPress, la section disparaît (les chiffres restent)
+  avis: (s, tout) => !s.citations.length ? '' : `<section class="sec"><div class="wrap">${entete(s)}
     <div class="avis">${s.citations.map((c) => `<figure class="citation revele"><blockquote>${c.texte}</blockquote><figcaption><strong>${e(c.nom)}</strong>${e(c.role)}</figcaption></figure>`).join('')}</div>
     ${tout.chiffres && tout.chiffres.cartes.length ? `<div class="chiffres revele" style="margin-top:64px">${tout.chiffres.cartes.map((c) => `<div class="chiffre"><b>${(c.titre || '').replace(/<[^>]+>/g, '')}</b><span>${c.textes.join(' ')}</span></div>`).join('')}</div>` : ''}
   </div></section>`,
-  chiffres: () => '', // affichés avec les témoignages
+  // affichés sous les témoignages ; seuls s’il n’y a pas (encore) de témoignages
+  chiffres: (s, tout) => (tout.avis && tout.avis.citations.length) || !s.cartes.length ? '' : `<section class="sec"><div class="wrap"><div class="chiffres revele">${s.cartes.map((c) => `<div class="chiffre"><b>${(c.titre || '').replace(/<[^>]+>/g, '')}</b><span>${c.textes.join(' ')}</span></div>`).join('')}</div></div></section>`,
   apropos: (s) => `<section class="sec creme apropos"><div class="wrap duo">
     <div class="revele">${s.kicker ? `<p class="kicker">${e(s.kicker)}</p>` : ''}${s.titre ? `<h2>${s.titre}</h2>` : ''}${s.textes.map((t, i) => `<p${i ? '' : ' class="lead"'}>${t}</p>`).join('')}
     ${s.signature ? `<p class="signature">${e(s.signature)}</p>` : ''}${boutons(s.boutons, ['btn-ligne'])}</div>
