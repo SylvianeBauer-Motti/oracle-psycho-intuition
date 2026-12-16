@@ -31,7 +31,7 @@ function pagePleine(html, fond) {
 <body style="margin:0;padding:0;background:${fond}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${fond}" style="background:${fond};width:100%"><tr><td style="padding:0">${html}</td></tr></table></body></html>`;
 }
 
-async function sendEmailOnce({ to, subject, html, senderName, fond }) {
+async function sendEmailOnce({ to, subject, html, senderName, fond, replyTo }) {
   if (!BREVO_API_KEY) {
     console.log('[email] BREVO_API_KEY manquante, envoi ignoré');
     return { ok: false, reason: 'missing_api_key' };
@@ -52,7 +52,7 @@ async function sendEmailOnce({ to, subject, html, senderName, fond }) {
       body: JSON.stringify({
         sender: { name: senderName || SENDER_NAME, email: SENDER_EMAIL },
         to: [{ email: to }],
-        replyTo: { email: REPLY_TO_EMAIL },
+        replyTo: { email: replyTo || REPLY_TO_EMAIL },
         subject,
         htmlContent: fond ? pagePleine(html, fond) : html,
       }),

@@ -99,6 +99,23 @@ async function underLimit(key, max, seconds) {
   return n <= max;
 }
 
+// Messages du formulaire de contact (psycho-intuition.fr/contact) : gardés 12 mois au plus,
+// 1000 au maximum, du plus récent au plus ancien.
+const CONTACT_KEY = 'pi_contact_messages';
+async function addContactMessage(msg) {
+  await redis.lpush(CONTACT_KEY, JSON.stringify(msg));
+  const tous = (await redis.lrange(CONTACT_KEY, 0, 999)) || [];
+  const limite = Date.now() - 365 * 24 * 3600 * 1000;
+  const garder = tous.filter((m) => { const o = typeof m === 'string' ? JSON.parse(m) : m; return o && o.t >= limite; });
+  if (garder.length !== tous.length || tous.length >= 1000) {
+    await redis.del(CONTACT_KEY);
+    if (garder.length) await redis.rpush(CONTACT_KEY, ...garder.map((m) => (typeof m === 'string' ? m : JSON.stringify(m))));
+  }
+}
+async function listContactMessages(n = 200) {
+  return ((await redis.lrange(CONTACT_KEY, 0, n - 1)) || []).map((m) => (typeof m === 'string' ? JSON.parse(m) : m));
+}
+
 async function removeSubscriber(email) {
   const key = normalizeEmail(email);
   if (!key) return;
@@ -254,7 +271,7 @@ async function countEnWaitlist() {
 module.exports = {
   countVisit, visitStats, addEnWaitlist, removeEnWaitlist, countEnWaitlist, enWaitlistInterets,
   addSubscriber, removeSubscriber, isSubscribed, listAllSubscribers, normalizeEmail,
-  getSubscriber, updatePreferences, addNewsletterOnly, underLimit,
+  getSubscriber, updatePreferences, addNewsletterOnly, underLimit, addContactMessage, listContactMessages,
   newsletterConfirmToken, verifyNewsletterConfirmToken,
   unsubscribeToken, verifyUnsubscribeToken, claimDailySend,
   dailySendDone, markDailySendDone, lockDailySend, claimDailyRecipient, releaseDailyRecipient,

@@ -231,10 +231,16 @@ function menuHtml(menu) {
     : `<li>${lien(x)}</li>`).join('');
 }
 
-function page(contenu, { menu = [], logo = LOGO, pied = '', titre, description, ogImage = '', ldjson = [], stats = '', source = 'défaut', essai = true } = {}) {
+function page(contenu, opts = {}) {
   const c = {};
   for (const k of ORDRE) if (contenu[k]) c[k] = normal(contenu[k]);
   const sections = ORDRE.filter((k) => c[k]).map((k) => RENDUS[k](c[k], c)).join('\n');
+  const source = opts.source || 'défaut';
+  return coquille({ ...opts, corps: sections, bandeau: `Deuxième essai : ${source === 'wordpress' ? 'contenu lu en direct dans la page WordPress « Accueil (nouvelle version) »' : 'contenu par défaut (la page WordPress « Accueil (nouvelle version) » n’est pas encore créée)'}. Le site en ligne n’est pas modifié.` });
+}
+
+// Habillage commun des pages (en-tête, menu, pied de page, référencement, styles).
+function coquille({ corps = '', menu = [], logo = LOGO, pied = '', titre, description, canonique = S + '/', ogImage = '', ldjson = [], stats = '', essai = true, bandeau = '', css = '' } = {}) {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -243,9 +249,9 @@ function page(contenu, { menu = [], logo = LOGO, pied = '', titre, description, 
 <title>${e(titre || 'Développer son intuition – Formation en ligne | Psycho-Intuition')}</title>
 <meta name="description" content="${e(description || 'Apprenez à développer votre intuition grâce à la psychologie, aux biais cognitifs, aux exercices intuitifs et à la créativité : formations en ligne, outils interactifs et accompagnement.')}">
 ${essai ? '<meta name="robots" content="noindex, nofollow">' : ''}
-<link rel="canonical" href="${S}/">
+<link rel="canonical" href="${e(canonique)}">
 <meta name="theme-color" content="#2E8798">
-<meta property="og:locale" content="fr_FR"><meta property="og:type" content="website"><meta property="og:url" content="${S}/">
+<meta property="og:locale" content="fr_FR"><meta property="og:type" content="website"><meta property="og:url" content="${e(canonique)}">
 <meta property="og:site_name" content="Psycho-Intuition">
 <meta property="og:title" content="${e(titre || 'Psycho-Intuition')}">
 <meta property="og:description" content="${e(description || '')}">
@@ -427,10 +433,10 @@ footer.pied{background:#1a5868;color:rgba(233,241,241,.78);font-size:.92rem;padd
   .btn{width:100%;justify-content:center}
   .pied-grille{grid-template-columns:1fr}
 }
-</style>
+${css}</style>
 </head>
 <body>
-${essai ? `<div class="essai">Deuxième essai : ${source === 'wordpress' ? 'contenu lu en direct dans la page WordPress « Accueil (nouvelle version) »' : 'contenu par défaut (la page WordPress « Accueil (nouvelle version) » n’est pas encore créée)'}. Le site en ligne n’est pas modifié.</div>` : ''}
+${essai && bandeau ? `<div class="essai">${bandeau}</div>` : ''}
 <header class="tete" id="tete">
   <div class="wrap tete-in">
     <a class="marque" href="${S}/" aria-label="Psycho-Intuition, accueil"><img src="${e(logo)}" alt="Psycho-Intuition" width="67" height="58"></a>
@@ -440,7 +446,7 @@ ${essai ? `<div class="essai">Deuxième essai : ${source === 'wordpress' ? 'cont
   </div>
 </header>
 <main>
-${sections}
+${corps}
 </main>
 <footer class="pied">
   <div class="wrap">
@@ -527,10 +533,32 @@ async function lire(url, ttl) {
   } catch (err) { return null; }
 }
 
+// Menu, logo, pied de page, référencement et compteur Jetpack, lus sur la page d’accueil WordPress
+// (adresse avec paramètre : jamais routée vers ce worker), gardés 10 minutes chez Cloudflare.
+async function habillage(postId) {
+  const r = await lire(S + '/?pi-habillage=1', 600);
+  let hab = { menu: [], pied: '', ldjson: [] };
+  let stats = '';
+  if (r) {
+    try {
+      const brut = await r.text();
+      hab = lirePage(brut);
+      const vue = brut.match(/_stq\.push\(\[\s*"view",\s*(\{[^}]*\})\s*\]\)/);
+      const src = brut.match(/src="(https:\/\/stats\.wp\.com\/e-\d+\.js)"/);
+      if (vue && src) {
+        const v = JSON.parse(vue[1]);
+        if (postId) v.post = String(postId);
+        stats = `<script>window._stq=window._stq||[];_stq.push(["view",${JSON.stringify(v)}]);_stq.push(["clickTrackerInit",${JSON.stringify(String(v.blog))},${JSON.stringify(String(v.post))}]);</script><script defer src="${src[1]}"></script>`;
+      }
+    } catch (err) { /* menu vide, pas de compteur */ }
+  }
+  return { ...hab, logo: hab.logo || LOGO, stats };
+}
+
 async function accueil({ essai = true } = {}) {
-  const [rPage, rAccueil] = await Promise.all([
+  const [rPage, hab] = await Promise.all([
     lire(`${S}/wp-json/wp/v2/pages?slug=${SLUG}&_fields=content,modified`, 30),
-    lire(S + '/?pi-habillage=1', 600),
+    habillage(),
   ]);
   let contenu = DEFAUT, source = 'défaut';
   if (rPage) {
@@ -542,22 +570,7 @@ async function accueil({ essai = true } = {}) {
       }
     } catch (err) { /* contenu par défaut */ }
   }
-  let habillage = { menu: [], pied: '', ldjson: [] };
-  let stats = '';
-  if (rAccueil) {
-    try {
-      const brut = await rAccueil.text();
-      habillage = lirePage(brut);
-      // compteur de visites Jetpack (même blog, même page d’accueil que l’ancienne version)
-      const vue = brut.match(/_stq\.push\(\[\s*"view",\s*(\{[^}]*\})\s*\]\)/);
-      const src = brut.match(/src="(https:\/\/stats\.wp\.com\/e-\d+\.js)"/);
-      if (vue && src) {
-        const v = JSON.parse(vue[1]);
-        stats = `<script>window._stq=window._stq||[];_stq.push(["view",${JSON.stringify(v)}]);_stq.push(["clickTrackerInit",${JSON.stringify(String(v.blog))},${JSON.stringify(String(v.post))}]);</script><script defer src="${src[1]}"></script>`;
-      }
-    } catch (err) { /* menu vide, pas de compteur */ }
-  }
-  return page(contenu, { menu: habillage.menu, logo: habillage.logo || LOGO, pied: habillage.pied, titre: habillage.titre, description: habillage.description, ogImage: habillage.ogImage, ldjson: essai ? [] : habillage.ldjson, stats: essai ? '' : stats, source, essai });
+  return page(contenu, { menu: hab.menu, logo: hab.logo, pied: hab.pied, titre: hab.titre, description: hab.description, ogImage: hab.ogImage, ldjson: essai ? [] : hab.ldjson, stats: essai ? '' : hab.stats, source, essai });
 }
 
-module.exports = { accueil, page, blocs, pageBlocs, lireAccueilWP, DEFAUT, SLUG };
+module.exports = { accueil, page, coquille, habillage, blocs, pageBlocs, lireAccueilWP, DEFAUT, SLUG, e };

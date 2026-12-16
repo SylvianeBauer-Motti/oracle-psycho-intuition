@@ -14,6 +14,7 @@ import enPage from '../api/en-page.js';
 import synchro from '../api/synchro.js';
 import vitrineMod from '../api/vitrine.js';
 import accueilModele from '../api/accueil-modele.js';
+import contactMod from '../api/contact-page.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
@@ -149,6 +150,10 @@ export default {
     if (principal && url.pathname === '/') return fetch(request);
     // Deuxième essai : la nouvelle page d’accueil, modifiable dans la page WordPress
     // « Accueil (nouvelle version) » (api/accueil-modele.js). /blocs : les blocs à coller dans WordPress.
+    // Essai de la nouvelle page Contact (api/contact-page.js), avant de remplacer /contact/.
+    if (principal && short === 'essai-contact') {
+      return contactMod.contactPage({ method: request.method, query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined, ip: request.headers.get('cf-connecting-ip') || '', chemin: '/essai-contact' }, { essai: true });
+    }
     if (principal && short === 'essai-accueil-2/blocs') {
       return new Response(accueilModele.pageBlocs(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     }
