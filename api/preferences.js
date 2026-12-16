@@ -11,7 +11,7 @@ const { syncNewsletterContact, escapeHtml } = require('./_email');
 
 function page(body) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}</style>
     <title>Mes abonnements — Les Oracles Psycho-Intuition</title>
     <style>
       body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1220;color:#eef0f5;

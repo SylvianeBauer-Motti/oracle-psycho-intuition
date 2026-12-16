@@ -1412,7 +1412,7 @@ module.exports = [
     image: 'Reflection in still water.jpg',
     texte: ['Dans Le Roi Lion (1994), Simba a fui son passé. Le vieux Rafiki le conduit jusqu’à une mare et lui demande de regarder. Simba y voit son reflet, puis, peu à peu, celui de son père, Mufasa.'],
     source: 'Le Roi Lion, réalisé par Roger Allers et Rob Minkoff (1994)',
-    ouverture: 'Nos ancêtres continuent de vivre dans nos traits, nos gestes, nos choix. Cet héritage peut être reconnu, transformé, choisi ou mis à distance.',
+    ouverture: 'Les générations précédentes continuent de vivre dans nos traits, nos gestes, nos choix. Cet héritage peut être reconnu, transformé, choisi ou mis à distance.',
     question: 'Parmi les influences reçues des générations précédentes, lesquelles aimerais-tu garder ? Lesquelles transformer, ou ne pas reproduire ?' },
   { id: 'billy-elliot',
     famille: 'ecran',

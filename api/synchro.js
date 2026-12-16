@@ -166,7 +166,7 @@ async function tic(maintenant = Date.now()) {
 // Empreinte de version (calculée au démarrage) : la page la compare au serveur et propose de rafraîchir si elle a changé.
 let VERSION = '';
 function gabarit(titre, corps, { description = '', index = false, manifeste = BASE + '/manifest.webmanifest' } = {}) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titre)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="robots" content="${index ? 'index, follow' : 'noindex'}">
 ${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}">` : ''}
 <link rel="manifest" href="${manifeste}"><link rel="apple-touch-icon" href="${BASE}/icone-180.png"><meta name="theme-color" content="#0c2c3a">
@@ -179,7 +179,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.8;
 background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff6d6,transparent),radial-gradient(1px 1px at 28% 72%,#bff3ea,transparent),radial-gradient(1.5px 1.5px at 44% 34%,#fff6d6,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 78% 56%,#f4c64f,transparent),radial-gradient(1px 1px at 88% 28%,#bff3ea,transparent),radial-gradient(1.2px 1.2px at 8% 84%,#f4c64f,transparent),radial-gradient(1px 1px at 52% 90%,#fff,transparent),radial-gradient(1.4px 1.4px at 93% 86%,#fff6d6,transparent),radial-gradient(1px 1px at 36% 50%,#fff,transparent);
 background-size:420px 420px}
 main{position:relative}
-main{max-width:640px;margin:0 auto;padding:40px 16px 48px}a{color:#f0c04e}
+main{max-width:640px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}a{color:#f0c04e}
 .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f0c04e;font-weight:700;margin:0 0 10px;text-align:center}
 h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 18px;text-align:center}
 .carte{position:relative;background:linear-gradient(180deg,#fffaf0,#f7efdc);color:#12384a;border-radius:22px;border:1px solid rgba(240,192,78,.75);box-shadow:0 0 0 6px rgba(240,192,78,.08),0 0 40px -6px rgba(47,183,196,.35),0 30px 70px -30px rgba(0,0,0,.85);margin-top:44px}

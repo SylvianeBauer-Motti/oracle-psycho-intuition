@@ -58,7 +58,7 @@ for (const b of biais) {
 
 function gabarit({ title, description, canonical, body, jsonld, theme = 'biais', image = 'filtre-biais.png' }) {
   const robots = PUBLIC_POUR_GOOGLE ? 'index, follow' : 'noindex, nofollow';
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}</style>
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}">
 <link rel="canonical" href="${canonical}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="article"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${ORACLE_URL}assets/${image}">
