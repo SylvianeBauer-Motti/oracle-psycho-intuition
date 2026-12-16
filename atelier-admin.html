@@ -35,7 +35,21 @@
   .univers-choix input{ width:auto; margin:0; }
   .puce{ display:inline-block; border-radius:999px; padding:3px 9px; margin:2px 3px 2px 0; font-size:12px; border:1px solid rgba(255,255,255,.25); background:transparent; color:inherit; cursor:pointer; font-weight:600; }
   .puce.on{ background:rgba(199,164,255,.3); border-color:#c7a4ff; }
-  @media (max-width:600px){ td:nth-child(3), th:nth-child(3){ display:none; } }
+  @media (max-width:600px){ #liste td:nth-child(3), #liste th:nth-child(3){ display:none; } }
+  .filtres{ display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:0 0 12px; font-size:14px; }
+  .filtres select{ font:inherit; padding:6px 8px; border-radius:9px; border:1px solid var(--bord); background:rgba(255,255,255,.07); color:var(--creme); }
+  .filtres label{ display:flex; gap:6px; align-items:center; margin:0; font-weight:600; }
+  .filtres input{ width:auto; }
+  .chiffres{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; margin:0 0 14px; }
+  .chiffre{ background:rgba(255,255,255,.05); border:1px solid var(--bord); border-radius:12px; padding:10px; }
+  .chiffre b{ display:block; font-size:22px; color:#ffd59e; }
+  .chiffre span{ font-size:12.5px; color:rgba(255,246,234,.75); }
+  .stats h3{ font-size:14px; margin:16px 0 6px; color:var(--or-clair); }
+  .defile{ overflow-x:auto; }
+  .stats table{ font-size:13px; min-width:560px; }
+  .stats td.n, .stats th.n{ text-align:right; white-space:nowrap; }
+  .stats td:first-child{ min-width:140px; }
+  .haut{ color:#9ff0d0; } .bas{ color:#ffb3b3; }
 </style>
 </head>
 <body>
@@ -56,6 +70,16 @@
       <h2>Ce mois-ci</h2>
       <div class="jauge"><i id="jauge"></i></div>
       <p id="mois"></p>
+    </section>
+
+    <section class="stats">
+      <h2>Statistiques des séances</h2>
+      <div class="filtres">
+        <select id="stats-periode"><option value="0">Depuis le début</option><option value="365">12 derniers mois</option><option value="90">3 derniers mois</option><option value="30">30 derniers jours</option><option value="7">7 derniers jours</option></select>
+        <label><input type="checkbox" id="stats-sans-moi"> Sans mes séances (codes personnels)</label>
+      </div>
+      <div id="stats"><p class="doux">Chargement…</p></div>
+      <p class="doux" style="font-size:12.5px;margin-top:12px">Séances terminées seulement, enregistrées sans nom ni code. Une « personne » est un appareil (navigateur) : la même personne sur son téléphone et son ordinateur compte deux fois. Repères du hasard : 50 % des bits vers la cible, environ 2,5 % des essais au-delà du seuil (z ≥ 1,96) et 2,5 % en psi-missing (z ≤ −1,96). Le z global réunit tous les bits : au-delà de ±1,96, l’écart est rare pour le hasard seul.</p>
     </section>
 
     <section>
@@ -125,9 +149,50 @@
         <td><div class="actions"><button class="petit" data-perso="${esc(c.code)}" data-valeur="${c.perso ? '0' : '1'}">${c.perso ? 'Retirer « personnel »' : 'Rendre personnel'}</button><button class="petit" data-basculer="${esc(c.code)}" data-actif="${c.actif ? '0' : '1'}">${c.actif ? 'Désactiver' : 'Réactiver'}</button><button class="petit danger" data-supprimer="${esc(c.code)}">Supprimer</button></div></td></tr>`;
     }).join('') + '</table>' : '<p class="doux">Aucun code pour l’instant.</p>';
   }
+  // ---------- statistiques ----------
+  const nf = (v, d = 0) => v == null ? '—' : Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pc = (v, d = 1) => v == null ? '—' : nf(v * 100, d) + ' %';
+  const zc = (z) => z == null ? '—' : `<span class="${z >= 1.96 ? 'haut' : z <= -1.96 ? 'bas' : ''}">${z > 0 ? '+' : ''}${nf(z, 2)}</span>`;
+  const part = (a, b) => b ? ` <small>(${nf(100 * a / b, 1)} %)</small>` : '';
+  function tableau(titre, lignes, avecSeances = true) {
+    if (!lignes || !lignes.length) return '';
+    return `<h3>${titre}</h3><div class="defile"><table><tr><th></th>${avecSeances ? '<th class="n">Séances</th>' : ''}<th class="n">Essais</th><th class="n">Vers la cible</th><th class="n">z global</th><th class="n">z moyen</th><th class="n">Au-delà</th><th class="n">Psi-missing</th><th class="n">Temps au-delà</th><th class="n">Temps en missing</th></tr>` +
+      lignes.map((l) => `<tr><td>${esc(l.nom)}</td>${avecSeances ? `<td class="n">${nf(l.seances)}</td>` : ''}<td class="n">${nf(l.essais)}</td><td class="n">${pc(l.taux, 2)}</td><td class="n">${zc(l.zGlobal)}</td><td class="n">${zc(l.zMoyen)}</td><td class="n">${nf(l.audela)}${part(l.audela, l.essais)}</td><td class="n">${nf(l.missing)}${part(l.missing, l.essais)}</td><td class="n">${pc(l.pctHit)}</td><td class="n">${pc(l.pctMiss)}</td></tr>`).join('') + '</table></div>';
+  }
+  async function chargerStats() {
+    try {
+      const { stats: s } = await appel({ action: 'stats', jours: Number($('stats-periode').value), sansPerso: $('stats-sans-moi').checked });
+      if (!s.seances) { $('stats').innerHTML = '<p class="doux">Aucune séance terminée sur cette période pour l’instant.</p>'; return; }
+      const I = s.intention, T = s.temoin;
+      $('stats').innerHTML = `<div class="chiffres">
+        <div class="chiffre"><b>${nf(s.personnes)}</b><span>personne${s.personnes > 1 ? 's' : ''} (appareil${s.personnes > 1 ? 's' : ''})</span></div>
+        <div class="chiffre"><b>${nf(s.seances)}</b><span>séance${s.seances > 1 ? 's' : ''} terminée${s.seances > 1 ? 's' : ''}</span></div>
+        <div class="chiffre"><b>${nf(I.essais)}</b><span>essais d’intention</span></div>
+        <div class="chiffre"><b>${nf(T.essais)}</b><span>essais témoins</span></div>
+        <div class="chiffre"><b>${nf(s.seancesParPersonne, 1)}</b><span>séances par personne en moyenne (médiane ${nf(s.medianeParPersonne)}, max ${nf(s.maxParPersonne)})</span></div>
+        <div class="chiffre"><b>${nf(s.essaisParPersonne, 1)}</b><span>essais d’intention par personne</span></div>
+        <div class="chiffre"><b>${nf(s.revenus)}</b><span>personne${s.revenus > 1 ? 's' : ''} revenue${s.revenus > 1 ? 's' : ''} au moins une 2<sup>e</sup> fois</span></div>
+        <div class="chiffre"><b>${zc(I.zGlobal)}</b><span>z global de l’intention (${nf(I.bits)} bits)</span></div>
+      </div>` +
+      tableau('Intention et témoin', [{ nom: 'Essais d’intention', ...I }, { nom: 'Essais témoins (sans intention)', ...T }], false) +
+      tableau('Selon la source du hasard', s.parSource, false) +
+      tableau('Selon la durée des essais', s.parDuree) +
+      tableau('Selon le nombre d’essais par séance', s.parNombre) +
+      tableau('Avec ou sans essai témoin', s.parTemoin) +
+      tableau('Selon l’univers', s.parUnivers) +
+      tableau('Seul·e ou en groupe', s.parMode) +
+      tableau('Selon l’accès', s.parAcces) +
+      tableau('Selon le moment de la journée', s.parMoment) +
+      (s.mois.length ? `<h3>Mois par mois</h3><div class="defile"><table><tr><th></th><th class="n">Personnes</th><th class="n">Séances</th><th class="n">Essais</th><th class="n">z global</th><th class="n">Au-delà</th><th class="n">Psi-missing</th></tr>` +
+        s.mois.map((m) => `<tr><td>${m.nom.split('-').reverse().join('/')}</td><td class="n">${nf(m.personnes)}</td><td class="n">${nf(m.seances)}</td><td class="n">${nf(m.essais)}</td><td class="n">${zc(m.zGlobal)}</td><td class="n">${nf(m.audela)}</td><td class="n">${nf(m.missing)}</td></tr>`).join('') + '</table></div>' : '');
+    } catch (err) { $('stats').innerHTML = `<p class="erreur">${esc(err.message)}</p>`; }
+  }
+  $('stats-periode').addEventListener('change', chargerStats);
+  $('stats-sans-moi').addEventListener('change', chargerStats);
+
   async function entrer() {
     mdp = $('mdp').value || mdp; $('erreur-connexion').textContent = '';
-    try { afficher(await appel({ action: 'lister' })); try { sessionStorage.setItem('atelier_admin', mdp); } catch {} }
+    try { afficher(await appel({ action: 'lister' })); try { sessionStorage.setItem('atelier_admin', mdp); } catch {} chargerStats(); }
     catch (e) { $('erreur-connexion').textContent = e.message; try { sessionStorage.removeItem('atelier_admin'); } catch {} }
   }
   $('entrer').addEventListener('click', entrer);

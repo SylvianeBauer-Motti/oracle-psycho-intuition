@@ -126,6 +126,12 @@
   .code-acces{ margin:6px 0 4px; }
   .hypothese select{ flex:1; min-width:0; border-radius:999px; padding:10px 14px; }
   #hyp-resultat .resultat{ font-size:14px; }
+  #mes-stats .defile{ overflow-x:auto; }
+  #mes-stats table{ min-width:520px; }
+  #mes-stats h4{ font-size:13px; margin:14px 0 2px; color:var(--or-clair); }
+  #mes-stats td.n, #mes-stats th.n{ text-align:right; white-space:nowrap; }
+  #mes-stats td:first-child{ min-width:120px; }
+  #mes-stats .haut{ color:#9ff0d0; } #mes-stats .bas{ color:var(--lavande); }
   .code-ligne{ display:flex; gap:8px; margin-top:6px; }
   .code-ligne input{ flex:1; min-width:0; font:inherit; text-transform:uppercase; letter-spacing:.06em; background:var(--champ); color:var(--creme); border:1px solid var(--bord); border-radius:999px; padding:10px 16px; }
   .code-ligne .btn{ padding:10px 18px; }
@@ -268,7 +274,9 @@
     <p class="kicker">Sur la durée</p>
     <h2 id="journal-titre">Mon journal</h2>
     <p class="doux">Chaque séance s’ajoute ici<span id="journal-ou"></span>. Sur une séance, le hasard domine ; c’est en cumulant les essais que l’on peut voir si quelque chose se dessine.</p>
+    <p class="doux" style="font-size:.85em">Statistiques anonymes : à la fin de chaque séance, l’Atelier envoie un court résumé (univers, durée, source du hasard, résultats), sans nom ni code d’accès, pour suivre les résultats de l’ensemble des participant·es.</p>
     <div id="journal-total"></div>
+    <details id="mes-stats-boite" hidden><summary>Mes statistiques détaillées</summary><div id="mes-stats"></div></details>
     <div class="hypothese">
       <p class="kicker" style="margin-top:14px">Mon hypothèse</p>
       <p class="doux">Une impression (« ça monte surtout au début ») se vérifie sur les séances <b>suivantes</b>, jamais sur celles qui l’ont fait naître. Choisis-la, puis seules les séances faites à partir de maintenant comptent.</p>
@@ -703,7 +711,7 @@
     $('bilan-note').textContent = 'Le seuil « au-delà du hasard » est franchi par le hasard seul environ une fois sur 40 dans la direction visée. Une séance isolée ne permet pas de conclure : le journal cumule les séances pour voir si un écart se dessine sur la durée.' + ({ ordi: ' Source : hasard de l’ordinateur (non quantique).', anu: ' Nombres fournis par le générateur quantique de l’ANU.', mixte: ' Source : générateur quantique de l’ANU, puis hasard de l’ordinateur après une interruption.', usb: ' Source : générateur USB.' }[seance.essais.some(e => e.source === 'mixte') ? 'mixte' : seance.source] || '');
     if (seance.arretee) $('bilan-note').textContent += ' Séance arrêtée avant la fin : seuls les essais terminés sont comptés.';
     if (relecture) { montrer('bilan'); return; }
-    effacerEncours(); enregistrer(seance);
+    effacerEncours(); enregistrer(seance); envoyerStats(seance);
     montrer('bilan'); son.arreter();
     if (Z >= SEUIL_Z) son.carillon();
   }
@@ -738,6 +746,22 @@
   // ---------- Journal (sur cet appareil) ----------
   const CLE = 'pi_intention_journal';
   function lireJournal() { try { return JSON.parse(localStorage.getItem(CLE) || '[]'); } catch { return []; } }
+  // Statistiques anonymes (vues seulement par Sylviane, en totaux) : un résumé de la séance, sans
+  // nom ni code ; l'identifiant d'appareil, tiré au hasard, sert seulement à compter les personnes.
+  function envoyerStats(s) {
+    try {
+      let appareil = localStorage.getItem('pi_intention_appareil');
+      if (!/^[a-z0-9]{16}$/.test(appareil || '')) { const a = new Uint8Array(16); crypto.getRandomValues(a); appareil = [...a].map((x) => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); localStorage.setItem('pi_intention_appareil', appareil); }
+      const e = sources.etatCode, acces = e && e.perso ? 'perso' : e && e.ok ? 'code' : 'libre';
+      const essais = s.essais.map((x) => {
+        let sHit = 0, sMiss = 0; // secondes passées au-delà du seuil, dans un sens ou dans l'autre (à partir de 1 000 bits)
+        for (let i = 5; i < (x.serie || []).length; i++) { const z = x.serie[i] / Math.sqrt(i * BITS_PAR_SECONDE / 4); if (z >= SEUIL_Z) sHit++; else if (z <= -SEUIL_Z) sMiss++; }
+        return { temoin: !!x.temoin, source: ['anu', 'ordi', 'mixte'].includes(x.source) ? x.source : 'ordi', n: x.n, coups: x.coups, sHit, sMiss, bonus: !!x.bonusVu };
+      });
+      fetch('/intention-stats', { method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ appareil, acces, univers: s.theme, mode: s.mode, duree: Number(s.duree) || 60, essais }) }).catch(() => {});
+    } catch { }
+  }
   function enregistrer(s) { try { const j = lireJournal(); j.push({ date: s.date, theme: s.theme, mode: s.mode, source: s.source, essais: s.essais.map((e) => ({ ...e })) }); localStorage.setItem(CLE, JSON.stringify(j)); } catch { } synchroJournal(); }
   // Journal sauvegardé avec le code d'accès : fusion des séances de cet appareil et de celles
   // enregistrées ailleurs (autre navigateur, appli installée, ordinateur).
@@ -807,9 +831,38 @@
       x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.beginPath(); x.moveTo(40, h / 2); x.lineTo(w - 20, h / 2); x.stroke();
       x.setLineDash([10, 8]); x.strokeStyle = 'rgba(255,255,255,.5)'; for (const s of [1, -1]) { x.beginPath(); for (let i = 0; i <= 60; i++) { const k = N * i / 60; const X = px(k), Y = py(s * SEUIL_Z * Math.sqrt(k / 4)); i ? x.lineTo(X, Y) : x.moveTo(X, Y); } x.stroke(); } x.setLineDash([]);
       x.strokeStyle = '#ffd98a'; x.lineWidth = 4; x.beginPath(); x.moveTo(px(0), py(0)); nEssais.forEach((k, i) => x.lineTo(px(k), py(cumul[i + 1]))); x.stroke(); }
+    afficherMesStats(j);
     afficherHyp(j);
     $('journal-table').innerHTML = j.length ? '<table><tr><th>Date</th><th>Univers</th><th>Essais</th><th>z</th><th>Source</th><th></th></tr>' + j.slice().reverse().map((s) => { const it = s.essais.filter(e => !e.temoin); const n = it.reduce((a, e) => a + e.n, 0), k = it.reduce((a, e) => a + e.coups, 0); return `<tr data-date="${s.date}" style="cursor:pointer" title="Revoir le bilan de cette séance"><td>${new Date(s.date).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td>${{ mandala: 'Mandala', jardin: 'Jardin', herisson: 'Harry le hérisson' }[s.theme] || s.theme}${s.mode === 'groupe' ? ' · groupe' : ''}</td><td>${it.length}</td><td>${n ? fr((k - n / 2) / Math.sqrt(n / 4), 2) : '–'}</td><td>${sources.nom(s.source)}</td><td style="color:var(--lavande)">Bilan ›</td></tr>`; }).join('') + '</table>' : '';
     montrer('journal');
+  }
+  // Statistiques détaillées de la personne, calculées sur cet appareil à partir de son journal.
+  function afficherMesStats(j) {
+    $('mes-stats-boite').hidden = !j.length; if (!j.length) return;
+    const secHorsSeuil = (e) => { let h = 0, m = 0; for (let i = 5; i < (e.serie || []).length; i++) { const z = e.serie[i] / Math.sqrt(i * BITS_PAR_SECONDE / 4); if (z >= SEUIL_Z) h++; else if (z <= -SEUIL_Z) m++; } return [h, m]; };
+    const bloc = (essais) => { const N = essais.reduce((a, e) => a + e.n, 0), K = essais.reduce((a, e) => a + e.coups, 0), sec = essais.reduce((a, e) => a + Math.ceil(e.n / BITS_PAR_SECONDE), 0);
+      const hm = essais.map(secHorsSeuil);
+      return { essais: essais.length, taux: N ? K / N : null, z: N ? (K - N / 2) / Math.sqrt(N / 4) : null, audela: essais.filter((e) => e.z >= SEUIL_Z).length, missing: essais.filter((e) => e.z <= -SEUIL_Z).length,
+        pctHit: sec ? hm.reduce((a, x) => a + x[0], 0) / sec : null, pctMiss: sec ? hm.reduce((a, x) => a + x[1], 0) / sec : null }; };
+    const intent = (f) => j.filter(f).flatMap((s) => s.essais.filter((e) => !e.temoin));
+    const duree = (s) => { const e = s.essais.find((x) => !x.temoin) || s.essais[0]; return e ? Math.round(e.n / BITS_PAR_SECONDE) : 0; };
+    const nbI = (s) => s.essais.filter((e) => !e.temoin).length;
+    const heure = (s) => { const h = new Date(s.date).getHours(); return h < 7 ? 3 : h < 12 ? 0 : h < 19 ? 1 : 2; };
+    const groupes = (cle, nom) => [...new Set(j.map(cle))].sort((a, b) => (a > b ? 1 : -1)).map((v) => ({ nom: nom(v), seances: j.filter((s) => cle(s) === v).length, ...bloc(intent((s) => cle(s) === v)) })).filter((l) => l.essais);
+    const pc = (v, d = 1) => (v == null ? '—' : fr(v * 100, d) + ' %');
+    const zc = (z) => (z == null ? '—' : `<span class="${z >= SEUIL_Z ? 'haut' : z <= -SEUIL_Z ? 'bas' : ''}">${z > 0 ? '+' : ''}${fr(z, 2)}</span>`);
+    const tab = (titre, lignes) => !lignes.length ? '' : `<h4>${titre}</h4><div class="defile"><table><tr><th></th><th class="n">Séances</th><th class="n">Essais</th><th class="n">Vers la cible</th><th class="n">z</th><th class="n">Au-delà</th><th class="n">Psi-missing</th><th class="n">Temps au-delà</th></tr>` +
+      lignes.map((l) => `<tr><td>${l.nom}</td><td class="n">${l.seances == null ? '—' : fr(l.seances)}</td><td class="n">${fr(l.essais)}</td><td class="n">${pc(l.taux, 2)}</td><td class="n">${zc(l.z)}</td><td class="n">${fr(l.audela)}</td><td class="n">${fr(l.missing)}</td><td class="n">${pc(l.pctHit)}</td></tr>`).join('') + '</table></div>';
+    const temoins = j.flatMap((s) => s.essais.filter((e) => e.temoin));
+    const sources = ['anu', 'ordi', 'mixte'].map((v) => ({ nom: { anu: 'Générateur quantique (ANU)', ordi: 'Ordinateur', mixte: 'ANU puis ordinateur' }[v], seances: null, ...bloc(j.flatMap((s) => s.essais.filter((e) => !e.temoin && (e.source || s.source) === v))) })).filter((l) => l.essais);
+    $('mes-stats').innerHTML = `<p class="doux" style="font-size:.85em;margin-top:8px">Repères du hasard : 50 % des bits vers la cible ; environ 1 essai sur 40 au-delà du seuil, et autant en psi-missing ; un z entre −1,96 et +1,96 reste dans les limites du hasard. Comparer beaucoup de catégories fait apparaître des écarts par hasard : une piste se vérifie ensuite avec « Mon hypothèse ».</p>` +
+      tab('Intention et témoin', [{ nom: 'Essais d’intention', seances: j.length, ...bloc(intent(() => true)) }].concat(temoins.length ? [{ nom: 'Essais témoins', seances: null, ...bloc(temoins) }] : [])) +
+      tab('Selon la source du hasard', sources) +
+      tab('Selon la durée des essais', groupes(duree, (d) => (d % 60 ? `${d} s` : `${d / 60} min`))) +
+      tab('Selon le nombre d’essais par séance', groupes(nbI, (n) => `${n} essai${n > 1 ? 's' : ''}`)) +
+      tab('Selon l’univers', groupes((s) => s.theme, (u) => ({ herisson: 'Harry', jardin: 'Jardin', mandala: 'Mandala' }[u] || u))) +
+      tab('Seul·e ou en groupe', groupes((s) => s.mode, (m) => (m === 'groupe' ? 'En groupe' : 'Seul·e'))) +
+      tab('Selon le moment de la journée', groupes(heure, (m) => ['Matin (7 h – 12 h)', 'Après-midi (12 h – 19 h)', 'Soir (19 h – minuit)', 'Nuit (0 h – 7 h)'][m]));
   }
   function exporter() {
     const lignes = [['date', 'univers', 'mode', 'source', 'type', 'cible', 'bits', 'vers_la_cible', 'z']];
