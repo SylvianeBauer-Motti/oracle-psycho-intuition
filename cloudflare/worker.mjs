@@ -13,6 +13,7 @@ import fichesSitemap from '../api/fiches-sitemap.js';
 import enPage from '../api/en-page.js';
 import synchro from '../api/synchro.js';
 import vitrineMod from '../api/vitrine.js';
+import accueilPropose from '../api/accueil-propose.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
@@ -118,6 +119,10 @@ export default {
     if (principal && !handler && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
     // Essai « WordPress en coulisses » : la page d’accueil WordPress, lue en direct et présentée
     // avec le design de Psycho-Intuition (api/vitrine.js). Le site en ligne n’est pas modifié.
+    // Deuxième essai : la page d’accueil « carte blanche » (api/accueil-propose.js).
+    if (principal && short === 'essai-accueil-2') {
+      return new Response(accueilPropose.page(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-robots-tag': 'noindex' } });
+    }
     if (principal && short === 'essai-accueil') {
       const html = await vitrineMod.vitrine('/', { essai: true });
       if (!html) return Response.redirect('https://psycho-intuition.fr/', 302);
