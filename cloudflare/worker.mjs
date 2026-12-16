@@ -12,6 +12,7 @@ import techniquesPages from '../api/techniques-pages.js';
 import fichesSitemap from '../api/fiches-sitemap.js';
 import enPage from '../api/en-page.js';
 import synchro from '../api/synchro.js';
+import vitrineMod from '../api/vitrine.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
@@ -115,6 +116,13 @@ export default {
     // Les routes /intention* et /tci* (nécessaires pour les liens avec ?univers=…) attrapent aussi
     // d'éventuelles pages WordPress commençant pareil : elles repartent telles quelles vers le site.
     if (principal && !handler && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
+    // Essai « WordPress en coulisses » : la page d’accueil WordPress, lue en direct et présentée
+    // avec le design de Psycho-Intuition (api/vitrine.js). Le site en ligne n’est pas modifié.
+    if (principal && short === 'essai-accueil') {
+      const html = await vitrineMod.vitrine('/', { essai: true });
+      if (!html) return Response.redirect('https://psycho-intuition.fr/', 302);
+      return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    }
     const atelier = short === 'api/qrng' || short === 'atelier-admin/api' || short === 'intention-admin/api' || short === 'intention-journal' || short === 'intention-stats';
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
