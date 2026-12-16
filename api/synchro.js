@@ -227,7 +227,7 @@ function pageAccueil(message = '') {
 <h1>Le Scarabée</h1>
 <p class="centre" style="margin:-6px 0 18px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.25em;color:#f0c04e">un générateur de synchronicités</p>
 <p class="clair">À un moment que tu ne connais pas d’avance, le Scarabée t’apporte un clin d’œil dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
-<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le Scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
+<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour la personne qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le Scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
 <p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
 <p class="clair">Les Grecs avaient deux mots pour dire le temps. <i>Chronos</i>, celui des horloges, qui se compte et se mesure. Et <i>kairos</i>, le moment opportun : un temps qui ne se compte pas mais se vit, l’instant où quelque chose prend sens pour toi. Le Scarabée arrive au hasard du chronos. Le kairos, c’est toi qui le reconnais.</p>
 <div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
@@ -296,20 +296,27 @@ ${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><
 // ---------- Actions ----------
 async function inscrire(b) {
   const email = normalizeEmail(b.email);
-  if (!EMAIL_RE.test(email) || email.length > 200) return pageAccueil('Cette adresse e-mail ne semble pas valide. <a href="' + BASE + '">Réessayer</a>');
+  if (!EMAIL_RE.test(email) || email.length > 200) return 'invalide';
   const rythme = RYTHMES[b.frequence] ? b.frequence : 'semaine';
   const prenom = String(b.prenom || '').replace(/[<>]/g, '').trim().slice(0, 40);
   const ab = (await redis.get(cleAb(email))) || { email, cree: Date.now(), statut: 'attente', envoyes: [] };
   ab.rythme = rythme; if (prenom) ab.prenom = prenom;
-  if (ab.statut === 'actif') { await redis.set(cleAb(email), ab); return pageAccueil('Tu es déjà inscrit·e : ton rythme est mis à jour. Le prochain message arrivera quand il voudra.'); }
-  ab.statut = 'attente'; await redis.set(cleAb(email), ab);
+  if (ab.statut === 'actif') { await redis.set(cleAb(email), ab); return 'deja'; }
+  // pas plus d'un e-mail de confirmation toutes les 15 minutes pour une même adresse
+  if (ab.confirmationEnvoyee && Date.now() - ab.confirmationEnvoyee < 15 * 60 * 1000) { await redis.set(cleAb(email), ab); return 'envoye'; }
+  ab.statut = 'attente'; ab.confirmationEnvoyee = Date.now(); await redis.set(cleAb(email), ab);
   await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'Confirme ton inscription au Scarabée',
     html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:520px"><p>Bonjour${prenom ? ' ' + esc(prenom) : ''},</p>
 <p>Pour que le Scarabée t’apporte ses messages, confirme ton inscription :</p>
 <p><a href="${lienPerso('confirmer', email)}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Je confirme</a></p>
 <p style="font-size:13px;color:#777">Si tu n’es pas à l’origine de cette demande, ignore simplement cet e-mail : rien ne te sera envoyé.</p></div>` });
-  return pageAccueil('Presque fini : un e-mail de confirmation vient de partir. Clique sur le lien qu’il contient (pense à regarder dans les indésirables).');
+  return 'envoye';
 }
+const MESSAGES_INSCRIPTION = {
+  envoye: 'Presque fini : un e-mail de confirmation vient de partir. Clique sur le lien qu’il contient (pense à regarder dans les indésirables).',
+  deja: 'Tu es déjà inscrit·e : ton rythme est mis à jour. Le prochain message arrivera quand il voudra.',
+  invalide: 'Cette adresse e-mail ne semble pas valide. <a href="' + BASE + '">Réessayer</a>',
+};
 
 async function confirmer(email) {
   const ab = await redis.get(cleAb(email));
@@ -361,7 +368,7 @@ async function handler(req, res) {
   const chemin = String(req.chemin || '').replace(/^\/+|\/+$/g, '');
   const q = req.query || {}, b = req.body || {};
   try {
-    if (!chemin) return res.status(200).send(pageAccueil());
+    if (!chemin) return res.status(200).send(pageAccueil(MESSAGES_INSCRIPTION[q.inscription] || ''));
     if (chemin === 'version') { res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(JSON.stringify({ v: VERSION })); }
     // Manifeste de l'appli : depuis le carnet ou un message (lien personnel), l'icône ouvre le carnet.
     if (chemin === 'manifest.webmanifest') {
@@ -370,7 +377,7 @@ async function handler(req, res) {
       return res.status(200).send(JSON.stringify({ name: 'Le Scarabée – Psycho-Intuition', short_name: 'Le Scarabée', start_url: e ? lienPerso('carnet', e).replace(SITE, '') : '/scarabee', scope: '/scarabee', display: 'standalone', background_color: '#0c2c3a', theme_color: '#0c2c3a',
         icons: [{ src: '/scarabee/icone-192.png', sizes: '192x192', type: 'image/png' }, { src: '/scarabee/icone-512.png', sizes: '512x512', type: 'image/png' }] }));
     }
-    if (chemin === 'inscription') return req.method === 'POST' ? res.status(200).send(await inscrire(b)) : (res.setHeader('Location', BASE), res.status(302).send(''));
+    if (chemin === 'inscription') { const etat = req.method === 'POST' ? await inscrire(b) : ''; res.setHeader('Location', BASE + (etat ? '?inscription=' + etat : '')); return res.status(303).send(''); }
     if (chemin === 'confirmer') { const e = verifier(q); return e ? res.status(200).send(await confirmer(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
     if (chemin.startsWith('signe/')) return res.status(200).send(await pageSigne(chemin.slice(6)));
     if (chemin === 'aime') { if (req.method !== 'POST') return res.status(405).send(''); const r = await aimer(b); res.setHeader('Content-Type', 'application/json'); return res.status(r.status).send(JSON.stringify(r.json)); }
