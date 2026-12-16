@@ -54,6 +54,9 @@
     // Essai : page d’accueil WordPress présentée avec un nouveau design (api/vitrine.js).
     { "pattern": "psycho-intuition.fr/essai-accueil*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "psycho-intuition.fr/essai-contact*", "zone_name": "psycho-intuition.fr" },
+    // Essai : toutes les pages avec le nouveau design (api/vitrine-pages.js).
+    { "pattern": "psycho-intuition.fr/essai", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/essai/*", "zone_name": "psycho-intuition.fr" },
     // Page Contact (api/contact-page.js).
     { "pattern": "psycho-intuition.fr/contact*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/contact*", "zone_name": "psycho-intuition.fr" },

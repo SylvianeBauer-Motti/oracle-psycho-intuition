@@ -59,6 +59,47 @@ function lireBloc(n) {
     return { t: k === 'kubio/button' ? 'bouton' : 'lien', href: adresse(a && a.attrs.href), texte: echap(texte) };
   }
   if (k === 'kubio/icon') return { t: 'icone' };
+  // galeries d’images
+  if (k === 'kubio/image-gallery' || k === 'kubio/multipleimages') {
+    const images = h.tous(n, (x) => x.tag === 'img' && x.attrs.src).map((img) => ({ src: adresse(img.attrs.src), srcset: img.attrs.srcset || '', alt: img.attrs.alt || '' }));
+    return images.length ? { t: 'galerie', images } : null;
+  }
+  // compteur animé : on affiche directement la valeur finale
+  if (k === 'kubio/counter') {
+    const comp = h.trouver(n, (x) => x.attrs && x.attrs['data-kubio-settings']);
+    // titre : tout le texte du bloc, sauf le nombre animé (qui vaut 0 avant l’animation)
+    const sauf = (x) => (x === comp ? '' : x.text != null ? (x.brut ? '' : x.text) : (x.children || []).map(sauf).join(' '));
+    const titre = propre(echap(sauf(n)));
+    let nombre = '', barre = false;
+    try { const r = JSON.parse(comp.attrs['data-kubio-settings']); barre = r.type === 'bar'; nombre = `${r.prefix || ''}${r.max != null ? r.max : ''}${r.suffix || ''}`; } catch (err) { /* sans nombre */ }
+    return barre ? { t: 'barre', titre } : { t: 'compteur', nombre: echap(nombre), titre };
+  }
+  // accordéon : titre cliquable + contenu
+  if (k === 'kubio/accordionitem') {
+    const titre = h.trouver(n, (x) => /accordionitem__titleText/.test(x.attrs && x.attrs.class || ''));
+    const contenu = h.trouver(n, (x) => /accordionitem__content/.test(x.attrs && x.attrs.class || ''));
+    return { t: 'accordeon', titre: titre ? propre(enLigne(titre)) : '', items: contenu ? contenus(contenu) : [] };
+  }
+  // liste à puces Kubio
+  if (k === 'kubio/iconlist') {
+    const items = h.tous(n, (x) => /iconlistitem__text\b/.test(x.attrs && x.attrs.class || '') && x.tag === 'span').map((x) => propre(enLigne(x))).filter(Boolean);
+    return items.length ? { t: 'liste', items } : null;
+  }
+  // prix (tableaux de prix)
+  if (k === 'kubio/pricing') {
+    const prix = ['currentSymbol', 'currentPrice', 'currentDecimal'].map((c) => { const x = h.trouver(n, (y) => (y.attrs && y.attrs.class || '').includes('pricing__' + c)); return x ? propre(h.texte(x)) : ''; }).join('');
+    const a = h.trouver(n, (x) => x.tag === 'a' && x.attrs.href);
+    return { t: 'prix', prix: echap(prix), lien: a ? { href: adresse(a.attrs.href), texte: echap(propre(h.texte(a))) } : null };
+  }
+  if (k === 'kubio/video') {
+    const v = h.trouver(n, (x) => x.tag === 'video');
+    const src = h.trouver(n, (x) => x.tag === 'source' && x.attrs.src);
+    const ifr = h.trouver(n, (x) => x.tag === 'iframe' && x.attrs.src);
+    if (src) return { t: 'video', src: adresse(src.attrs.src), poster: v && v.attrs.poster ? adresse(v.attrs.poster) : '' };
+    if (ifr) return { t: 'iframe', src: adresse(ifr.attrs.src) };
+    return null;
+  }
+  if (k === 'kubio/divider') return { t: 'separateur' };
   return null;
 }
 
@@ -86,9 +127,18 @@ function contenus(n) {
     if (h.aClasse(c, 'background-wrapper') || h.aClasse(c, 'h-separator')) continue;
     const k = kubio(c);
     if (k === 'kubio/row') { const cols = colonnes(c); if (cols.length) r.push({ t: 'rangee', cols }); continue; }
+    // tableau de prix : chaque formule devient une carte, côte à côte
+    if (k === 'kubio/pricing-table') {
+      const cols = h.tous(c, (x) => kubio(x) === 'kubio/pricing-table-item').map((it) => contenus(it)).filter((x) => x.length);
+      if (cols.length) r.push({ t: 'rangee', cols, cartes: true });
+      continue;
+    }
+    if (k === 'kubio/spacer') continue;
     const b = lireBloc(c);
     if (b) { r.push(b); continue; }
-    if (k && /^kubio\/(heading|text|image|button|link|icon)$/.test(k)) continue;
+    if (k && /^kubio\/(heading|text|image|button|link|icon|image-gallery|multipleimages|counter|accordionitem|iconlist|pricing|video|divider)$/.test(k)) continue;
+    // contenu inséré tel quel (lecteur intégré, etc.)
+    if (c.tag === 'iframe' && c.attrs.src) { r.push({ t: 'iframe', src: adresse(c.attrs.src) }); continue; }
     r.push(...contenus(c));
   }
   return r;
@@ -105,7 +155,11 @@ function colonnes(rangee) {
         if (fond) items.unshift({ t: 'image', src: fond, srcset: '', alt: '', l: 0, ht: 0, fond: true });
         if (items.some((i) => i.t !== 'icone')) cols.push(items);
       }
-      else if (kubio(c) !== 'kubio/row') chercher(c);
+      else if (kubio(c) && kubio(c) !== 'kubio/row') {
+        // bloc posé directement dans une rangée, sans colonne (vidéo, tableau de prix…)
+        const items = contenus({ children: [c] });
+        if (items.length) cols.push(items);
+      } else if (kubio(c) !== 'kubio/row') chercher(c);
     }
   };
   chercher(rangee);
@@ -133,7 +187,8 @@ function lirePage(html) {
 
   FONDS = lireFonds(doc);
   const corps = h.trouver(doc, (n) => h.aClasse(n, 'wp-block-post-content'));
-  const sections = corps ? h.tous(corps, (n) => kubio(n) === 'kubio/section').map((s) => ({ id: s.attrs.id || '', items: contenus(s) })).filter((s) => s.items.length) : [];
+  const dansSection = (n) => { for (let x = n.parent; x && x !== corps; x = x.parent) if (kubio(x) === 'kubio/section') return true; return false; };
+  const sections = corps ? h.tous(corps, (n) => kubio(n) === 'kubio/section' && !dansSection(n)).map((s) => ({ id: s.attrs.id || '', items: contenus(s) })).filter((s) => s.items.length) : [];
 
   const piedDePage = h.trouver(doc, (n) => kubio(n) === 'kubio/footer') || doc;
   const pied = h.trouver(piedDePage, (n) => kubio(n) === 'kubio/copyright');
@@ -171,6 +226,15 @@ function rendreBloc(b, i, items, etat) {
   if (b.t === 'lien') return b.href ? `<p class="actions"><a class="lien-fleche" href="${echap(b.href)}">${b.texte} <span aria-hidden="true">→</span></a></p>` : '';
   if (b.t === 'icone') return '<span class="ornement" aria-hidden="true">✦</span>';
   if (b.t === 'rangee') return rendreRangee(b, etat);
+  if (b.t === 'galerie') return `<div class="galerie">${b.images.map((i) => `<figure><img src="${echap(i.src)}"${i.srcset ? ` srcset="${echap(i.srcset)}" sizes="(max-width: 700px) 46vw, 300px"` : ''} alt="${echap(i.alt)}" loading="lazy" decoding="async"></figure>`).join('')}</div>`;
+  if (b.t === 'barre') return `<div class="barre"><span>${b.titre}</span><i></i></div>`;
+  if (b.t === 'compteur') return `<div class="compteur"><b>${b.nombre}</b>${b.titre ? `<span>${b.titre}</span>` : ''}</div>`;
+  if (b.t === 'accordeon') return `<details class="accordeon"><summary>${b.titre || 'En savoir plus'}</summary><div class="accordeon-corps">${rendreItems(b.items, etat)}</div></details>`;
+  if (b.t === 'liste') return `<ul class="liste-coches">${b.items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  if (b.t === 'prix') return `<p class="prix">${b.prix}</p>${b.lien && b.lien.href ? `<p class="actions"><a class="bouton" href="${echap(b.lien.href)}">${b.lien.texte || 'En savoir plus'}</a></p>` : ''}`;
+  if (b.t === 'video') return `<div class="video"><video controls playsinline preload="none"${b.poster ? ` poster="${echap(b.poster)}"` : ''}><source src="${echap(b.src)}" type="video/mp4"></video></div>`;
+  if (b.t === 'iframe') return `<div class="video"><iframe src="${echap(b.src)}" loading="lazy" allowfullscreen title="Contenu intégré"></iframe></div>`;
+  if (b.t === 'separateur') return '<hr class="separateur">';
   return '';
 }
 function rendreItems(items, etat) {
@@ -180,7 +244,10 @@ function rendreItems(items, etat) {
 function rendreRangee(r, etat) {
   const n = r.cols.length;
   const avecImage = r.cols.some((c) => c.length === 1 && c[0].t === 'image');
-  const type = n >= 3 ? 'cartes' : n === 2 && avecImage ? 'duo' : n === 2 ? 'deux' : 'une';
+  // une colonne qui contient elle-même une rangée de cartes (formules, prix) : on empile les
+  // colonnes sur toute la largeur, sinon les cartes se retrouvent serrées dans un tiers de page
+  const lourd = n > 1 && r.cols.some((c) => c.some((b) => b.t === 'rangee' && (b.cartes || b.cols.length >= 3)));
+  const type = lourd ? 'pile' : r.cartes || n >= 3 ? 'cartes' : n === 2 && avecImage ? 'duo' : n === 2 ? 'deux' : 'une';
   const cols = r.cols.map((c) => {
     const seuleImage = c.length === 1 && c[0].t === 'image';
     return `<div class="col${seuleImage ? ' col-image' : ''}">${rendreItems(c, etat)}</div>`;
@@ -341,4 +408,4 @@ async function vitrine(cheminWP, { essai = false } = {}) {
   return rendre(page, source, essai);
 }
 
-module.exports = { vitrine, lirePage, rendre, enLigne };
+module.exports = { vitrine, lirePage, rendre, enLigne, rendreItems };

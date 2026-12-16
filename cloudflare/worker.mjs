@@ -15,6 +15,7 @@ import synchro from '../api/synchro.js';
 import vitrineMod from '../api/vitrine.js';
 import accueilModele from '../api/accueil-modele.js';
 import contactMod from '../api/contact-page.js';
+import vitrinePages from '../api/vitrine-pages.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
@@ -65,6 +66,25 @@ async function parseBody(request) {
   const type = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
   if (type === 'application/json') return request.json();
   if (type === 'application/x-www-form-urlencoded') return parse(await request.text());
+}
+
+// Copie d’une page gardée en mémoire Cloudflare : servie aussitôt ; au-delà d’une minute, servie
+// quand même et refaite en arrière-plan (personne n’attend WordPress). `fabriquer` peut renvoyer
+// null (page à laisser à WordPress) : rien n’est gardé.
+async function enCache(nom, fabriquer, ctx) {
+  const cle = new Request('https://psycho-intuition.fr/__cache/' + encodeURIComponent(nom));
+  const cache = caches.default;
+  const refaire = async () => {
+    const html = await fabriquer();
+    if (html) await cache.put(cle, new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=86400', 'x-fabrique': String(Date.now()) } }));
+    return html;
+  };
+  const copie = await cache.match(cle);
+  if (copie) {
+    if (Date.now() - Number(copie.headers.get('x-fabrique') || 0) > 60000) ctx.waitUntil(refaire().catch(() => {}));
+    return copie.text();
+  }
+  return refaire();
 }
 
 const MIGRATION_HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Psycho-Intuition</title><script>
@@ -150,6 +170,15 @@ export default {
     if (principal && url.pathname === '/') return fetch(request);
     // Deuxième essai : la nouvelle page d’accueil, modifiable dans la page WordPress
     // « Accueil (nouvelle version) » (api/accueil-modele.js). /blocs : les blocs à coller dans WordPress.
+    // Essai : toutes les pages Kubio avec le nouveau design (api/vitrine-pages.js), sous /essai/<page>/.
+    if (principal && (short === 'essai' || short.startsWith('essai/'))) {
+      const enTetes = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
+      const slug = short.slice(6);
+      if (!slug) return new Response(await vitrinePages.sommaire(), { headers: enTetes });
+      const html = await enCache('essai:' + slug, () => vitrinePages.pageVitrine(slug, { essai: true }), ctx);
+      if (!html) return Response.redirect('https://psycho-intuition.fr/' + slug + '/', 302);
+      return new Response(html, { headers: enTetes });
+    }
     // Page Contact (api/contact-page.js) : /contact et /contact/ ; les autres adresses commençant
     // par « contact » (route contact*) repartent vers WordPress.
     if (principal && short === 'contact') {
