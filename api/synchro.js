@@ -105,6 +105,8 @@ ${IMG[s.id] ? `<a href="${lien}"><img src="${IMAGES}${s.id}.jpg" width="520" alt
 <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b07c1c">Un message pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
 <div style="font-size:26px;color:#12384a;margin:8px 0 18px">${esc(s.titre)}</div>
 <a href="${lien}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">Découvrir ce message</a>
+<div style="margin-top:14px"><a href="${lien}#parle" style="display:inline-block;background:#ffffff;color:#b07c1c;border:1.5px solid #f0c04e;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:14px;padding:10px 20px;border-radius:999px">✦ Ça m’a parlé</a></div>
+<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8270;margin-top:10px;line-height:1.5">Garde cet e-mail : le jour où ce message devient pour toi synchronicité, même dans plusieurs semaines, clique sur « ✦ Ça m’a parlé ». La date sera consignée dans ton carnet.</div>
 </div></div>
 <p style="max-width:520px;margin:16px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6">
 Tu reçois ces messages parce que tu t’es inscrit·e au générateur de synchronicités de Psycho-Intuition.<br>
@@ -238,7 +240,8 @@ ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !
 function envoyer(){return fetch('${BASE}/aime',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jeton:'${jeton}',aime:aime,note:n.value})}).then(function(r){return r.json()})}
 b.onclick=function(){aime=!aime;b.classList.toggle('on',aime);b.textContent=aime?'✦ Ce message m’a parlé':'✦ Ça m’a parlé';envoyer().then(function(j){document.getElementById('aime-info').textContent=aime?'Consigné aujourd’hui.':'Retiré.'})};
 n.oninput=function(){clearTimeout(t);t=setTimeout(function(){envoyer().then(function(){document.getElementById('note-info').textContent='Enregistré.'})},900)};
-if(location.hash==='#ouvert'){document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')}})();</script>`, { manifeste: lienPerso('manifest.webmanifest', rec.email) });
+if(location.hash==='#ouvert'||location.hash==='#parle'){document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')}
+if(location.hash==='#parle'){if(!aime)b.click();setTimeout(function(){n.scrollIntoView({behavior:'smooth',block:'center'})},300)}})();</script>`, { manifeste: lienPerso('manifest.webmanifest', rec.email) });
 }
 
 async function pageCarnet(email) {
