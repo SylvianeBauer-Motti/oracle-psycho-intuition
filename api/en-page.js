@@ -30,7 +30,7 @@ const MODULES = [
 ];
 
 function gabarit({ title, description, body, index = true }) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>html{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}</style>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${index ? 'index, follow' : 'noindex, nofollow'}">
 <link rel="canonical" href="${PAGE_URL}"><link rel="alternate" hreflang="en" href="${PAGE_URL}"><link rel="alternate" hreflang="fr" href="${SITE}/formations/">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:url" content="${PAGE_URL}">

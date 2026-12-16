@@ -166,7 +166,7 @@ async function tic(maintenant = Date.now()) {
 // Empreinte de version (calculée au démarrage) : la page la compare au serveur et propose de rafraîchir si elle a changé.
 let VERSION = '';
 function gabarit(titre, corps, { description = '', index = false, manifeste = BASE + '/manifest.webmanifest' } = {}) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titre)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="robots" content="${index ? 'index, follow' : 'noindex'}">
 ${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}">` : ''}
 <link rel="manifest" href="${manifeste}"><link rel="apple-touch-icon" href="${BASE}/icone-180.png"><meta name="theme-color" content="#0c2c3a">
@@ -179,7 +179,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.8;
 background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff6d6,transparent),radial-gradient(1px 1px at 28% 72%,#bff3ea,transparent),radial-gradient(1.5px 1.5px at 44% 34%,#fff6d6,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 78% 56%,#f4c64f,transparent),radial-gradient(1px 1px at 88% 28%,#bff3ea,transparent),radial-gradient(1.2px 1.2px at 8% 84%,#f4c64f,transparent),radial-gradient(1px 1px at 52% 90%,#fff,transparent),radial-gradient(1.4px 1.4px at 93% 86%,#fff6d6,transparent),radial-gradient(1px 1px at 36% 50%,#fff,transparent);
 background-size:420px 420px}
 main{position:relative}
-main{max-width:640px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}a{color:#f0c04e}
+main{max-width:640px;margin:0 auto;padding:40px 16px 48px}a{color:#f0c04e}
 .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f0c04e;font-weight:700;margin:0 0 10px;text-align:center}
 h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 18px;text-align:center}
 .carte{position:relative;background:linear-gradient(180deg,#fffaf0,#f7efdc);color:#12384a;border-radius:22px;border:1px solid rgba(240,192,78,.75);box-shadow:0 0 0 6px rgba(240,192,78,.08),0 0 40px -6px rgba(47,183,196,.35),0 30px 70px -30px rgba(0,0,0,.85);margin-top:44px}
@@ -229,8 +229,8 @@ function pageAccueil(message = '') {
 <p class="clair">À un moment que tu ne connais pas d’avance, le Scarabée t’apporte un clin d’œil dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie étonnante, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
 <p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Le Scarabée ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
 <p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
-<div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
 <p class="clair">Les Grecs avaient deux mots pour dire le temps. <i>Chronos</i>, celui des horloges, qui se compte et se mesure. Et <i>kairos</i>, le moment opportun : un temps qui ne se compte pas mais se vit, l’instant où quelque chose prend sens pour toi. Le Scarabée arrive au hasard du chronos. Le kairos, c’est toi qui le reconnais.</p>
+<div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
 ${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
 <label for="prenom">Ton prénom (facultatif)</label><input class="champ" type="text" id="prenom" name="prenom" maxlength="40" autocomplete="given-name">
