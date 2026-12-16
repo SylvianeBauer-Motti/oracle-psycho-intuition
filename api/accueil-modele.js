@@ -231,7 +231,7 @@ function menuHtml(menu) {
     : `<li>${lien(x)}</li>`).join('');
 }
 
-function page(contenu, { menu = [], logo = LOGO, pied = '', titre, description, source = 'défaut', essai = true } = {}) {
+function page(contenu, { menu = [], logo = LOGO, pied = '', titre, description, ogImage = '', ldjson = [], stats = '', source = 'défaut', essai = true } = {}) {
   const c = {};
   for (const k of ORDRE) if (contenu[k]) c[k] = normal(contenu[k]);
   const sections = ORDRE.filter((k) => c[k]).map((k) => RENDUS[k](c[k], c)).join('\n');
@@ -245,6 +245,13 @@ function page(contenu, { menu = [], logo = LOGO, pied = '', titre, description, 
 ${essai ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <link rel="canonical" href="${S}/">
 <meta name="theme-color" content="#FBF8F1">
+<meta property="og:locale" content="fr_FR"><meta property="og:type" content="website"><meta property="og:url" content="${S}/">
+<meta property="og:site_name" content="Psycho-Intuition">
+<meta property="og:title" content="${e(titre || 'Psycho-Intuition')}">
+<meta property="og:description" content="${e(description || '')}">
+${ogImage ? `<meta property="og:image" content="${e(ogImage)}"><meta name="twitter:image" content="${e(ogImage)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+${ldjson.map((j) => `<script type="application/ld+json">${j.replace(/<\/script/gi, '<\\/script')}</script>`).join('\n')}
 <link rel="icon" href="${e(logo)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -439,6 +446,7 @@ ${sections}
     <div class="pied-bas"><span>${pied || '© Psycho-Intuition'}</span></div>
   </div>
 </footer>
+${stats}
 <script>
 (function(){
   var t=document.getElementById('tete'),b=document.getElementById('ouvrir-menu');
@@ -516,7 +524,7 @@ async function lire(url, ttl) {
 async function accueil({ essai = true } = {}) {
   const [rPage, rAccueil] = await Promise.all([
     lire(`${S}/wp-json/wp/v2/pages?slug=${SLUG}&_fields=content,modified`, 30),
-    lire(S + '/', 600),
+    lire(S + '/?pi-habillage=1', 600),
   ]);
   let contenu = DEFAUT, source = 'défaut';
   if (rPage) {
@@ -528,9 +536,22 @@ async function accueil({ essai = true } = {}) {
       }
     } catch (err) { /* contenu par défaut */ }
   }
-  let habillage = { menu: [], pied: '' };
-  if (rAccueil) { try { habillage = lirePage(await rAccueil.text()); } catch (err) { /* menu vide */ } }
-  return page(contenu, { menu: habillage.menu, logo: habillage.logo || LOGO, pied: habillage.pied, titre: habillage.titre, description: habillage.description, source, essai });
+  let habillage = { menu: [], pied: '', ldjson: [] };
+  let stats = '';
+  if (rAccueil) {
+    try {
+      const brut = await rAccueil.text();
+      habillage = lirePage(brut);
+      // compteur de visites Jetpack (même blog, même page d’accueil que l’ancienne version)
+      const vue = brut.match(/_stq\.push\(\[\s*"view",\s*(\{[^}]*\})\s*\]\)/);
+      const src = brut.match(/src="(https:\/\/stats\.wp\.com\/e-\d+\.js)"/);
+      if (vue && src) {
+        const v = JSON.parse(vue[1]);
+        stats = `<script>window._stq=window._stq||[];_stq.push(["view",${JSON.stringify(v)}]);_stq.push(["clickTrackerInit",${JSON.stringify(String(v.blog))},${JSON.stringify(String(v.post))}]);</script><script defer src="${src[1]}"></script>`;
+      }
+    } catch (err) { /* menu vide, pas de compteur */ }
+  }
+  return page(contenu, { menu: habillage.menu, logo: habillage.logo || LOGO, pied: habillage.pied, titre: habillage.titre, description: habillage.description, ogImage: habillage.ogImage, ldjson: essai ? [] : habillage.ldjson, stats: essai ? '' : stats, source, essai });
 }
 
 module.exports = { accueil, page, blocs, pageBlocs, lireAccueilWP, DEFAUT, SLUG };

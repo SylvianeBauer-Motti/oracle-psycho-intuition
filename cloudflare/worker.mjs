@@ -119,6 +119,17 @@ export default {
     if (principal && !handler && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
     // Essai « WordPress en coulisses » : la page d’accueil WordPress, lue en direct et présentée
     // avec le design de Psycho-Intuition (api/vitrine.js). Le site en ligne n’est pas modifié.
+    // Page d’accueil de psycho-intuition.fr : nouveau design, contenu de la page WordPress
+    // « Accueil (nouvelle version) » (api/accueil-modele.js). Route exacte « / » sans paramètres :
+    // avec paramètres (?s=…, ?p=…, aperçus), WordPress répond comme avant. En cas d’échec, WordPress aussi.
+    if (principal && url.pathname === '/' && !url.search && (request.method === 'GET' || request.method === 'HEAD')) {
+      try {
+        const html = await accueilModele.accueil({ essai: false });
+        return new Response(request.method === 'HEAD' ? null : html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } });
+      } catch (err) {
+        return fetch(request);
+      }
+    }
     // Deuxième essai : la nouvelle page d’accueil, modifiable dans la page WordPress
     // « Accueil (nouvelle version) » (api/accueil-modele.js). /blocs : les blocs à coller dans WordPress.
     if (principal && short === 'essai-accueil-2/blocs') {
