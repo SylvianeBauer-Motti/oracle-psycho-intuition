@@ -23,7 +23,15 @@ async function sendEmail(args) {
   return sendEmailOnce(args);
 }
 
-async function sendEmailOnce({ to, subject, html, senderName }) {
+// Avec « fond », le message devient une page complète sans marges, de cette couleur d'un bord à
+// l'autre de l'écran (sinon, l'app Mail de l'iPhone l'entoure d'une bande blanche).
+function pagePleine(html, fond) {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">
+<style>html,body{margin:0!important;padding:0!important;background:${fond}!important;width:100%!important}</style></head>
+<body style="margin:0;padding:0;background:${fond}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${fond}" style="background:${fond};width:100%"><tr><td style="padding:0">${html}</td></tr></table></body></html>`;
+}
+
+async function sendEmailOnce({ to, subject, html, senderName, fond }) {
   if (!BREVO_API_KEY) {
     console.log('[email] BREVO_API_KEY manquante, envoi ignoré');
     return { ok: false, reason: 'missing_api_key' };
@@ -46,7 +54,7 @@ async function sendEmailOnce({ to, subject, html, senderName }) {
         to: [{ email: to }],
         replyTo: { email: REPLY_TO_EMAIL },
         subject,
-        htmlContent: html,
+        htmlContent: fond ? pagePleine(html, fond) : html,
       }),
     });
     if (!res.ok) {

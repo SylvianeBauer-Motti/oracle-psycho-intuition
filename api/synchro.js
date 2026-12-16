@@ -130,7 +130,7 @@ ${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b
 <p style="margin:18px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6;padding:0 12px">Tu reçois ces messages parce que tu t’es inscrit·e au Scarabée, le générateur de synchronicités de Psycho-Intuition.<br>
 <a href="${lienPerso('carnet', ab.email)}" style="color:#cfe3e4">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#cfe3e4">Changer de rythme ou me désinscrire</a></p>
 </div></div>`;
-  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Le Scarabée t’apporte un clin d’œil', html });
+  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Le Scarabée t’apporte un clin d’œil', html, fond: '#0c2c3a' });
   if (!r.ok) { await redis.del(cleSigne(jeton)); return false; }
   await redis.lpush(cleCarnet(ab.email), jeton);
   await redis.incr('synchro_envois:' + s.id);

@@ -130,6 +130,7 @@ module.exports = async function handler(req, res) {
       to: email,
       subject: dailySubject(biaisEntry, techEntry),
       html: dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferencesUrl, firstName }),
+      fond: '#fbf6ec',
     });
     if (result.ok) sent++; else { failed++; await releaseDailyRecipient(today, email); }
   }
