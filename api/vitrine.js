@@ -341,4 +341,4 @@ async function vitrine(cheminWP, { essai = false } = {}) {
   return rendre(page, source, essai);
 }
 
-module.exports = { vitrine, lirePage, rendre };
+module.exports = { vitrine, lirePage, rendre, enLigne };

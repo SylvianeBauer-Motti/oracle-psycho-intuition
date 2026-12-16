@@ -13,7 +13,7 @@ import fichesSitemap from '../api/fiches-sitemap.js';
 import enPage from '../api/en-page.js';
 import synchro from '../api/synchro.js';
 import vitrineMod from '../api/vitrine.js';
-import accueilPropose from '../api/accueil-propose.js';
+import accueilModele from '../api/accueil-modele.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
@@ -119,9 +119,13 @@ export default {
     if (principal && !handler && /^\/(intention|tci)/i.test(url.pathname)) return fetch(request);
     // Essai « WordPress en coulisses » : la page d’accueil WordPress, lue en direct et présentée
     // avec le design de Psycho-Intuition (api/vitrine.js). Le site en ligne n’est pas modifié.
-    // Deuxième essai : la page d’accueil « carte blanche » (api/accueil-propose.js).
+    // Deuxième essai : la nouvelle page d’accueil, modifiable dans la page WordPress
+    // « Accueil (nouvelle version) » (api/accueil-modele.js). /blocs : les blocs à coller dans WordPress.
+    if (principal && short === 'essai-accueil-2/blocs') {
+      return new Response(accueilModele.pageBlocs(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+    }
     if (principal && short === 'essai-accueil-2') {
-      return new Response(accueilPropose.page(), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-robots-tag': 'noindex' } });
+      return new Response(await accueilModele.accueil({ essai: true }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
     }
     if (principal && short === 'essai-accueil') {
       const html = await vitrineMod.vitrine('/', { essai: true });
