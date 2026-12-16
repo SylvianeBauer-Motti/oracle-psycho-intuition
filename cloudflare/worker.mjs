@@ -72,7 +72,7 @@ if(Object.keys(d).length){u.hash='migrer='+encodeURIComponent(JSON.stringify(d))
 </script>`;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const handler = routes.get(url.pathname.replace(/\/$/, ''));
     // Identifiant du déploiement en cours : la page le compare pour proposer de rafraîchir.
@@ -123,9 +123,24 @@ export default {
     // « Accueil (nouvelle version) » (api/accueil-modele.js). Route exacte « / » sans paramètres :
     // avec paramètres (?s=…, ?p=…, aperçus), WordPress répond comme avant. En cas d’échec, WordPress aussi.
     if (principal && url.pathname === '/' && !url.search && (request.method === 'GET' || request.method === 'HEAD')) {
-      try {
+      // Copie gardée en mémoire Cloudflare : servie aussitôt ; au-delà d’une minute, on la sert
+      // quand même et on la refait en arrière-plan (personne n’attend WordPress).
+      const entetes = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' };
+      const cle = new Request('https://psycho-intuition.fr/__accueil-cache');
+      const cache = caches.default;
+      const fabriquer = async () => {
         const html = await accueilModele.accueil({ essai: false });
-        return new Response(request.method === 'HEAD' ? null : html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate' } });
+        await cache.put(cle, new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=86400', 'x-fabrique': String(Date.now()) } }));
+        return html;
+      };
+      try {
+        const copie = await cache.match(cle);
+        let html;
+        if (copie) {
+          html = await copie.text();
+          if (Date.now() - Number(copie.headers.get('x-fabrique') || 0) > 60000) ctx.waitUntil(fabriquer().catch(() => {}));
+        } else html = await fabriquer();
+        return new Response(request.method === 'HEAD' ? null : html, { headers: entetes });
       } catch (err) {
         return fetch(request);
       }
