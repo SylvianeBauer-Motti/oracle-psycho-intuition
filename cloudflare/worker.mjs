@@ -130,6 +130,8 @@ export default {
         return fetch(request);
       }
     }
+    // « / » sur le site principal avec paramètres ou en POST : WordPress, comme avant.
+    if (principal && url.pathname === '/') return fetch(request);
     // Deuxième essai : la nouvelle page d’accueil, modifiable dans la page WordPress
     // « Accueil (nouvelle version) » (api/accueil-modele.js). /blocs : les blocs à coller dans WordPress.
     if (principal && short === 'essai-accueil-2/blocs') {
