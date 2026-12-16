@@ -41,6 +41,11 @@
     { "pattern": "psycho-intuition.fr/techniques/*", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/techniques", "zone_name": "psycho-intuition.fr" },
     { "pattern": "www.psycho-intuition.fr/techniques/*", "zone_name": "psycho-intuition.fr" },
+    // Le générateur de synchronicités (api/synchro.js).
+    { "pattern": "psycho-intuition.fr/synchronicites", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "psycho-intuition.fr/synchronicites/*", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/synchronicites", "zone_name": "psycho-intuition.fr" },
+    { "pattern": "www.psycho-intuition.fr/synchronicites/*", "zone_name": "psycho-intuition.fr" },
     // Page de test en anglais pour la formation (api/en-page.js).
     { "pattern": "psycho-intuition.fr/en", "zone_name": "psycho-intuition.fr" },
     { "pattern": "psycho-intuition.fr/en/*", "zone_name": "psycho-intuition.fr" },

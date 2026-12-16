@@ -11,6 +11,7 @@ import biaisPages from '../api/biais-pages.js';
 import techniquesPages from '../api/techniques-pages.js';
 import fichesSitemap from '../api/fiches-sitemap.js';
 import enPage from '../api/en-page.js';
+import synchro from '../api/synchro.js';
 import sendDailyOracle from '../api/send-daily-oracle.js';
 import qrng from '../api/qrng.js';
 import atelierAdmin from '../api/atelier-admin.js';
@@ -117,7 +118,7 @@ export default {
     const atelier = short === 'api/qrng' || short === 'atelier-admin/api' || short === 'intention-admin/api' || short === 'intention-journal' || short === 'intention-stats';
     // Sur psycho-intuition.fr, seules /tiktok et /insta arrivent ici : tout autre chemin
     // renvoie vers la page de liens plutôt que vers une page de l'Oracle.
-    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !atelier && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && short !== 'fiches-sitemap.xml' && short !== 'en' && !short.startsWith('en/') && !go.COURTES[short]) {
+    if (url.hostname !== 'oracle.psycho-intuition.fr' && url.hostname.endsWith('psycho-intuition.fr') && !atelier && !go.SOURCES[short] && !short.startsWith('go/') && short !== 'visites' && short !== 'biais' && !short.startsWith('biais/') && short !== 'techniques' && !short.startsWith('techniques/') && short !== 'fiches-sitemap.xml' && short !== 'en' && !short.startsWith('en/') && short !== 'synchronicites' && !short.startsWith('synchronicites/') && !go.COURTES[short]) {
       return Response.redirect('https://oracle.psycho-intuition.fr/liens', 302);
     }
     // Pages vitrines des biais cognitifs : /biais/ et /biais/<nom-du-biais>.
@@ -127,6 +128,11 @@ export default {
       return go.short({ method: request.method, ua: request.headers.get('user-agent') || '', court: short, nc }, adaptResponse());
     }
     if (short === 'fiches-sitemap.xml') return fichesSitemap({ method: request.method }, adaptResponse());
+    // Le générateur de synchronicités (api/synchro.js).
+    if (principal && (short === 'synchronicites' || short.startsWith('synchronicites/'))) {
+      const chemin = url.pathname.replace(/^\/synchronicites\/?/i, '').replace(/\/$/, '');
+      return synchro({ method: request.method, chemin, query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined }, adaptResponse());
+    }
     // Page de test en anglais pour la formation, et sa liste d'attente (api/en-page.js).
     if (principal && (short === 'en' || short.startsWith('en/'))) {
       return enPage({ method: request.method, action: short.slice(2), query: parse(url.search.slice(1)), body: request.method === 'POST' ? await parseBody(request) : undefined, ua: request.headers.get('user-agent') || '', nc }, adaptResponse());
@@ -179,6 +185,7 @@ export default {
         query: { scheduled: '1' },
       }, response);
       console.log('[tâche planifiée] oracle quotidien', result.status, await result.text());
+      try { console.log('[tâche planifiée] synchronicités', JSON.stringify(await synchro.tic())); } catch (err) { console.log('[tâche planifiée] synchronicités : erreur', err.message); }
     })());
   },
 };

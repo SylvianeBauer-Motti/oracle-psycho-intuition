@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const atelier = require('./_atelier.js');
 const stats = require('./atelier-stats.js');
+const synchro = require('./synchro.js');
 
 function egal(a, b) {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
@@ -24,6 +25,7 @@ module.exports = async function handler(req, res) {
   }
   const b = req.body || {};
   // Statistiques anonymes des séances (voir api/atelier-stats.js)
+  if (b.action === 'synchro') return res.status(200).json({ synchro: await synchro.statistiques() });
   if (b.action === 'stats') {
     const jours = [0, 7, 30, 90, 365].includes(Number(b.jours)) ? Number(b.jours) : 0;
     return res.status(200).json({ stats: stats.agreger(await stats.lire(), { jours, sansPerso: !!b.sansPerso }) });

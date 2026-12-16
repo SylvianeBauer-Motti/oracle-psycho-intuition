@@ -82,6 +82,12 @@
       <p class="doux" style="font-size:12.5px;margin-top:12px">Séances terminées seulement, enregistrées sans nom ni code. Une « personne » est un appareil (navigateur) : la même personne sur son téléphone et son ordinateur compte deux fois. Repères du hasard : 50 % des bits vers la cible, environ 2,5 % des essais au-delà du seuil (z ≥ 1,96) et 2,5 % en psi-missing (z ≤ −1,96). Le z global réunit tous les bits : au-delà de ±1,96, l’écart est rare pour le hasard seul.</p>
     </section>
 
+    <section class="stats">
+      <h2>Générateur de synchronicités</h2>
+      <p class="doux">psycho-intuition.fr/synchronicites · totaux sans adresses</p>
+      <div id="synchro"><p class="doux">Chargement…</p></div>
+    </section>
+
     <section>
       <h2>Qui peut utiliser le générateur quantique ?</h2>
       <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="reserve" style="width:auto"> Le réserver à mes codes personnels</label>
@@ -191,12 +197,30 @@
         s.mois.map((m) => `<tr><td>${m.nom.split('-').reverse().join('/')}</td><td class="n">${nf(m.personnes)}</td><td class="n">${nf(m.seances)}</td><td class="n">${nf(m.essais)}</td><td class="n">${zc(m.zGlobal)}</td><td class="n">${nf(m.audela)}</td><td class="n">${nf(m.missing)}</td></tr>`).join('') + '</table></div>' : '');
     } catch (err) { $('stats').innerHTML = `<p class="erreur">${esc(err.message)}</p>`; }
   }
+  const FAMILLES = { texte: 'Textes', poeme: 'Poèmes', art: 'Art', histoire: 'Histoires vraies', vivant: 'Le vivant', livre: 'Livre au hasard', ecran: 'Cinéma', musique: 'Musique', question: 'Questions' };
+  const RYTHMES = { jour: 'environ 1 par jour', semaine: '2 à 3 par semaine', quinzaine: '1 tous les 15 jours' };
+  async function chargerSynchro() {
+    try {
+      const { synchro: s } = await appel({ action: 'synchro' });
+      const taux = (a, e) => e ? nf(100 * a / e, 1) + ' %' : '—';
+      $('synchro').innerHTML = `<div class="chiffres">
+        <div class="chiffre"><b>${nf(s.abonnes)}</b><span>abonné·es actifs</span></div>
+        <div class="chiffre"><b>${nf(s.envois)}</b><span>signes envoyés</span></div>
+        <div class="chiffre"><b>${nf(s.aimes)}</b><span>« ça m’a parlé » (${taux(s.aimes, s.envois)})</span></div>
+        <div class="chiffre"><b>${s.delaiMedianHeures == null ? '—' : s.delaiMedianHeures < 24 ? nf(s.delaiMedianHeures) + ' h' : nf(s.delaiMedianHeures / 24, 1) + ' j'}</b><span>délai médian avant « ça m’a parlé »</span></div>
+        <div class="chiffre"><b>${nf(s.vivier)}</b><span>signes dans le vivier</span></div>
+      </div>
+      <p class="doux">${Object.entries(s.parRythme).map(([k, n]) => `${nf(n)} au rythme « ${RYTHMES[k] || k} »`).join(' · ') || 'Aucun abonnement actif pour l’instant.'}</p>
+      <h3>Par famille</h3><div class="defile"><table><tr><th></th><th class="n">Signes</th><th class="n">Envois</th><th class="n">Ça m’a parlé</th><th class="n">Taux</th></tr>${Object.entries(s.familles).map(([f, x]) => `<tr><td>${FAMILLES[f] || f}</td><td class="n">${nf(x.signes)}</td><td class="n">${nf(x.envois)}</td><td class="n">${nf(x.aimes)}</td><td class="n">${taux(x.aimes, x.envois)}</td></tr>`).join('')}</table></div>
+      ${s.meilleurs.length ? `<h3>Les signes qui parlent le plus</h3><div class="defile"><table><tr><th></th><th class="n">Envois</th><th class="n">Ça m’a parlé</th><th class="n">Taux</th></tr>${s.meilleurs.map((x) => `<tr><td>${esc(x.titre)} <small>(${FAMILLES[x.famille] || x.famille})</small></td><td class="n">${nf(x.envois)}</td><td class="n">${nf(x.aimes)}</td><td class="n">${taux(x.aimes, x.envois)}</td></tr>`).join('')}</table></div>` : ''}`;
+    } catch (err) { $('synchro').innerHTML = `<p class="erreur">${esc(err.message)}</p>`; }
+  }
   $('stats-periode').addEventListener('change', chargerStats);
   $('stats-sans-moi').addEventListener('change', chargerStats);
 
   async function entrer() {
     mdp = $('mdp').value || mdp; $('erreur-connexion').textContent = '';
-    try { afficher(await appel({ action: 'lister' })); try { sessionStorage.setItem('atelier_admin', mdp); } catch {} chargerStats(); }
+    try { afficher(await appel({ action: 'lister' })); try { sessionStorage.setItem('atelier_admin', mdp); } catch {} chargerStats(); chargerSynchro(); }
     catch (e) { $('erreur-connexion').textContent = e.message; try { sessionStorage.removeItem('atelier_admin'); } catch {} }
   }
   $('entrer').addEventListener('click', entrer);

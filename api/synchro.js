@@ -1,0 +1,336 @@
+// Le générateur de synchronicités : psycho-intuition.fr/synchronicites
+//   GET  /synchronicites                    → présentation et inscription
+//   POST /synchronicites/inscription        → { email, prenom, frequence } : e-mail de confirmation
+//   GET  /synchronicites/confirmer?e=&t=     → inscription confirmée, premier signe dans les heures qui suivent
+//   GET  /synchronicites/signe/<jeton>      → la page d'un signe reçu (image d'abord, puis le texte)
+//   POST /synchronicites/aime               → { jeton, aime, note } : « ça m'a parlé », à tout moment
+//   GET  /synchronicites/carnet?e=&t=        → tous les signes reçus, ceux qui ont parlé
+//   GET|POST /synchronicites/reglages?e=&t=  → changer de rythme, ou se désinscrire
+//   tic()                                   → appelé chaque heure par la tâche planifiée : envoie les signes dus
+// Les moments d'envoi sont tirés au hasard (entre 9 h et 21 h, heure de Paris), selon le rythme choisi.
+// Données gardées : adresse, prénom facultatif, rythme, signes reçus et ceux qui ont parlé.
+const crypto = require('crypto');
+const { Redis } = require('@upstash/redis');
+const { sendEmail, escapeHtml: esc } = require('./_email');
+const { unsubscribeToken, verifyUnsubscribeToken, normalizeEmail } = require('./_db');
+const VIVIER = require('./_synchro.js');
+// Images téléchargées depuis Wikimedia Commons (assets/synchro/<id>.jpg) et leur crédit : { id: "Auteur, licence" }
+const IMG = require('./_synchro_images.json');
+
+const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
+const SITE = 'https://psycho-intuition.fr';
+const BASE = SITE + '/synchronicites';
+const IMAGES = 'https://oracle.psycho-intuition.fr/assets/synchro/';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const JOUR = 86400000;
+// Rythmes : durée moyenne entre deux signes. L'intervalle suit une loi exponentielle (on ne sait
+// jamais quand le prochain arrive), bornée pour éviter deux signes trop rapprochés ou un trop long silence.
+const RYTHMES = {
+  jour: { nom: 'Environ un signe par jour', moyenne: 1 * JOUR, min: .3 * JOUR, max: 2.5 * JOUR },
+  semaine: { nom: 'Deux à trois signes par semaine', moyenne: 2.6 * JOUR, min: .8 * JOUR, max: 6 * JOUR },
+  quinzaine: { nom: 'Un signe tous les quinze jours environ', moyenne: 13 * JOUR, min: 5 * JOUR, max: 24 * JOUR },
+};
+const PLAFOND_JOUR = 150;   // garde-fou : l'offre gratuite de Brevo est partagée avec l'oracle du jour
+const PAR_TIC = 40;
+const cleAb = (e) => 'synchro_ab:' + e;
+const cleSigne = (j) => 'synchro_signe:' + j;
+const cleCarnet = (e) => 'synchro_carnet:' + e;
+const jetonPerso = (e) => unsubscribeToken('synchro:' + normalizeEmail(e));
+const lienPerso = (chemin, e) => `${BASE}/${chemin}?e=${encodeURIComponent(e)}&t=${jetonPerso(e)}`;
+const verifier = (q) => { const e = normalizeEmail(q && q.e); return e && verifyUnsubscribeToken('synchro:' + e, q.t) ? e : null; };
+const parId = new Map(VIVIER.map((s) => [s.id, s]));
+
+// ---------- Heure de Paris et prochain envoi ----------
+function heureParis(ms) {
+  const p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ms));
+  return Number(p.find((x) => x.type === 'hour').value);
+}
+const hasard = () => crypto.randomInt(0, 1e9) / 1e9;
+function prochainEnvoi(rythme, depuis = Date.now()) {
+  const r = RYTHMES[rythme] || RYTHMES.semaine;
+  let delai = -Math.log(1 - hasard()) * r.moyenne;
+  delai = Math.min(r.max, Math.max(r.min, delai));
+  return dansLaJournee(depuis + delai);
+}
+// Seulement entre 9 h et 21 h (heure de Paris) : un moment tombé la nuit est remplacé par un
+// moment tiré au hasard dans la journée suivante, pour ne pas tout regrouper à 9 h.
+function dansLaJournee(t) {
+  const h = heureParis(t);
+  if (h >= 9 && h < 21) return t;
+  t -= t % 3600000;
+  for (let i = 0; i < 30 && heureParis(t) !== 9; i++) t += 3600000;
+  return t + crypto.randomInt(0, 12 * 60) * 60000;
+}
+
+// ---------- Choix d'un signe ----------
+const pioche = (l) => l[crypto.randomInt(0, l.length)];
+const ORDINAUX = ['premier', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'septième'];
+function consignesLivre() {
+  const n = pioche(ORDINAUX);
+  return {
+    livre: pioche([
+      `Prends le ${n} livre en partant de la gauche, sur l’étagère la plus proche.`,
+      `Prends le ${n} livre en partant de la droite, sur l’étagère la plus proche.`,
+      'Prends le livre le plus proche de toi, quel qu’il soit.',
+      'Prends un livre que tu n’as pas ouvert depuis longtemps.',
+      'Prends le livre posé le plus haut chez toi.',
+      'Sans réfléchir, prends le livre dont la tranche attire ton regard en premier.',
+      `Prends le ${n} livre de la pile la plus proche, en partant du haut.`,
+      'Prends un livre que quelqu’un t’a offert ou prêté.',
+    ]),
+    partie: pioche(['vers le début', 'vers le milieu', 'vers les deux tiers', 'parmi les dernières pages', `à la page ${crypto.randomInt(7, 180)}`, 'là où il s’ouvre de lui-même']),
+    phrase: pioche(['la première phrase que ton regard rencontre', `la ${pioche(['troisième', 'cinquième', 'septième', 'dixième'])} ligne de la page de gauche`, 'le dernier paragraphe de la page de droite', 'la phrase la plus courte de la double page', 'la première phrase du premier paragraphe complet']),
+  };
+}
+function choisir(ab) {
+  const recus = new Set(ab.envoyes || []);
+  let candidats = VIVIER.filter((s) => !s.off && !recus.has(s.id));
+  if (!candidats.length) { ab.envoyes = []; candidats = VIVIER.filter((s) => !s.off); }
+  // un peu de variété : pas deux fois de suite la même famille
+  const autres = candidats.filter((s) => s.famille !== ab.derniereFamille);
+  return pioche(autres.length ? autres : candidats);
+}
+const remplir = (texte, p) => texte.replace(/\{(\w+)\}/g, (_, k) => (p && p[k]) || '');
+
+// ---------- Envoi ----------
+async function envoyerSigne(ab) {
+  const s = choisir(ab), jeton = crypto.randomBytes(12).toString('hex');
+  const params = s.variable === 'livre' ? consignesLivre() : null;
+  await redis.set(cleSigne(jeton), { email: ab.email, id: s.id, envoye: Date.now(), params, aime: null, note: '' });
+  const lien = `${BASE}/signe/${jeton}`;
+  const html = `<div style="background:#0d1220;padding:28px 12px;font-family:Georgia,'Times New Roman',serif">
+<div style="max-width:520px;margin:0 auto;background:#f6f3ec;border-radius:18px;overflow:hidden;text-align:center">
+${IMG[s.id] ? `<a href="${lien}"><img src="${IMAGES}${s.id}.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto"></a>` : ''}
+<div style="padding:24px 22px 26px">
+<div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8a7f6a">Un signe pour toi${ab.prenom ? ', ' + esc(ab.prenom) : ''}</div>
+<div style="font-size:26px;color:#2b2140;margin:8px 0 18px">${esc(s.titre)}</div>
+<a href="${lien}" style="display:inline-block;background:#2b2140;color:#f6e7b8;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:13px 26px;border-radius:999px">Découvrir ce signe</a>
+</div></div>
+<p style="max-width:520px;margin:16px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8892a8;text-align:center;line-height:1.6">
+Tu reçois ces signes parce que tu t’es inscrit·e au générateur de synchronicités de Psycho-Intuition.<br>
+<a href="${lienPerso('carnet', ab.email)}" style="color:#8892a8">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#8892a8">Changer de rythme ou me désinscrire</a></p></div>`;
+  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Un signe est arrivé', html });
+  if (!r.ok) { await redis.del(cleSigne(jeton)); return false; }
+  await redis.lpush(cleCarnet(ab.email), jeton);
+  await redis.incr('synchro_envois:' + s.id);
+  ab.envoyes = [...(ab.envoyes || []), s.id]; ab.derniereFamille = s.famille; ab.nbEnvois = (ab.nbEnvois || 0) + 1; ab.dernier = Date.now();
+  return true;
+}
+
+// Appelé chaque heure : envoie les signes arrivés à échéance (dans la limite du plafond quotidien).
+async function tic(maintenant = Date.now()) {
+  const h = heureParis(maintenant);
+  if (h < 9 || h >= 21) return { envoyes: 0, raison: 'nuit' };
+  const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date(maintenant));
+  const emails = await redis.smembers('synchro_actifs');
+  let envoyes = 0;
+  for (const email of emails) {
+    if (envoyes >= PAR_TIC) break;
+    const ab = await redis.get(cleAb(email));
+    if (!ab || ab.statut !== 'actif') { await redis.srem('synchro_actifs', email); continue; }
+    if (ab.prochain > maintenant) continue;
+    const deja = Number(await redis.get('synchro_jour:' + jour)) || 0;
+    if (deja >= PLAFOND_JOUR) { ab.prochain = maintenant + crypto.randomInt(3, 9) * 3600000; await redis.set(cleAb(email), ab); continue; }
+    if (await envoyerSigne(ab)) {
+      envoyes++;
+      await redis.incr('synchro_jour:' + jour); await redis.expire('synchro_jour:' + jour, 3 * 86400);
+      ab.prochain = prochainEnvoi(ab.rythme, maintenant);
+    } else ab.prochain = maintenant + 3 * 3600000; // envoi raté : nouvel essai plus tard
+    await redis.set(cleAb(email), ab);
+  }
+  return { envoyes };
+}
+
+// ---------- Pages ----------
+function gabarit(titre, corps, { description = '', index = false } = {}) {
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(titre)}</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="robots" content="${index ? 'index, follow' : 'noindex'}">
+${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}">` : ''}
+<link rel="apple-touch-icon" href="https://oracle.psycho-intuition.fr/assets/icon-180.png"><meta name="theme-color" content="#120f24">
+<style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#efe9f7;min-height:100vh;line-height:1.6;
+background:radial-gradient(ellipse at 50% -10%,rgba(232,201,119,.14),transparent 55%),radial-gradient(ellipse at 100% 60%,rgba(150,120,220,.14),transparent 55%),#120f24}
+main{max-width:640px;margin:0 auto;padding:40px 16px 48px}a{color:#e8c977}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#e8c977;font-weight:700;margin:0 0 10px;text-align:center}
+h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 18px;text-align:center}
+.carte{background:#f6f3ec;color:#2b2140;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.carte img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#1b1730}
+.carte .corps{padding:22px 22px 24px}.regard{font-style:italic;color:#6b5f80;text-align:center;margin:0 0 16px}
+.texte p{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;margin:0 0 14px}
+.source{font-size:13px;color:#8a7f6a;margin:0 0 18px}.ouverture{font-size:16px;line-height:1.6;margin:0 0 14px}
+.question{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#5b3f8a;border-left:3px solid #e8c977;padding-left:14px;margin:0}
+.credit{font-size:11px;color:#9a90a8;padding:6px 12px;text-align:right}
+button,.bouton{display:inline-block;border:0;border-radius:999px;padding:13px 26px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;background:#2b2140;color:#f6e7b8}
+.centre{text-align:center}.cache{display:none}
+.parle{margin-top:22px;padding-top:18px;border-top:1px solid #e3dccb;text-align:center}
+.parle button{background:#fff;color:#5b3f8a;border:1.5px solid #c9b6e8}.parle button.on{background:#5b3f8a;color:#fff;border-color:#5b3f8a}
+.parle textarea{width:100%;margin-top:12px;border:1px solid #d9d0bc;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;min-height:80px;color:#2b2140}
+.petit{font-size:13px;color:#8a7f6a}.clair{color:#c9c0da}
+form .champ{width:100%;min-height:48px;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:rgba(255,255,255,.07);color:#efe9f7;margin:6px 0 12px}
+form label{font-weight:600;font-size:14px}.choix label{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:500}.choix input{width:18px;height:18px}
+.bloc{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;margin:18px 0}
+.liste a{display:flex;gap:12px;align-items:center;padding:10px;border-radius:12px;text-decoration:none;color:#efe9f7;border:1px solid rgba(255,255,255,.08);margin:0 0 8px;background:rgba(255,255,255,.04)}
+.liste img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:#1b1730}.liste small{display:block;color:#a99fbd}
+footer{margin-top:36px;text-align:center;color:#8a82a0;font-size:13px}.sig{font-family:'Cormorant Garamond',serif;color:#c9a24b;letter-spacing:.08em;font-size:18px}</style></head>
+<body><main>${corps}<footer><div class="sig">· Psycho-Intuition ·</div><a href="${SITE}/">psycho-intuition.fr</a></footer></main></body></html>`;
+}
+
+function pageAccueil(message = '') {
+  const options = Object.entries(RYTHMES).map(([k, r], i) => `<label><input type="radio" name="frequence" value="${k}"${i === 1 ? ' checked' : ''}> ${r.nom}</label>`).join('');
+  return gabarit('Le générateur de synchronicités | Psycho-Intuition', `<p class="kicker">Psycho-Intuition</p>
+<h1>Le générateur de synchronicités</h1>
+<p class="clair">À un moment que tu ne connais pas d’avance, un signe arrive dans ta boîte mail : un fragment de poème, une pensée d’un philosophe, une œuvre d’art à regarder, une histoire vraie de courage, une invitation à sortir dans la nature, un livre à ouvrir au hasard…</p>
+<p class="clair">Le psychiatre Carl Gustav Jung appelait <i>synchronicités</i> ces coïncidences qui prennent du sens pour celui qui les vit. Personne ne sait si ce sens vient du monde ou de notre regard. Ce générateur ne prétend pas trancher : il t’offre, au hasard d’un moment, une occasion de prêter attention.</p>
+<div class="bloc"><b>Quand un signe te parle</b><p class="clair" style="margin:6px 0 0">Le jour même, ou trois semaines plus tard, tu peux revenir le marquer d’un « ✦ Ça m’a parlé », et noter en une phrase ce qui s’est passé. Ton carnet garde la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
+${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
+<label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
+<label for="prenom">Ton prénom (facultatif)</label><input class="champ" type="text" id="prenom" name="prenom" maxlength="40" autocomplete="given-name">
+<div class="choix"><b style="font-size:14px">À quel rythme ?</b>${options}</div>
+<p class="petit clair" style="margin:10px 0 14px">Les signes arrivent entre 9 h et 21 h, à des moments tirés au hasard. Tu recevras d’abord un e-mail pour confirmer ton inscription. Tu peux changer de rythme ou te désinscrire à tout moment, en un clic.</p>
+<div class="centre"><button type="submit">Recevoir des signes</button></div></form>`}`,
+  { description: 'À des moments imprévisibles, recevez un signe : poème, pensée, œuvre d’art, histoire vraie, invitation dans la nature. Un générateur de synchronicités, gratuit.', index: !message });
+}
+
+async function pageSigne(jeton) {
+  const rec = /^[a-f0-9]{24}$/.test(jeton) ? await redis.get(cleSigne(jeton)) : null;
+  const s = rec && parId.get(rec.id);
+  if (!s) return gabarit('Signe introuvable | Psycho-Intuition', `<h1>Ce signe n’existe plus</h1><p class="centre"><a href="${BASE}">Le générateur de synchronicités</a></p>`);
+  const date = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.envoye));
+  const texte = s.texte.map((p) => `<p>${esc(remplir(p, rec.params))}</p>`).join('');
+  return gabarit(s.titre + ' | Un signe pour toi', `<p class="kicker">Un signe pour toi · ${esc(date)}</p>
+<h1>${esc(s.titre)}</h1>
+<div class="carte">${IMG[s.id] ? `<img src="${IMAGES}${s.id}.jpg" alt=""><div class="credit">${esc(IMG[s.id])}</div>` : ''}
+<div class="corps"><p class="regard">${esc(s.regard || 'Prends un instant pour accueillir ce signe avant de le découvrir.')}</p>
+<div class="centre" id="ouvrir"><button type="button" onclick="document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')">Découvrir</button></div>
+<div id="revele" class="cache"><div class="texte">${texte}</div>
+${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
+<p class="ouverture">${esc(s.ouverture)}</p><p class="question">${esc(s.question)}</p>
+<div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce signe m’a parlé' : '✦ Ça m’a parlé'}</button>
+<p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Aujourd’hui ou dans quelques semaines : reviens ici le jour où ce signe te parle.'}</p>
+<textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
+<p class="petit" id="note-info"></p></div></div></div></div>
+<p class="centre" style="margin-top:18px"><a href="${lienPerso('carnet', rec.email)}">Mon carnet de signes</a></p>
+<script>(function(){var aime=${rec.aime ? 'true' : 'false'},b=document.getElementById('aime'),n=document.getElementById('note'),t;
+function envoyer(){return fetch('${BASE}/aime',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jeton:'${jeton}',aime:aime,note:n.value})}).then(function(r){return r.json()})}
+b.onclick=function(){aime=!aime;b.classList.toggle('on',aime);b.textContent=aime?'✦ Ce signe m’a parlé':'✦ Ça m’a parlé';envoyer().then(function(j){document.getElementById('aime-info').textContent=aime?'Noté aujourd’hui. Merci.':'Retiré.'})};
+n.oninput=function(){clearTimeout(t);t=setTimeout(function(){envoyer().then(function(){document.getElementById('note-info').textContent='Enregistré.'})},900)};
+if(location.hash==='#ouvert'){document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')}})();</script>`);
+}
+
+async function pageCarnet(email) {
+  const jetons = await redis.lrange(cleCarnet(email), 0, 499);
+  const recs = jetons.length ? await redis.mget(...jetons.map(cleSigne)) : [];
+  const fmt = (ms) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(ms));
+  const delai = (a, b) => { const j = Math.round((b - a) / JOUR); return j <= 0 ? 'le jour même' : j === 1 ? 'le lendemain' : `${j} jours après`; };
+  const lignes = jetons.map((j, i) => [j, recs[i]]).filter(([, r]) => r && parId.get(r.id));
+  const aimes = lignes.filter(([, r]) => r.aime);
+  return gabarit('Mon carnet de signes | Psycho-Intuition', `<p class="kicker">Le générateur de synchronicités</p><h1>Mon carnet de signes</h1>
+<p class="clair centre">${lignes.length} signe${lignes.length > 1 ? 's' : ''} reçu${lignes.length > 1 ? 's' : ''}${lignes.length ? ` · ${aimes.length} ${aimes.length > 1 ? 'ont' : 'a'} parlé` : ''}</p>
+<div class="liste">${lignes.map(([j, r]) => { const s = parId.get(r.id); return `<a href="${BASE}/signe/${j}#ouvert">${IMG[s.id] ? `<img src="${IMAGES}${s.id}.jpg" alt="" loading="lazy">` : '<img alt="">'}<span><b>${r.aime ? '✦ ' : ''}${esc(s.titre)}</b><small>Reçu le ${fmt(r.envoye)}${r.aime ? ` · a parlé ${delai(r.envoye, r.aime)}` : ''}${r.note ? ` · « ${esc(r.note.slice(0, 80))}${r.note.length > 80 ? '…' : ''} »` : ''}</small></span></a>`; }).join('') || '<p class="clair centre">Ton premier signe arrivera bientôt.</p>'}</div>
+<p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>`);
+}
+
+function pageReglages(email, ab, message = '') {
+  const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${ab.rythme === k ? ' checked' : ''}> ${r.nom}</label>`).join('');
+  return gabarit('Mes réglages | Psycho-Intuition', `<p class="kicker">Le générateur de synchronicités</p><h1>Mes réglages</h1>
+${message ? `<div class="bloc centre">${message}</div>` : ''}
+${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><b style="font-size:14px">Rythme des signes</b>${options}</div>
+<div class="centre" style="margin-top:12px"><button type="submit" name="action" value="rythme">Enregistrer</button></div></form>
+<form method="post" class="bloc centre"><p class="clair" style="margin:0 0 12px">Ne plus recevoir de signes. Ton carnet sera effacé.</p><button type="submit" name="action" value="desinscrire" style="background:transparent;border:1px solid rgba(255,255,255,.3);color:#efe9f7">Me désinscrire</button></form>
+<p class="centre"><a href="${lienPerso('carnet', email)}">Mon carnet de signes</a></p>` : `<p class="centre"><a href="${BASE}">Se réinscrire</a></p>`}`);
+}
+
+// ---------- Actions ----------
+async function inscrire(b) {
+  const email = normalizeEmail(b.email);
+  if (!EMAIL_RE.test(email) || email.length > 200) return pageAccueil('Cette adresse e-mail ne semble pas valide. <a href="' + BASE + '">Réessayer</a>');
+  const rythme = RYTHMES[b.frequence] ? b.frequence : 'semaine';
+  const prenom = String(b.prenom || '').replace(/[<>]/g, '').trim().slice(0, 40);
+  const ab = (await redis.get(cleAb(email))) || { email, cree: Date.now(), statut: 'attente', envoyes: [] };
+  ab.rythme = rythme; if (prenom) ab.prenom = prenom;
+  if (ab.statut === 'actif') { await redis.set(cleAb(email), ab); return pageAccueil('Tu es déjà inscrit·e : ton rythme est mis à jour. Le prochain signe arrivera quand il voudra.'); }
+  ab.statut = 'attente'; await redis.set(cleAb(email), ab);
+  await sendEmail({ to: email, senderName: 'Psycho-Intuition', subject: 'Confirme ton inscription au générateur de synchronicités',
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:520px"><p>Bonjour${prenom ? ' ' + esc(prenom) : ''},</p>
+<p>Pour recevoir les signes du générateur de synchronicités, confirme ton inscription :</p>
+<p><a href="${lienPerso('confirmer', email)}" style="display:inline-block;background:#2b2140;color:#f6e7b8;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Je confirme</a></p>
+<p style="font-size:13px;color:#777">Si tu n’es pas à l’origine de cette demande, ignore simplement cet e-mail : rien ne te sera envoyé.</p></div>` });
+  return pageAccueil('Presque fini : un e-mail de confirmation vient de partir. Clique sur le lien qu’il contient (pense à regarder dans les indésirables).');
+}
+
+async function confirmer(email) {
+  const ab = await redis.get(cleAb(email));
+  if (!ab) return pageAccueil('Cette inscription n’existe plus. <a href="' + BASE + '">S’inscrire</a>');
+  if (ab.statut !== 'actif') {
+    ab.statut = 'actif'; ab.confirme = Date.now();
+    // premier signe dans les heures qui suivent, à un moment imprévisible
+    ab.prochain = dansLaJournee(Date.now() + crypto.randomInt(60, 6 * 60) * 60000); await redis.set(cleAb(email), ab); await redis.sadd('synchro_actifs', email);
+  }
+  return pageAccueil(`C’est confirmé${ab.prenom ? ', ' + esc(ab.prenom) : ''}. Ton premier signe arrivera dans les heures qui viennent, à un moment que tu ne connais pas. <br><br><a href="${lienPerso('carnet', email)}">Mon carnet de signes</a>`);
+}
+
+async function aimer(b) {
+  const jeton = String(b.jeton || '');
+  if (!/^[a-f0-9]{24}$/.test(jeton)) return { status: 400, json: { error: 'jeton' } };
+  const rec = await redis.get(cleSigne(jeton));
+  if (!rec) return { status: 404, json: { error: 'introuvable' } };
+  const avant = !!rec.aime, maintenant = b.aime === true;
+  if (maintenant && !avant) { rec.aime = Date.now(); await redis.incr('synchro_aimes:' + rec.id); await redis.lpush('synchro_delais', JSON.stringify({ id: rec.id, j: Math.round((rec.aime - rec.envoye) / 3600000) })); await redis.ltrim('synchro_delais', 0, 4999); }
+  if (!maintenant && avant) { rec.aime = null; await redis.decr('synchro_aimes:' + rec.id); }
+  if (typeof b.note === 'string') rec.note = b.note.slice(0, 600);
+  await redis.set(cleSigne(jeton), rec);
+  return { status: 200, json: { ok: true } };
+}
+
+async function desinscrire(email) {
+  const jetons = await redis.lrange(cleCarnet(email), 0, 999);
+  for (const j of jetons) await redis.del(cleSigne(j));
+  await redis.del(cleCarnet(email)); await redis.del(cleAb(email)); await redis.srem('synchro_actifs', email);
+}
+
+// Statistiques pour la page d'administration (totaux, sans adresses).
+async function statistiques() {
+  const emails = await redis.smembers('synchro_actifs');
+  const abs = emails.length ? await redis.mget(...emails.map(cleAb)) : [];
+  const parRythme = {}; for (const a of abs) if (a) parRythme[a.rythme] = (parRythme[a.rythme] || 0) + 1;
+  const ids = VIVIER.map((s) => s.id);
+  const envois = await redis.mget(...ids.map((i) => 'synchro_envois:' + i)), aimes = await redis.mget(...ids.map((i) => 'synchro_aimes:' + i));
+  const signes = VIVIER.map((s, i) => ({ id: s.id, titre: s.titre, famille: s.famille, envois: Number(envois[i]) || 0, aimes: Number(aimes[i]) || 0 }));
+  const familles = {}; for (const s of signes) { const f = familles[s.famille] || (familles[s.famille] = { envois: 0, aimes: 0, signes: 0 }); f.envois += s.envois; f.aimes += s.aimes; f.signes++; }
+  const delais = (await redis.lrange('synchro_delais', 0, 4999)).map((x) => (typeof x === 'string' ? JSON.parse(x) : x)).map((x) => x.j).sort((a, b) => a - b);
+  return { abonnes: abs.filter(Boolean).length, parRythme, envois: signes.reduce((a, s) => a + s.envois, 0), aimes: signes.reduce((a, s) => a + s.aimes, 0),
+    delaiMedianHeures: delais.length ? delais[Math.floor(delais.length / 2)] : null, familles, meilleurs: signes.filter((s) => s.envois).sort((a, b) => b.aimes / b.envois - a.aimes / a.envois || b.aimes - a.aimes).slice(0, 10), vivier: VIVIER.length };
+}
+
+async function handler(req, res) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  const chemin = String(req.chemin || '').replace(/^\/+|\/+$/g, '');
+  const q = req.query || {}, b = req.body || {};
+  try {
+    if (!chemin) return res.status(200).send(pageAccueil());
+    if (chemin === 'inscription') return req.method === 'POST' ? res.status(200).send(await inscrire(b)) : (res.setHeader('Location', BASE), res.status(302).send(''));
+    if (chemin === 'confirmer') { const e = verifier(q); return e ? res.status(200).send(await confirmer(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
+    if (chemin.startsWith('signe/')) return res.status(200).send(await pageSigne(chemin.slice(6)));
+    if (chemin === 'aime') { if (req.method !== 'POST') return res.status(405).send(''); const r = await aimer(b); res.setHeader('Content-Type', 'application/json'); return res.status(r.status).send(JSON.stringify(r.json)); }
+    if (chemin === 'carnet') { const e = verifier(q); return e ? res.status(200).send(await pageCarnet(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
+    if (chemin === 'reglages') {
+      const e = verifier(q); if (!e) return res.status(400).send(pageAccueil('Ce lien n’est pas valide.'));
+      const ab = await redis.get(cleAb(e));
+      if (!ab) return res.status(200).send(pageReglages(e, { statut: 'aucun' }, 'Tu n’es pas inscrit·e (ou plus).'));
+      if (req.method === 'POST' && b.action === 'desinscrire') { await desinscrire(e); return res.status(200).send(pageReglages(e, { statut: 'aucun' }, 'C’est fait : tu ne recevras plus de signes, et ton carnet est effacé.')); }
+      if (req.method === 'POST' && RYTHMES[b.frequence]) { ab.rythme = b.frequence; ab.prochain = prochainEnvoi(ab.rythme); await redis.set(cleAb(e), ab); return res.status(200).send(pageReglages(e, ab, 'Ton nouveau rythme est enregistré.')); }
+      return res.status(200).send(pageReglages(e, ab));
+    }
+    res.setHeader('Location', BASE); return res.status(302).send('');
+  } catch (err) {
+    console.log('[synchro] erreur:', err.message);
+    return res.status(500).send(gabarit('Erreur | Psycho-Intuition', '<h1>Un souci technique</h1><p class="centre">Réessaie dans un instant.</p>'));
+  }
+}
+
+module.exports = handler;
+module.exports.tic = tic;
+module.exports.statistiques = statistiques;
+module.exports.prochainEnvoi = prochainEnvoi;
+module.exports.consignesLivre = consignesLivre;
+module.exports.RYTHMES = RYTHMES;
