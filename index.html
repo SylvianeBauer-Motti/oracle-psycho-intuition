@@ -35,7 +35,7 @@
     padding:76px 16px 80px;
   }
   .home-link{
-    position:absolute; top:12px; left:16px;
+    position:absolute; top:calc(12px + env(safe-area-inset-top)); left:16px;
     display:grid; place-items:center; width:44px; height:44px;
     color:#c3cadd; border:1px solid rgba(255,255,255,.14); border-radius:50%;
     background:rgba(255,255,255,.04);
@@ -385,7 +385,7 @@
   .deck-locked .deck-cta:hover{ opacity:.88; color:#0d1220; }
   /* Onglets « Tirage du jour » / « Mon jeu », façon onglets de classeur, à côté de la maison. */
   .oracle-tabs{
-    position:absolute; top:12px; left:68px; right:16px; height:44px;
+    position:absolute; top:calc(12px + env(safe-area-inset-top)); left:68px; right:16px; height:44px;
     display:flex; align-items:flex-end; gap:6px;
     border-bottom:1px solid rgba(255,255,255,.14);
   }

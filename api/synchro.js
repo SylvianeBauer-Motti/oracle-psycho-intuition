@@ -263,12 +263,14 @@ function pageAccueil(message = '') {
 <p class="clair centre" style="font-family:Georgia,serif;font-style:italic;font-size:1.08em;color:#9fdccf">Ces messages peuvent surprendre, instruire, émouvoir, séduire, faire sourire ou émerveiller. Et parfois, par-dessus tout cela, faire synchronicité.</p>
 <p class="clair">Les Grecs avaient deux mots pour dire le temps. <i>Chronos</i>, celui des horloges, qui se compte et se mesure. Et <i>kairos</i>, le moment opportun : un temps qui ne se compte pas mais se vit, l’instant où quelque chose prend sens pour toi. Le Scarabée arrive au hasard du chronos. Le kairos, c’est toi qui le reconnais.</p>
 <div class="bloc"><b>Quand un message te parle</b><p class="clair" style="margin:6px 0 0">Lorsqu’un message devient pour toi synchronicité (sur le moment ou plus tard), reviens cliquer sur « ✦ Ça m’a parlé » : ce clic est horodaté et consigné dans ton carnet. Tu peux aussi y noter en une phrase ce qui s’est passé, pour garder la trace de ce qui a résonné, et du temps qu’il a fallu.</p></div>
-${message ? `<div class="bloc">${message}</div>` : `<form method="post" action="${BASE}/inscription" class="bloc">
+${message ? `<div class="bloc">${message}</div>` : `<div id="deja-inscrit" class="bloc centre" hidden><p class="clair" style="margin-top:0">Tu es inscrit·e : le Scarabée t’apporte ses clins d’œil au rythme que tu as choisi.</p><p style="margin:0"><a id="deja-carnet" href="#">📖 Mon carnet</a> · <a id="deja-reglages" href="#">Mes réglages</a></p></div>
+<form id="form-inscription" method="post" action="${BASE}/inscription" class="bloc">
 <label for="email">Ton adresse e-mail</label><input class="champ" type="email" id="email" name="email" required autocomplete="email">
 <label for="prenom">Ton prénom (facultatif)</label><input class="champ" type="text" id="prenom" name="prenom" maxlength="40" autocomplete="given-name">
 <div class="choix"><b style="font-size:14px">À quel rythme ?</b>${options}</div>
 <p class="petit clair" style="margin:10px 0 14px">Les messages arrivent entre 9 h et 21 h, à des moments tirés au hasard. Tu recevras d’abord un e-mail pour confirmer ton inscription. Tu peux changer de rythme ou te désinscrire à tout moment, en un clic.</p>
-<div class="centre"><button type="submit">Recevoir des messages</button></div></form>`}`,
+<div class="centre"><button type="submit">Recevoir des messages</button></div></form>
+<script>try{var c=localStorage.getItem('scarabee_carnet');if(c){document.getElementById('form-inscription').hidden=true;var d=document.getElementById('deja-inscrit');d.hidden=false;document.getElementById('deja-carnet').href=c;document.getElementById('deja-reglages').href=c.replace('/carnet?','/reglages?');var l=document.getElementById('lien-carnet');if(l)l.parentNode.hidden=true}}catch(e){}</script>`}`,
   { description: 'Le Scarabée : à des moments imprévisibles, recevez un clin d’œil par e-mail – poème, pensée, œuvre d’art, histoire vraie, curiosité de la nature. Un générateur de synchronicités gratuit.', index: !message });
 }
 
@@ -313,7 +315,7 @@ async function pageCarnet(email) {
   const aimes = lignes.filter(([, r]) => r.aime);
   const imgs = lignes.length ? await redis.mget(...lignes.map(([, r]) => cleImg(r.id))) : [];
   const avecImage = new Set(lignes.filter((l, i) => imgs[i] && imgs[i].url).map(([, r]) => r.id));
-  return gabarit('Mon carnet | Psycho-Intuition', `<p class="kicker">Le Scarabée</p><h1>Mon carnet</h1>
+  return gabarit('Mon carnet | Psycho-Intuition', `<p class="centre petit" style="margin:0 0 14px"><a href="${BASE}">← Le Scarabée</a></p><p class="kicker">Le Scarabée</p><h1>Mon carnet</h1>
 <p class="clair centre">${lignes.length} message${lignes.length > 1 ? 's' : ''} reçu${lignes.length > 1 ? 's' : ''}${lignes.length ? ` · ${aimes.length} ${aimes.length > 1 ? 'ont' : 'a'} parlé` : ''}</p>
 <div class="liste">${lignes.map(([j, r]) => { const s = parId.get(r.id); return `<a href="${BASE}/signe/${j}#ouvert">${avecImage.has(s.id) ? `<img src="${adresseImage(s)}" alt="" loading="lazy">` : '<img alt="">'}<span><b>${r.aime ? '✦ ' : ''}${esc(s.titre)}</b><small>Reçu le ${fmt(r.envoye)}${r.aime ? ` · a parlé ${delai(r.envoye, r.aime)}` : ''}${r.note ? ` · « ${esc(r.note.slice(0, 80))}${r.note.length > 80 ? '…' : ''} »` : ''}</small></span></a>`; }).join('') || '<p class="clair centre">Ton premier message arrivera bientôt.</p>'}</div>
 <p class="centre petit"><a href="${lienPerso('reglages', email)}">Changer de rythme ou me désinscrire</a></p>
@@ -322,7 +324,7 @@ async function pageCarnet(email) {
 
 function pageReglages(email, ab, message = '') {
   const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${ab.rythme === k ? ' checked' : ''}> ${r.nom}</label>`).join('');
-  return gabarit('Mes réglages | Psycho-Intuition', `<p class="kicker">Le Scarabée</p><h1>Mes réglages</h1>
+  return gabarit('Mes réglages | Psycho-Intuition', `<p class="centre petit" style="margin:0 0 14px"><a href="${BASE}">← Le Scarabée</a></p><p class="kicker">Le Scarabée</p><h1>Mes réglages</h1>${ab.statut === 'aucun' ? `<script>try{localStorage.removeItem('scarabee_carnet')}catch(e){}</script>` : ''}
 ${message ? `<div class="bloc centre">${message}</div>` : ''}
 ${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><b style="font-size:14px">Rythme des messages</b>${options}</div>
 <div class="centre" style="margin-top:12px"><button type="submit" name="action" value="rythme">Enregistrer</button></div></form>

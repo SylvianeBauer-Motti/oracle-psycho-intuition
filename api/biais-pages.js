@@ -68,7 +68,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 *{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#eef0f5;min-height:100vh;
 background:radial-gradient(ellipse at 20% -10%,rgba(64,170,190,.2),transparent 55%),radial-gradient(ellipse at 100% 30%,rgba(240,155,145,.12),transparent 55%),#0d1220}
 a{color:#8fd3e0}main{max-width:720px;margin:0 auto;padding:72px 16px 48px}
-.maison{position:absolute;top:12px;left:16px;display:grid;place-items:center;width:44px;height:44px;color:#c3cadd;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.04)}
+.maison{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;display:grid;place-items:center;width:44px;height:44px;color:#c3cadd;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.04)}
 .maison:hover,.maison:focus-visible{color:#eef0f5;border-color:#40AABE}
 .fil{font-size:13px;color:#8892a8;margin:0 0 14px}.fil a{color:#8fb9c2;text-decoration:none}.fil a:hover{text-decoration:underline}
 .carte{background:#f6f3ec;color:#1a1a1a;border-radius:20px;padding:26px 24px 22px;box-shadow:0 25px 60px -25px rgba(0,0,0,.7)}
