@@ -150,16 +150,28 @@ ${index ? `<link rel="canonical" href="${BASE}"><meta property="og:title" conten
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Synchronicités"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box}body{margin:0;font-family:Manrope,-apple-system,sans-serif;color:#eef3f1;min-height:100vh;line-height:1.6;
-background:radial-gradient(ellipse at 50% -15%,rgba(47,183,196,.22),transparent 55%),radial-gradient(ellipse at 100% 80%,rgba(240,192,78,.08),transparent 50%),radial-gradient(ellipse at 0% 60%,rgba(43,95,174,.18),transparent 55%),#0c2c3a}
+background:radial-gradient(ellipse at 50% -15%,rgba(47,183,196,.24),transparent 55%),radial-gradient(ellipse at 100% 80%,rgba(240,138,106,.10),transparent 50%),radial-gradient(ellipse at 0% 60%,rgba(43,95,174,.22),transparent 55%),#0c2c3a;background-attachment:fixed}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.8;
+background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff6d6,transparent),radial-gradient(1px 1px at 28% 72%,#bff3ea,transparent),radial-gradient(1.5px 1.5px at 44% 34%,#fff6d6,transparent),radial-gradient(1px 1px at 63% 12%,#fff,transparent),radial-gradient(1.3px 1.3px at 78% 56%,#f4c64f,transparent),radial-gradient(1px 1px at 88% 28%,#bff3ea,transparent),radial-gradient(1.2px 1.2px at 8% 84%,#f4c64f,transparent),radial-gradient(1px 1px at 52% 90%,#fff,transparent),radial-gradient(1.4px 1.4px at 93% 86%,#fff6d6,transparent),radial-gradient(1px 1px at 36% 50%,#fff,transparent);
+background-size:420px 420px}
+main{position:relative}
 main{max-width:640px;margin:0 auto;padding:40px 16px 48px}a{color:#f0c04e}
 .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f0c04e;font-weight:700;margin:0 0 10px;text-align:center}
 h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 18px;text-align:center}
-.carte{background:#fbf6ea;color:#12384a;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
-.carte img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#0a2230}
-.carte .corps{padding:22px 22px 24px}.regard{font-style:italic;color:#4f7480;text-align:center;margin:0 0 16px}
+.carte{position:relative;background:linear-gradient(180deg,#fffaf0,#f7efdc);color:#12384a;border-radius:22px;border:1px solid rgba(240,192,78,.75);box-shadow:0 0 0 6px rgba(240,192,78,.08),0 0 40px -6px rgba(47,183,196,.35),0 30px 70px -30px rgba(0,0,0,.85);margin-top:44px}
+.carte::after{content:'';position:absolute;inset:8px;border:1px solid rgba(201,147,47,.35);border-radius:16px;pointer-events:none}
+.medaillon{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:3px solid #f0c04e;box-shadow:0 8px 24px -6px rgba(0,0,0,.6),0 0 0 6px rgba(12,44,58,.9);overflow:hidden;z-index:2;background:#0c2c3a}
+.medaillon img{width:100%;height:100%;display:block}
+.visuel{position:relative;border-radius:22px 22px 0 0;overflow:hidden}
+.visuel .credit{position:absolute;right:0;bottom:0;max-width:70%;background:rgba(7,29,39,.62);color:#dfe9ea;border-radius:10px 0 0 0;padding:3px 9px;font-size:10.5px;text-align:right}
+.ornement{display:flex;align-items:center;gap:10px;margin:18px 0;color:#c9932f;font-size:13px;letter-spacing:.4em}
+.ornement::before,.ornement::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,147,47,.6),transparent)}
+.echo{margin:16px 0 0;font-size:14px;color:#6b7f86;font-style:italic;text-align:center}
+.visuel img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#0a2230}
+.carte .corps{padding:46px 24px 26px;position:relative}.regard{font-style:italic;color:#4f7480;text-align:center;margin:0 0 16px}
 .texte p{font-family:'Cormorant Garamond',serif;font-size:21px;line-height:1.5;margin:0 0 14px}
 .source{font-size:13px;color:#8a8270;margin:0 0 18px}.ouverture{font-size:16px;line-height:1.6;margin:0 0 14px}
-.question{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:#17806b;border-left:3px solid #f0c04e;padding-left:14px;margin:0}
+.question{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:23px;line-height:1.4;color:#17806b;text-align:center;margin:0}
 .credit{font-size:11px;color:#8a9aa0;padding:6px 12px;text-align:right}
 button,.bouton{display:inline-block;border:0;border-radius:999px;padding:13px 26px;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;text-decoration:none;background:#17806b;color:#fffaf0}
 .centre{text-align:center}.cache{display:none}
@@ -205,15 +217,18 @@ async function pageSigne(jeton) {
   const s = rec && parId.get(rec.id);
   if (!s) return gabarit('Message introuvable | Psycho-Intuition', `<h1>Ce message n’existe plus</h1><p class="centre"><a href="${BASE}">Le générateur de synchronicités</a></p>`);
   const date = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.envoye));
-  const texte = s.texte.map((p) => `<p>${esc(remplir(p, rec.params))}</p>`).join('');
+  // les vers séparés par « / » passent à la ligne, comme dans le poème
+  const texte = s.texte.map((p) => `<p>${esc(remplir(p, rec.params)).replace(/ \/ /g, '<br>')}</p>`).join('');
   return gabarit(s.titre + ' | Un message pour toi', `<p class="kicker">Un message pour toi · ${esc(date)}</p>
 <h1>${esc(s.titre)}</h1>
-<div class="carte">${IMG[s.id] ? `<img src="${IMAGES}${s.id}.jpg" alt=""><div class="credit">${esc(IMG[s.id])}</div>` : ''}
-<div class="corps"><p class="regard">${esc(s.regard || 'Prends un instant pour accueillir ce message avant de le découvrir.')}</p>
+<div class="carte">${IMG[s.id] ? `<div class="visuel"><img src="${IMAGES}${s.id}.jpg" alt=""><div class="credit">${esc(IMG[s.id])}</div></div>` : ''}
+<div class="corps"><div class="medaillon"><img src="${BASE}/icone-180.png" alt=""></div><p class="regard">${esc(s.regard || 'Prends un instant pour accueillir ce message avant de le découvrir.')}</p>
 <div class="centre" id="ouvrir"><button type="button" onclick="document.getElementById('ouvrir').classList.add('cache');document.getElementById('revele').classList.remove('cache')">Découvrir</button></div>
 <div id="revele" class="cache"><div class="texte">${texte}</div>
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
-<p class="ouverture">${esc(s.ouverture)}</p><p class="question">${esc(s.question)}</p>
+<div class="ornement">✦</div>
+<p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div><p class="question">${esc(s.question)}</p>
+<p class="echo">Dans les jours qui viennent, remarque si ce message trouve un écho autour de toi : une rencontre, un mot, une image.</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>
 <textarea id="note" maxlength="600" placeholder="Ce qui s’est passé, en une phrase (facultatif)">${esc(rec.note || '')}</textarea>
