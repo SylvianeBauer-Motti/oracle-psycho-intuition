@@ -61,6 +61,31 @@ function bloc(essais) {
   };
 }
 
+// Probabilité unilatérale et seuil corrigé quand on compare k combinaisons (correction de Bonferroni) :
+// avec beaucoup de combinaisons, la meilleure dépasse souvent 1,96 par hasard seul.
+function phi(z) { const t = 1 / (1 + .2316419 * Math.abs(z)), d = .3989423 * Math.exp(-z * z / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+function seuilCorrige(k) { const cible = .025 / Math.max(1, k); let lo = 0, hi = 8; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (1 - phi(m) > cible) lo = m; else hi = m; } return (lo + hi) / 2; }
+const NOMS_U = { herisson: 'Harry', jardin: 'Jardin', mandala: 'Mandala' };
+const NOMS_S = { anu: 'ANU', ordi: 'ordinateur', mixte: 'ANU puis ordinateur' };
+// Combinaisons de réglages (univers · source · durée · nombre d'essais · seul·e ou en groupe), classées
+// par z global ; seules celles qui comptent assez d'essais sont retenues.
+function combinaisons(S, minEssais) {
+  const groupes = new Map();
+  for (const s of S) {
+    const nb = s.e.filter((e) => !e.t).length;
+    for (const e of s.e) {
+      if (e.t) continue;
+      const cle = [s.u, e.s, s.d, nb, s.mo].join('|');
+      if (!groupes.has(cle)) groupes.set(cle, { nom: `${NOMS_U[s.u]} · ${NOMS_S[e.s]} · ${s.d % 60 ? s.d + ' s' : s.d / 60 + ' min'} · ${nb} essai${nb > 1 ? 's' : ''}${s.mo === 'groupe' ? ' · en groupe' : ''}`, essais: [] });
+      groupes.get(cle).essais.push(e);
+    }
+  }
+  const retenues = [...groupes.values()].filter((g) => g.essais.length >= minEssais).map((g) => ({ nom: g.nom, ...bloc(g.essais) }));
+  const k = retenues.length, seuil = seuilCorrige(k);
+  retenues.sort((a, b) => b.zGlobal - a.zGlobal);
+  return { minEssais, nombre: k, seuil, meilleures: retenues.slice(0, 5), plusBasses: retenues.length > 5 ? retenues.slice(-3).reverse() : [] };
+}
+
 function agreger(seances, { jours = 0, sansPerso = false } = {}) {
   const depuis = jours ? new Date(Date.now() - jours * 86400000).toISOString().slice(0, 10) : '';
   const S = seances.filter((s) => s.j >= depuis && !(sansPerso && s.ac === 'perso'));
@@ -93,6 +118,7 @@ function agreger(seances, { jours = 0, sansPerso = false } = {}) {
     parMode: lignes((s) => s.mo, ['solo', 'groupe'], (m) => (m === 'solo' ? 'Seul·e' : 'En groupe')),
     parAcces: lignes((s) => s.ac, ACCES, (a) => ({ perso: 'Tes codes personnels', code: 'Codes stagiaires et autres', libre: 'Sans code' }[a])),
     parMoment: lignes((s) => (s.hr < 7 ? 0 : s.hr < 12 ? 1 : s.hr < 19 ? 2 : 3), [1, 2, 3, 0], (m) => ['Nuit (0 h – 7 h)', 'Matin (7 h – 12 h)', 'Après-midi (12 h – 19 h)', 'Soir (19 h – minuit)'][m]),
+    combinaisons: combinaisons(S, 20),
     mois,
     premiere: S.length ? S.reduce((m, s) => (s.j < m ? s.j : m), S[0].j) : null,
   };

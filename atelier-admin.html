@@ -174,6 +174,10 @@
         <div class="chiffre"><b>${nf(s.revenus)}</b><span>personne${s.revenus > 1 ? 's' : ''} revenue${s.revenus > 1 ? 's' : ''} au moins une 2<sup>e</sup> fois</span></div>
         <div class="chiffre"><b>${zc(I.zGlobal)}</b><span>z global de l’intention (${nf(I.bits)} bits)</span></div>
       </div>` +
+      (() => { const c = s.combinaisons; if (!c || !c.nombre) return `<h3>Meilleures combinaisons de réglages</h3><p class="doux">Pas encore assez de données : une combinaison apparaît dès qu’elle compte au moins ${c ? c.minEssais : 20} essais d’intention.</p>`;
+        const note = `<p class="doux" style="font-size:12.5px">${c.nombre} combinaison${c.nombre > 1 ? 's' : ''} d’au moins ${c.minEssais} essais. En comparant autant de combinaisons, la meilleure dépasse souvent +1,96 par hasard seul : il faut un z d’au moins <b>${nf(c.seuil, 2)}</b> pour qu’un écart reste remarquable${c.meilleures.some((l) => l.zGlobal >= c.seuil) ? ' (marqué ★)' : ' ; aucune ne l’atteint pour l’instant'}.</p>`;
+        const etoile = (l) => ({ ...l, nom: (l.zGlobal >= c.seuil ? '★ ' : '') + l.nom });
+        return tableau('Meilleures combinaisons de réglages', c.meilleures.map(etoile), false) + note + (c.plusBasses.length ? tableau('Combinaisons les plus basses (vers le psi-missing)', c.plusBasses, false) : ''); })() +
       tableau('Intention et témoin', [{ nom: 'Essais d’intention', ...I }, { nom: 'Essais témoins (sans intention)', ...T }], false) +
       tableau('Selon la source du hasard', s.parSource, false) +
       tableau('Selon la durée des essais', s.parDuree) +

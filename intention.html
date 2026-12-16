@@ -855,8 +855,20 @@
       lignes.map((l) => `<tr><td>${l.nom}</td><td class="n">${l.seances == null ? '—' : fr(l.seances)}</td><td class="n">${fr(l.essais)}</td><td class="n">${pc(l.taux, 2)}</td><td class="n">${zc(l.z)}</td><td class="n">${fr(l.audela)}</td><td class="n">${fr(l.missing)}</td><td class="n">${pc(l.pctHit)}</td></tr>`).join('') + '</table></div>';
     const temoins = j.flatMap((s) => s.essais.filter((e) => e.temoin));
     const sources = ['anu', 'ordi', 'mixte'].map((v) => ({ nom: { anu: 'Générateur quantique (ANU)', ordi: 'Ordinateur', mixte: 'ANU puis ordinateur' }[v], seances: null, ...bloc(j.flatMap((s) => s.essais.filter((e) => !e.temoin && (e.source || s.source) === v))) })).filter((l) => l.essais);
+    // meilleures combinaisons de réglages (au moins 6 essais), avec le seuil corrigé pour le nombre de comparaisons
+    const combis = new Map();
+    for (const s of j) { const nb = nbI(s), d = duree(s); for (const e of s.essais) { if (e.temoin) continue; const src = e.source || s.source;
+      const cle = [s.theme, src, d, nb, s.mode].join('|');
+      if (!combis.has(cle)) combis.set(cle, { nom: `${{ herisson: 'Harry', jardin: 'Jardin', mandala: 'Mandala' }[s.theme] || s.theme} · ${{ anu: 'ANU', ordi: 'ordinateur', mixte: 'ANU puis ordinateur' }[src] || src} · ${d % 60 ? d + ' s' : d / 60 + ' min'} · ${nb} essai${nb > 1 ? 's' : ''}${s.mode === 'groupe' ? ' · en groupe' : ''}`, essais: [] });
+      combis.get(cle).essais.push(e); } }
+    const retenues = [...combis.values()].filter((g) => g.essais.length >= 6).map((g) => ({ nom: g.nom, seances: null, ...bloc(g.essais) })).sort((a, b) => b.z - a.z);
+    let seuil = SEUIL_Z; if (retenues.length > 1) { const cible = .025 / retenues.length; let lo = 0, hi = 8; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (1 - phi(m) > cible) lo = m; else hi = m; } seuil = lo; }
+    const blocCombis = retenues.length ? tab('Mes meilleures combinaisons', retenues.slice(0, 3).map((l) => ({ ...l, nom: (l.z >= seuil ? '★ ' : '') + l.nom }))) +
+      `<p class="doux" style="font-size:.85em">${retenues.length > 1 ? `${retenues.length} combinaisons comparées : la meilleure dépasse souvent +1,96 par hasard seul. Un écart reste remarquable à partir de z = ${fr(seuil, 2)}${retenues.some((l) => l.z >= seuil) ? ' (marqué ★)' : ''}. ` : ''}Pour vérifier une combinaison prometteuse, refais des séances avec ces réglages : seules les nouvelles comptent.</p>`
+      : `<h4>Mes meilleures combinaisons</h4><p class="doux" style="font-size:.85em">Une combinaison de réglages (univers, source, durée, nombre d’essais) apparaît ici dès qu’elle compte au moins 6 essais d’intention.</p>`;
     $('mes-stats').innerHTML = `<p class="doux" style="font-size:.85em;margin-top:8px">Repères du hasard : 50 % des bits vers la cible ; environ 1 essai sur 40 au-delà du seuil, et autant en psi-missing ; un z entre −1,96 et +1,96 reste dans les limites du hasard. Comparer beaucoup de catégories fait apparaître des écarts par hasard : une piste se vérifie ensuite avec « Mon hypothèse ».</p>` +
       tab('Intention et témoin', [{ nom: 'Essais d’intention', seances: j.length, ...bloc(intent(() => true)) }].concat(temoins.length ? [{ nom: 'Essais témoins', seances: null, ...bloc(temoins) }] : [])) +
+      blocCombis +
       tab('Selon la source du hasard', sources) +
       tab('Selon la durée des essais', groupes(duree, (d) => (d % 60 ? `${d} s` : `${d / 60} min`))) +
       tab('Selon le nombre d’essais par séance', groupes(nbI, (n) => `${n} essai${n > 1 ? 's' : ''}`)) +
