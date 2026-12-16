@@ -467,8 +467,9 @@ async function handler(req, res) {
       const n = await redis.incr('synchro_recherche:' + new Date().toISOString().slice(0, 10)); if (n === 1) await redis.expire('synchro_recherche:' + new Date().toISOString().slice(0, 10), 2 * 86400);
       if (n > 400 || !q.q) return res.status(429).send('[]');
       const r = await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srlimit=12&srsearch=' + encodeURIComponent(String(q.q).slice(0, 120)), { headers: { 'User-Agent': UA_IMAGES } });
-      const d = r.ok ? await r.json() : {};
-      return res.status(200).send(JSON.stringify(((d.query && d.query.search) || []).map((x) => x.title.replace(/^File:/, ''))));
+      if (!r.ok) return res.status(502).send(JSON.stringify({ erreur: r.status, texte: (await r.text()).slice(0, 200) }));
+      const d = await r.json();
+      return res.status(200).send(JSON.stringify(((d.query && d.query.search) || []).map((x) => x.title.replace(/^File:/, '')).concat(d.error ? [JSON.stringify(d.error).slice(0, 200)] : [])));
     }
     if (chemin === 'images-etat') {
       const v = await redis.mget(...VIVIER.map((s) => cleImg(s.id)));
