@@ -63,6 +63,22 @@ function lireBloc(n) {
 }
 
 // Parcourt un nœud et rend la liste ordonnée de ce qu’il contient : blocs et rangées.
+// Images de fond posées par Kubio sur une colonne (dans ses feuilles de style, pas en <img>).
+let FONDS = new Map();
+function lireFonds(doc) {
+  const fonds = new Map();
+  const css = h.tous(doc, (n) => n.tag === 'style').map((n) => (n.children[0] && n.children[0].text) || '').join('\n');
+  const re = /\.(style-[\w-]+?-inner)\{[^}]*?background-image:\s*url\(["']?([^"')]+\/wp-content\/uploads\/[^"')]+)["']?\)/g;
+  let m;
+  while ((m = re.exec(css))) if (!fonds.has(m[1])) fonds.set(m[1], adresse(m[2]));
+  return fonds;
+}
+function imageDeFond(n) {
+  for (const c of classes(n)) if (FONDS.has(c)) return FONDS.get(c);
+  return '';
+}
+const classes = (n) => h.classes(n);
+
 function contenus(n) {
   const r = [];
   for (const c of n.children || []) {
@@ -82,7 +98,13 @@ function colonnes(rangee) {
   const chercher = (n) => {
     for (const c of n.children || []) {
       if (!c.tag) continue;
-      if (kubio(c) === 'kubio/column') { const items = contenus(c); if (items.some((i) => i.t !== 'icone')) cols.push(items); }
+      if (kubio(c) === 'kubio/column') {
+        const items = contenus(c);
+        const interieur = c.children.find((x) => x.tag && h.aClasse(x, 'wp-block-kubio-column__inner'));
+        const fond = interieur && imageDeFond(interieur);
+        if (fond) items.unshift({ t: 'image', src: fond, srcset: '', alt: '', l: 0, ht: 0, fond: true });
+        if (items.some((i) => i.t !== 'icone')) cols.push(items);
+      }
       else if (kubio(c) !== 'kubio/row') chercher(c);
     }
   };
@@ -109,6 +131,7 @@ function lirePage(html) {
   const logoImg = h.trouver(doc, (n) => kubio(n) === 'kubio/logo');
   const logo = logoImg && h.trouver(logoImg, (x) => x.tag === 'img');
 
+  FONDS = lireFonds(doc);
   const corps = h.trouver(doc, (n) => h.aClasse(n, 'wp-block-post-content'));
   const sections = corps ? h.tous(corps, (n) => kubio(n) === 'kubio/section').map((s) => ({ id: s.attrs.id || '', items: contenus(s) })).filter((s) => s.items.length) : [];
 
@@ -199,10 +222,11 @@ ${ld}
 <style>
 :root{--turquoise:#40AABE;--turquoise-fonce:#1F6577;--turquoise-moyen:#2E8798;--saumon:#F09B91;--or:#C9A24B;--creme:#F7F1E4;--encre:#22282a;--doux:#5d6868;--ligne:#e3e0d6}
 *{box-sizing:border-box}
-html{background:var(--turquoise-fonce);scroll-behavior:smooth}
+html{background:var(--creme);scroll-behavior:smooth}
 body{margin:0;background:var(--creme);color:var(--encre);font:17px/1.65 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 a{color:var(--turquoise-fonce)}
 img{max-width:100%;height:auto;display:block}
+figure{margin:0}
 h1,h2,h3,h4,h5,h6{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.15;margin:.2em 0 .45em;color:var(--turquoise-fonce)}
 h1{font-size:clamp(2.2rem,5.5vw,3.4rem)}h2{font-size:clamp(1.8rem,4vw,2.5rem)}h3{font-size:1.6rem}h4{font-size:1.4rem}h5,h6{font-size:1.25rem}
 p{margin:0 0 1em}
@@ -210,29 +234,27 @@ p{margin:0 0 1em}
 /* bandeau d’essai */
 .essai{background:#fff7e0;color:#6b5414;text-align:center;font-size:.85rem;padding:8px 16px;border-bottom:1px solid #eadcae}
 /* en-tête */
-header.tete{position:sticky;top:0;z-index:50;background:rgba(31,101,119,.97);color:#fff;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));box-shadow:0 2px 18px rgba(0,0,0,.12)}
+header.tete{position:sticky;top:0;z-index:50;background:rgba(251,248,241,.97);color:var(--turquoise-fonce);border-bottom:1px solid #ebe4d2;padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));box-shadow:0 2px 18px rgba(31,101,119,.08)}
 .tete-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-.marque{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:600 1.45rem/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.01em}
-.marque img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff}
+.marque{display:flex;align-items:center;text-decoration:none;padding:6px 0}
+.marque img{height:60px;width:auto;object-fit:contain}
 nav.menu ul{list-style:none;margin:0;padding:0}
 nav.menu>ul{display:flex;gap:4px;align-items:center}
-nav.menu a,nav.menu summary{color:#fff;text-decoration:none;font-size:.93rem;font-weight:500;padding:10px 12px;border-radius:10px;display:block;cursor:pointer}
+nav.menu a,nav.menu summary{color:var(--turquoise-fonce);text-decoration:none;font-size:.93rem;font-weight:500;padding:10px 12px;border-radius:10px;display:block;cursor:pointer}
 nav.menu summary{list-style:none}nav.menu summary::-webkit-details-marker{display:none}
 nav.menu summary::after{content:' ▾';font-size:.75em;opacity:.8}
-nav.menu a:hover,nav.menu summary:hover{background:rgba(255,255,255,.12)}
+nav.menu a:hover,nav.menu summary:hover{background:rgba(64,170,190,.12)}
 nav.menu .a-sous{position:relative}
 nav.menu .a-sous ul{position:absolute;top:100%;left:0;min-width:260px;background:#fff;border-radius:14px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.18)}
 nav.menu .a-sous ul a{color:var(--encre);font-size:.92rem}
 nav.menu .a-sous ul a:hover{background:#eef6f7}
-#ouvrir-menu{display:none;background:none;border:0;color:#fff;font-size:1.6rem;padding:8px;cursor:pointer}
+#ouvrir-menu{display:none;background:none;border:0;color:var(--turquoise-fonce);font-size:1.6rem;padding:8px;cursor:pointer}
 @media (max-width:960px){
   #ouvrir-menu{display:block}
-  nav.menu{display:none;position:absolute;left:0;right:0;top:100%;background:var(--turquoise-fonce);max-height:calc(100vh - 80px);overflow:auto;padding:8px 16px 20px}
+  nav.menu{display:none;position:absolute;left:0;right:0;top:100%;background:#fbf8f1;border-bottom:1px solid #ebe4d2;box-shadow:0 18px 30px -18px rgba(0,0,0,.25);max-height:calc(100vh - 80px);overflow:auto;padding:8px 16px 20px}
   header.tete.ouvert nav.menu{display:block}
   nav.menu>ul{flex-direction:column;align-items:stretch}
-  nav.menu .a-sous ul{position:static;box-shadow:none;background:rgba(255,255,255,.08);margin:2px 0 8px}
-  nav.menu .a-sous ul a{color:#fff}
-  nav.menu .a-sous ul a:hover{background:rgba(255,255,255,.12)}
+  nav.menu .a-sous ul{position:static;box-shadow:none;background:#fff;border:1px solid #ebe4d2;margin:2px 0 8px}
 }
 /* sections */
 .sec{padding:clamp(48px,8vw,96px) max(18px,env(safe-area-inset-right)) clamp(48px,8vw,96px) max(18px,env(safe-area-inset-left))}
@@ -283,7 +305,7 @@ footer.pied a{color:#fff}
 ${essai ? '<div class="essai">Page d’essai : contenu lu en direct dans WordPress, nouvelle présentation. Le site en ligne n’est pas modifié.</div>' : ''}
 <header class="tete" id="tete">
   <div class="tete-in">
-    <a class="marque" href="${SITE}/">${p.logo ? `<img src="${echap(p.logo)}" alt="">` : ''}Psycho-Intuition</a>
+    <a class="marque" href="${SITE}/" aria-label="Psycho-Intuition, accueil">${p.logo ? `<img src="${echap(p.logo)}" alt="Psycho-Intuition" width="69" height="60">` : '<span style="font:600 1.45rem \'Cormorant Garamond\',serif;color:var(--turquoise-fonce)">Psycho-Intuition</span>'}</a>
     <button id="ouvrir-menu" type="button" aria-label="Menu" aria-expanded="false">☰</button>
     <nav class="menu" aria-label="Menu principal"><ul>${rendreMenu(p.menu)}</ul></nav>
   </div>
