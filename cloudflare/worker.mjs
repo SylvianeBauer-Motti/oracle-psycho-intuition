@@ -226,6 +226,11 @@ export default {
       if (image) {
         const im = await synchro.imageDe(image[1]);
         if (!im) return new Response('', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+        if (im.local) {
+          const f = await env.ASSETS.fetch(new Request(new URL('/assets/synchro/images/' + image[1] + '.jpg', request.url)));
+          if (f.ok) return new Response(f.body, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=2592000' } });
+          return new Response('', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+        }
         const r = await fetch(im.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ImageFetcher/1.0)' }, cf: { cacheEverything: true, cacheTtl: 2592000 } });
         if (!r.ok) return new Response('', { status: 502, headers: { 'Cache-Control': 'no-store' } });
         return new Response(r.body, { headers: { 'Content-Type': r.headers.get('content-type') || 'image/jpeg', 'Cache-Control': 'public, max-age=2592000' } });
