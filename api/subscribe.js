@@ -5,6 +5,7 @@
 
 const { addSubscriber, normalizeEmail } = require('./_db');
 const { syncNewsletterContact } = require('./_email');
+const { achatRefuse, MESSAGE_INSCRIPTION_REFUSEE } = require('./_achatsRefuses');
 
 // Validation volontairement simple : on ne cherche pas à être exhaustif sur la RFC email,
 // juste à écarter les saisies manifestement invalides avant d'écrire en base.
@@ -20,6 +21,7 @@ module.exports = async function handler(req, res) {
   if (!email || !EMAIL_RE.test(email)) {
     return res.status(400).json({ error: 'Adresse email invalide' });
   }
+  if (achatRefuse(email)) return res.status(403).json({ error: MESSAGE_INSCRIPTION_REFUSEE });
 
   try {
     const newsletter = (req.body || {}).newsletter === true;

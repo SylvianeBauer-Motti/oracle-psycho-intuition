@@ -75,6 +75,7 @@ async function sendEmailOnce({ to, subject, html, senderName, fond, replyTo }) {
 // enregistrées ici et pourront être importées plus tard.
 async function syncNewsletterContact(email, firstName, subscribed) {
   const listId = Number(process.env.BREVO_NEWSLETTER_LIST_ID);
+  if (subscribed && require('./_achatsRefuses').achatRefuse(email)) return { ok: false, reason: 'refuse' };
   if (!BREVO_API_KEY || !Number.isInteger(listId) || listId <= 0) return { ok: false, reason: 'not_configured' };
   const headers = { 'api-key': BREVO_API_KEY, 'Content-Type': 'application/json', accept: 'application/json' };
   try {

@@ -114,6 +114,7 @@ async function notify(req, res) {
   if (body.website) return res.status(200).send(message('Thank you!', 'You are on the list.')); // robot
   const email = normalizeEmail(body.email);
   if (!EMAIL_RE.test(email) || email.length > 200) return res.status(400).send(message('Please check your email address', 'It does not look valid. Please go back and try again.'));
+  if (require('./_achatsRefuses').achatRefuse(email)) return res.status(403).send(message('Sorry', 'This sign-up is not available.'));
   if (!body.accord) return res.status(400).send(message('One more step', 'Please tick the box to agree to receive an email when an English version you selected opens, then try again.'));
   if (!(await underLimit('en_waitlist', 60, 3600))) return res.status(429).send(message('Please try again later', 'Too many requests right now.'));
   const choisis = [].concat(body.interet || []).filter((k) => INTERETS[k]);

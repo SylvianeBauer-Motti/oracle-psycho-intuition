@@ -12,6 +12,7 @@ const {
   newsletterConfirmToken, verifyNewsletterConfirmToken,
 } = require('./_db');
 const { sendEmail, syncNewsletterContact, escapeHtml } = require('./_email');
+const { achatRefuse, MESSAGE_INSCRIPTION_REFUSEE } = require('./_achatsRefuses');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SITE_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)*psycho-intuition\.fr$/i;
@@ -70,6 +71,7 @@ module.exports = async function handler(req, res) {
       return res.status(400).send(page('Lien expiré',
         'Ce lien de confirmation n’est plus valable. Inscrivez-vous à nouveau depuis le site&#160;: un nouvel e-mail vous sera envoyé.'));
     }
+    if (achatRefuse(key)) return res.status(403).send(page('Inscription', MESSAGE_INSCRIPTION_REFUSEE));
     try {
       await addNewsletterOnly(key);
       await syncNewsletterContact(key, null, true);
@@ -100,6 +102,7 @@ module.exports = async function handler(req, res) {
   if (!email || email.length > 200 || !EMAIL_RE.test(email)) {
     return reply(400, 'Cette adresse e-mail ne semble pas valide.');
   }
+  if (achatRefuse(email)) return reply(403, MESSAGE_INSCRIPTION_REFUSEE);
 
   try {
     const ip = (req.headers || {})['cf-connecting-ip'] || 'inconnue';

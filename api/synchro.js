@@ -14,6 +14,7 @@ const { Redis } = require('@upstash/redis');
 const { sendEmail, escapeHtml: esc } = require('./_email');
 const { unsubscribeToken, verifyUnsubscribeToken, normalizeEmail } = require('./_db');
 const VIVIER = require('./_synchro.js');
+const { achatRefuse, MESSAGE_INSCRIPTION_REFUSEE } = require('./_achatsRefuses');
 // Images téléchargées depuis Wikimedia Commons (assets/synchro/<id>.jpg) et leur crédit : { id: "Auteur, licence" }
 
 const redis = new Redis({ url: process.env.KV_REST_API_URL, token: process.env.KV_REST_API_TOKEN });
@@ -336,6 +337,7 @@ ${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><
 async function inscrire(b) {
   const email = normalizeEmail(b.email);
   if (!EMAIL_RE.test(email) || email.length > 200) return 'invalide';
+  if (achatRefuse(email)) return 'refuse';
   const rythme = RYTHMES[b.frequence] ? b.frequence : 'semaine';
   const prenom = String(b.prenom || '').replace(/[<>]/g, '').trim().slice(0, 40);
   const ab = (await redis.get(cleAb(email))) || { email, cree: Date.now(), statut: 'attente', envoyes: [] };
@@ -355,6 +357,7 @@ const MESSAGES_INSCRIPTION = {
   envoye: 'Presque fini : un e-mail de confirmation vient de partir. Clique sur le lien qu’il contient (pense à regarder dans les indésirables).',
   deja: 'Tu es déjà inscrit·e : ton rythme est mis à jour. Le prochain message arrivera quand il voudra.',
   invalide: 'Cette adresse e-mail ne semble pas valide. <a href="' + BASE + '">Réessayer</a>',
+  refuse: MESSAGE_INSCRIPTION_REFUSEE,
 };
 
 // Ouvrir son carnet sans le lien de l’e-mail (par exemple dans l’appli installée) : un code à 6 chiffres par e-mail.
@@ -400,6 +403,7 @@ async function verifierCode(b) {
 async function confirmer(email) {
   const ab = await redis.get(cleAb(email));
   if (!ab) return pageAccueil('Cette inscription n’existe plus. <a href="' + BASE + '">S’inscrire</a>');
+  if (achatRefuse(email)) return pageAccueil(MESSAGE_INSCRIPTION_REFUSEE);
   if (ab.statut !== 'actif') {
     ab.statut = 'actif'; ab.confirme = Date.now();
     // premier signe dans les heures qui suivent, à un moment imprévisible
