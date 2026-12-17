@@ -28,9 +28,10 @@ const JOUR = 86400000;
 // Rythmes : durée moyenne entre deux signes. L'intervalle suit une loi exponentielle (on ne sait
 // jamais quand le prochain arrive), bornée pour éviter deux signes trop rapprochés ou un trop long silence.
 const RYTHMES = {
-  jour: { nom: 'Environ un message par jour', moyenne: 1 * JOUR, min: .3 * JOUR, max: 2.5 * JOUR },
-  semaine: { nom: 'Deux à trois messages par semaine', moyenne: 2.6 * JOUR, min: .8 * JOUR, max: 6 * JOUR },
-  quinzaine: { nom: 'Un message tous les quinze jours environ', moyenne: 13 * JOUR, min: 5 * JOUR, max: 24 * JOUR },
+  // Rare et irrégulier, pour que chaque message reste un petit événement (l’Oracle du jour occupe déjà le quotidien).
+  semaine: { nom: 'Environ une fois par semaine', moyenne: 7 * JOUR, min: 3 * JOUR, max: 12 * JOUR },
+  quinzaine: { nom: 'Environ deux fois par mois', moyenne: 15 * JOUR, min: 7 * JOUR, max: 24 * JOUR },
+  mois: { nom: 'Environ une fois par mois', moyenne: 30 * JOUR, min: 14 * JOUR, max: 42 * JOUR },
 };
 const PLAFOND_JOUR = 150;   // garde-fou : l'offre gratuite de Brevo est partagée avec l'oracle du jour
 const PAR_TIC = 40;
@@ -253,7 +254,7 @@ Ordinateur : <b>icône d’installation dans la barre d’adresse</b> (Chrome, E
 }
 
 function pageAccueil(message = '') {
-  const options = Object.entries(RYTHMES).map(([k, r], i) => `<label><input type="radio" name="frequence" value="${k}"${i === 1 ? ' checked' : ''}> ${r.nom}</label>`).join('');
+  const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${k === 'semaine' ? ' checked' : ''}> ${r.nom}</label>`).join('');
   return gabarit('Le Scarabée, générateur de synchronicités | Psycho-Intuition', `<p class="centre" style="margin:0 0 10px"><img src="${BASE}/icone-180.png" alt="" width="84" height="84" style="border-radius:22px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)"></p><p class="kicker">Psycho-Intuition</p>
 <h1>Le Scarabée</h1>
 <p class="centre" style="margin:-6px 0 18px;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:1.25em;color:#f0c04e">un générateur de synchronicités</p>
@@ -324,7 +325,7 @@ async function pageCarnet(email) {
 }
 
 function pageReglages(email, ab, message = '') {
-  const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${ab.rythme === k ? ' checked' : ''}> ${r.nom}</label>`).join('');
+  const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${(RYTHMES[ab.rythme] ? ab.rythme : 'semaine') === k ? ' checked' : ''}> ${r.nom}</label>`).join('');
   return gabarit('Mes réglages | Psycho-Intuition', `<p class="centre petit" style="margin:0 0 14px"><a href="${BASE}">← Le Scarabée</a></p><p class="kicker">Le Scarabée</p><h1>Mes réglages</h1>${ab.statut === 'aucun' ? `<script>try{localStorage.removeItem('scarabee_carnet')}catch(e){}</script>` : ''}
 ${message ? `<div class="bloc centre">${message}</div>` : ''}
 ${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><b style="font-size:14px">Rythme des messages</b>${options}</div>
