@@ -258,7 +258,7 @@ function dailyOracleEmailHtml({ biaisEntry, techEntry, unsubscribeUrl, preferenc
     ? `P.-S. 🎄 La case du ${day} décembre du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> t’attend&#160;!`
     : `P.-S. 🎄 Toutes les cases du <a href="https://psycho-intuition.fr/avent" style="color:#2a7f7e; font-weight:700;">calendrier de l’avant-après</a> sont ouvertes, jusqu’à la fin de l’année.`;
   return `
-    <div style="background:#fbf6ec; padding:14px 10px 22px; border-radius:18px; max-width:560px; margin:0 auto;">
+    <div style="background:#fbf6ec; padding:16px 16px 24px; border-radius:18px; max-width:560px; margin:0 auto;">
     <img src="https://oracle.psycho-intuition.fr/assets/${guirlande}" width="520" alt="" style="display:block; width:100%; max-width:520px; height:auto; margin:0 auto 14px;">
     <div style="font-family: -apple-system, sans-serif; max-width: 520px; margin: 0 auto; color: #2c2c2c;">
       <p style="font-size: 16px; text-align:left; margin:0 0 24px;">
