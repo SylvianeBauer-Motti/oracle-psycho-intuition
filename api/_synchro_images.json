@@ -1,1 +1,127 @@
-{}
+{
+ "marc-aurele-chemin": {
+  "nom": "Marcus Aurelius Glyptothek Munich.jpg",
+  "credit": "Wikimedia Commons, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Glyptothek_Munich.jpg"
+ },
+ "marc-aurele-retraite": {
+  "nom": "Marcus Aurelius Louvre MR561 n02.jpg",
+  "credit": "Wikimedia Commons, CC BY 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Louvre_MR561_n02.jpg"
+ },
+ "epictete-depend": {
+  "nom": "Epicteti Enchiridion Latinis versibus adumbratum (Oxford 1715) frontispiece.jpg",
+  "credit": "William Sonmans / Michael Burghers, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece.jpg"
+ },
+ "seneque-differe": {
+  "nom": "Seneca-berlinantikensammlung-1.jpg",
+  "credit": "Calidius, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg"
+ },
+ "montaigne-danse": {
+  "nom": "Montaigne-Dumonstier.jpg",
+  "credit": "anonymous, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Montaigne-Dumonstier.jpg"
+ },
+ "montaigne-condition": {
+  "nom": "Essais Titelblatt (1588).png",
+  "credit": "Michel de Montaigne († 1592), Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Essais_Titelblatt_(1588).png"
+ },
+ "pascal-coeur": {
+  "nom": "Blaise Pascal Versailles.JPG",
+  "credit": "unknown; a copy of the painting of François II Quesnel, which was made for Gérar, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG"
+ },
+ "rilke-questions": {
+  "nom": "Rainer Maria Rilke, 1900.jpg",
+  "credit": "Unknown author Unknown author, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Rainer_Maria_Rilke,_1900.jpg"
+ },
+ "lao-tseu-pas": {
+  "nom": "Lao Zi by Ikarashi Shunmei.jpg",
+  "credit": "Igarashi Shunmel, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Lao_Zi_by_Ikarashi_Shunmei.jpg"
+ },
+ "hugo-luttent": {
+  "nom": "Victor Hugo by Étienne Carjat 1876 - full.jpg",
+  "credit": "Étienne Carjat, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Victor_Hugo_by_%C3%89tienne_Carjat_1876_-_full.jpg"
+ },
+ "proust-yeux": {
+  "nom": "Marcel Proust 1900.jpg",
+  "credit": "Otto Wegener, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Marcel_Proust_1895.jpg"
+ },
+ "weil-attention": {
+  "nom": "Simone Weil 1921.jpg",
+  "credit": "Anonymous (see Simone Weil, Œuvres , Gallimard, 1999, ISBN 9782070754342 : uncop, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Simone_Weil_1921.jpg"
+ },
+ "gibran-joie": {
+  "nom": "Kahlil Gibran 1913.jpg",
+  "credit": "Unknown author Unknown author, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Kahlil_Gibran_1913.jpg"
+ },
+ "dickinson-espoir": {
+  "nom": "Erithacus rubecula with cocked head.jpg",
+  "credit": "Francis C. Franklin, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Erithacus_rubecula_with_cocked_head.jpg"
+ },
+ "thoreau-bois": {
+  "nom": "Looking down at the water at Walden Pond.jpg",
+  "credit": "Bsadowski1, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Looking_down_at_the_water_at_Walden_Pond.jpg"
+ },
+ "heraclite-fleuve": {
+  "nom": "Ribera - Heráclito, P005479.jpg",
+  "credit": "Jusepe de Ribera, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Ribera_-_Her%C3%A1clito,_P005479.jpg"
+ },
+ "nietzsche-forme": {
+  "nom": "Albula Alps and Sils im Engadin.jpg",
+  "credit": "Tiia Monto, CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Albula_Alps_and_Sils_im_Engadin.jpg"
+ },
+ "jung-scarabee": {
+  "nom": "Cetonia aurata take off composition 05172009.jpg",
+  "credit": "Bernie, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Cetonia_aurata_take_off_composition_05172009.jpg"
+ },
+ "baudelaire-correspondances": {
+  "nom": "-Autumn Colours- (31994303088).jpg",
+  "credit": "Guido from Berlin, CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:-Autumn_Colours-_(31994303088).jpg"
+ },
+ "baudelaire-invitation": {
+  "nom": "Johannes Vermeer - View of Delft - 92 - Mauritshuis.jpg",
+  "credit": "Johannes Vermeer, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_View_of_Delft_-_92_-_Mauritshuis.jpg"
+ },
+ "rimbaud-sensation": {
+  "nom": "Felsoetold Wheat field, Hungary.jpg",
+  "credit": "Takkk, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Felsoetold_Wheat_field,_Hungary.jpg"
+ },
+ "verlaine-pleure": {
+  "nom": "Rain on a window.jpg",
+  "credit": "W.carter, CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rain_on_a_window.jpg"
+ },
+ "desbordes-roses": {
+  "nom": "Mountain roses on Raspberry Island-vertical.JPG",
+  "credit": "derivative work: Sten Porse ( talk ) Mountain_roses_on_Raspberry_Island.JPG : Na, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mountain_roses_on_Raspberry_Island-vertical.JPG"
+ },
+ "lamartine-lac": {
+  "nom": "Lac du Bourget.jpg",
+  "credit": "Florian73 at English Wikipedia, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lac_du_Bourget.jpg"
+ },
+ "ronsard-rose": {
+  "nom": "Redoute - Rosa gallica flore giganteo - brighter.jpg",
+  "credit": "Redoute_-_Rosa_gallica_flore_giganteo.jpg : Pierre-Joseph Redouté derivative wor, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_flore_giganteo_-_brighter.jpg"
+ }
+}
