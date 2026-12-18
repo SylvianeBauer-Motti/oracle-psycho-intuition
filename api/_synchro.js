@@ -617,7 +617,7 @@ module.exports = [
     famille: 'ecran',
     tonalite: 'joie',
     titre: 'La boîte derrière la plinthe',
-    image: 'Old tin box.jpg',
+    image: 'Old tin box for ice cream cone.jpg',
     texte: ['Dans Le Fabuleux Destin d’Amélie Poulain (2001), une jeune femme découvre, derrière une plinthe de sa salle de bains, une vieille boîte remplie de trésors d’enfant. Elle décide de retrouver son propriétaire, et cette petite enquête change le cours de sa propre vie.'],
     source: 'Le Fabuleux Destin d’Amélie Poulain, réalisé par Jean-Pierre Jeunet (2001)',
     ouverture: 'En rendant à un inconnu un morceau de son enfance, Amélie découvre ce qui l’anime. Une découverte fortuite peut devenir le point de départ d’un geste qui nous révèle des désirs jusque-là inexplorés.',
