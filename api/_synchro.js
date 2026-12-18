@@ -3572,7 +3572,7 @@ module.exports = [
     image: 'Charles Darwin by G. Richmond.jpg',
     texte: ['En 1838, Charles Darwin, vingt-neuf ans, pèse par écrit le pour et le contre du mariage. D’un côté : la liberté de voyager et de disposer de son temps. De l’autre : une compagne, une amie pour la vieillesse, « mieux qu’un chien, en tout cas ». Conclusion : « Se marier, se marier, se marier. CQFD. » Il épouse sa cousine Emma Wedgwood l’année suivante.'],
     source: 'Charles Darwin, notes sur le mariage (1838 ; traduction libre)',
-    ouverture: 'Darwin applique au mariage son goût des listes et des arguments, dans des notes où le sérieux côtoie un humour savoureux. Il a vécu plus de quarante ans avec Emma.',
+    ouverture: 'Darwin applique au mariage son goût des listes, avec un humour savoureux. Mais aucune colonne ne dit d’avance ce qu’elle deviendra : la liberté peut remplir une vie, la compagnie une autre, et la solitude peut se glisser dans l’une comme dans l’autre.',
     question: 'Peut-on décider d’aimer avec une liste ?',
     citation: { texte: 'Si vous craignez la solitude, ne vous mariez pas.', auteur: 'Anton Tchekhov', source: 'Carnets' } },
   { id: 'pareidolie',
