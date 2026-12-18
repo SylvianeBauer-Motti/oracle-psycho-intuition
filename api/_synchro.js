@@ -1141,7 +1141,7 @@ module.exports = [
     famille: 'poeme',
     tonalite: 'introspection',
     titre: 'Fuir, là-bas',
-    image: 'Sailing ship at sea painting.jpg',
+    image: 'Gisbert Combaz - Postcard of seagulls in the waves.jpg',
     texte: ['« La chair est triste, hélas ! et j’ai lu tous les livres. / Fuir ! là-bas fuir ! Je sens que des oiseaux sont ivres / D’être parmi l’écume inconnue et les cieux ! »'],
     source: 'Stéphane Mallarmé, « Brise marine » (écrit en 1865, paru en 1866 dans Le Parnasse contemporain)',
     ouverture: 'Le désir de partir dit souvent moins le lieu où l’on veut aller que ce que l’on ressent là où l’on est.',
