@@ -278,5 +278,35 @@
   "nom": "Wilma Rudolph 1960.jpg",
   "credit": "Lindeboom, Henk / Anefo, CC BY-SA 3.0 nl",
   "page": "https://commons.wikimedia.org/wiki/File:Wilma_Rudolph_1960.jpg"
+ },
+ "shackleton": {
+  "nom": "Ernest Shackleton and Frank Worsley watching the ice breaking up around the Endurance encased in ice 1915.jpg",
+  "credit": "State Library of New South Wales, No restrictions",
+  "page": "https://commons.wikimedia.org/wiki/File:Ernest_Shackleton_and_Frank_Worsley_watching_the_ice_breaking_up_around_the_Endurance_encased_in_ice_1915.jpg"
+ },
+ "guttmann": {
+  "nom": "Ludwig Guttmann.jpg",
+  "credit": "Unknown author Unknown author, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Ludwig_Guttmann.jpg"
+ },
+ "lotus-graine": {
+  "nom": "LotusBud0048a.jpg",
+  "credit": "Frank \"Fg2\" Gualtieri, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:LotusBud0048a.jpg"
+ },
+ "palmier-masada": {
+  "nom": "Masada Israel.jpg",
+  "credit": "MotherForker, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Masada_Israel.jpg"
+ },
+ "monarques": {
+  "nom": "Monarch In May.jpg",
+  "credit": "Kenneth Dwain Harrelson, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Monarch_In_May.jpg"
+ },
+ "pin-mathusalem": {
+  "nom": "Big bristlecone pine Pinus longaeva.jpg",
+  "credit": "Dcrjsr, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Big_bristlecone_pine_Pinus_longaeva.jpg"
  }
 }
