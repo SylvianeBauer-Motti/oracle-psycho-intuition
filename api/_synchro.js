@@ -2885,7 +2885,7 @@ module.exports = [
     famille: 'histoire',
     tonalite: 'curiosite',
     titre: 'Le voyage du mot orange',
-    image: 'Citrus sinensis.jpg',
+    image: 'Francisco de Zurbarán - Still Life with Lemons, Oranges and a Rose.jpg',
     texte: ['Le mot « orange » a fait un long voyage : du sanskrit au persan, puis à l’arabe, avant d’arriver en Europe. En chemin, il a perdu une lettre et gagné un éclat : en français, on l’a rapproché de l’or.'],
     source: 'Étymologie du mot « orange »',
     ouverture: 'Un mot familier garde la trace d’un voyage de plusieurs siècles.',
