@@ -2871,11 +2871,10 @@ module.exports = [
     question: 'Que voit-on de sa vie quand on prend de la hauteur ?',
     citation: { texte: 'Envole-toi bien loin de ces miasmes morbides ; / Va te purifier dans l’air supérieur.', auteur: 'Charles Baudelaire', source: '« Élévation », Les Fleurs du mal (1857)' } },
   { id: 'cousteau',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'histoire',
     tonalite: 'joie',
     titre: 'Respirer sous l’eau',
-    image: 'Jacques Cousteau.GPN-2003-00023.jpg',
+    image: 'Scuba Diving Samaesan Island.jpg',
     texte: ['En 1943, Jacques-Yves Cousteau et l’ingénieur Émile Gagnan mettent au point un détendeur qui permet de respirer sous l’eau avec une bouteille d’air, libre de ses mouvements. Le « monde du silence » s’ouvre à tous.'],
     source: 'Le scaphandre autonome Cousteau-Gagnan (1943)',
     ouverture: 'Une invention permet d’explorer librement un monde longtemps inaccessible.',
