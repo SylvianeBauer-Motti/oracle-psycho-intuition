@@ -2090,11 +2090,10 @@ module.exports = [
     question: 'Pourquoi le rire nous rend-il si humains ?',
     citation: { texte: 'Je me presse de rire de tout, de peur d’être obligé d’en pleurer.', auteur: 'Beaumarchais', source: 'Le Barbier de Séville (1775)' } },
   { id: 'horace-carpe',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'poeme',
     tonalite: 'joie',
     titre: 'Cueille le jour',
-    image: 'Carpe diem-Horatius.jpg',
+    image: 'Claude Monet - Poppy Field - adjusted.jpg',
     texte: ['« Cueille le jour, et fie-toi le moins possible au lendemain. »'],
     source: 'Horace, Odes, I, 11 (vers 23 av. J.-C. ; traduction libre)',
     ouverture: 'Le célèbre carpe diem n’est pas une injonction à tout vivre à toute vitesse. C’est une invitation à ne pas remettre indéfiniment ses plaisirs à plus tard.',
