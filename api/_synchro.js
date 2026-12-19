@@ -1294,7 +1294,7 @@ module.exports = [
     famille: 'histoire',
     tonalite: 'epreuve',
     titre: 'Dessiner avec des ciseaux',
-    image: 'Henri Matisse, Nu bleu IV, Nice, 1952, Musée Matisse de Nice.jpg',
+    image: 'Paris 8e Grand Palais Matisse 765.jpg',
     texte: ['En 1941, Henri Matisse, soixante et onze ans, subit une lourde opération. Il ne peut plus guère se tenir longtemps devant un chevalet. Depuis son lit ou son fauteuil, il découpe des formes dans du papier peint à la gouache. Il appelle cela « dessiner avec des ciseaux ».'],
     source: 'Henri Matisse, gouaches découpées (années 1940 à 1954)',
     ouverture: 'Matisse avait déjà utilisé la découpe auparavant ; elle devient alors un art à part entière. Changer d’outil a transformé ses possibilités de composition, et beaucoup voient dans ces œuvres l’aboutissement le plus libre de son art.',
