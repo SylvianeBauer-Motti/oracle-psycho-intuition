@@ -1215,9 +1215,9 @@
   "page": "https://commons.wikimedia.org/wiki/File:.00_1713_Phare_de_Ploumanac%27h,_Frankreich.jpg"
  },
  "philemon-baucis": {
-  "nom": "Elsheimer Jupiter and Mercury.jpg",
-  "credit": "Adam Elsheimer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Elsheimer_Jupiter_and_Mercury.jpg"
+  "nom": "Wonder Book-1-251.jpg",
+  "credit": "Arthur Rackham, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Wonder_Book-1-251.jpg"
  },
  "pieds-nus": {
   "nom": "Footprints in the sand.jpg",
@@ -1563,5 +1563,125 @@
   "nom": "Zhangzi in front of waterfalls.jpg",
   "credit": "Unknown author Unknown author, Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Zhangzi_in_front_of_waterfalls.jpg"
+ },
+ "shop-corner": {
+  "nom": "Gerard ter Borch - Woman Writing a Letter - 797 - Mauritshuis.jpg",
+  "credit": "Gerard ter Borch, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Gerard_ter_Borch_-_Woman_Writing_a_Letter_-_797_-_Mauritshuis.jpg"
+ },
+ "kepler-neige": {
+  "nom": "Wilson A. Bentley, Snowflake, c. 1905, Gelatin silver printing-out-paper print, 10.1 x 7.6 cm, MoMA, 393.2006.png",
+  "credit": "Wilson A. Bentley, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Wilson_A._Bentley,_Snowflake,_c._1905,_Gelatin_silver_printing-out-paper_print,_10.1_x_7.6_cm,_MoMA,_393.2006.png"
+ },
+ "hopkins-petrovka": {
+  "nom": "Unidentified boy, seated on park bench, probably in Washington, D.C., holding book LCCN94506123.jpg",
+  "credit": "National Photo Company, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Unidentified_boy,_seated_on_park_bench,_probably_in_Washington,_D.C.,_holding_book_LCCN94506123.jpg"
+ },
+ "miroir": {
+  "nom": "The Psyche mirror by Berthe Morisot jpg.jpg",
+  "credit": "Berthe Morisot, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Psyche_mirror_by_Berthe_Morisot_jpg.jpg"
+ },
+ "palette-saveurs": {
+  "nom": "Jean Siméon Chardin - 'La Brioche' (Cake) - WGA04779.jpg",
+  "credit": "Jean-Baptiste-Siméon Chardin, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Jean_Sim%C3%A9on_Chardin_-_%27La_Brioche%27_(Cake)_-_WGA04779.jpg"
+ },
+ "palindrome": {
+  "nom": "Sator Square at Oppède.jpg",
+  "credit": "M Disdero, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sator_Square_at_Opp%C3%A8de.jpg"
+ },
+ "personnage-invite": {
+  "nom": "Jean Honoré Fragonard, Young Girl Reading, c. 1769, NGA 46303.jpg",
+  "credit": "Jean Honoré Fragonard, CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jean_Honor%C3%A9_Fragonard,_Young_Girl_Reading,_c._1769,_NGA_46303.jpg"
+ },
+ "porte-fermee": {
+  "nom": "The White Door and the Golden Cupboard).jpg",
+  "credit": "Vilhelm Hammershøi, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_White_Door_and_the_Golden_Cupboard).jpg"
+ },
+ "renoir-parapluies": {
+  "nom": "Pierre-Auguste Renoir, The Umbrellas, ca. 1881-86.jpg",
+  "credit": "Pierre-Auguste Renoir, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir,_The_Umbrellas,_ca._1881-86.jpg"
+ },
+ "vangogh-tournesols": {
+  "nom": "Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg",
+  "credit": "Vincent van Gogh, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Sunflowers_(1888,_National_Gallery_London).jpg"
+ },
+ "la-tour-madeleine": {
+  "nom": "0 La Madeleine à la veilleuse - Georges de La Tour - Louvre RF 1949-11 (1).JPG",
+  "credit": "Georges de La Tour, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:0_La_Madeleine_%C3%A0_la_veilleuse_-_Georges_de_La_Tour_-_Louvre_RF_1949-11_(1).JPG"
+ },
+ "bain-lumiere": {
+  "nom": "Hammershøi Dust motes dancing.jpg",
+  "credit": "Vilhelm Hammershøi, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Hammersh%C3%B8i_Dust_motes_dancing.jpg"
+ },
+ "allais-monochrome": {
+  "nom": "Allais Alphonse 1883 Carre albi.jpg",
+  "credit": "Alphonse Allais, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Allais_Alphonse_1883_Carre_albi.jpg"
+ },
+ "aquarelle-mouillee": {
+  "nom": "John Singer Sargent - Rio dei Mendicanti, Venice - Google Art Project.jpg",
+  "credit": "John Singer Sargent, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Rio_dei_Mendicanti,_Venice_-_Google_Art_Project.jpg"
+ },
+ "holderlin-sauve": {
+  "nom": "Caspar David Friedrich - Wanderer above the Sea of Fog.jpeg",
+  "credit": "Caspar David Friedrich, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg"
+ },
+ "evades-marteau": {
+  "nom": "Geological hammer.jpg",
+  "credit": "Chmee2, CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Geological_hammer.jpg"
+ },
+ "gautier-merle": {
+  "nom": "Turdus merula snow.jpg",
+  "credit": "Lord of Konrad, CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Turdus_merula_snow.jpg"
+ },
+ "apollinaire-dromadaire": {
+  "nom": "Le Dromadaire (Apollinaire - Le Bestiaire, ou Cortège d'Orphée).jpg",
+  "credit": "Raoul Dufy, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Le_Dromadaire_(Apollinaire_-_Le_Bestiaire,_ou_Cort%C3%A8ge_d%27Orph%C3%A9e).jpg"
+ },
+ "lafontaine-rats": {
+  "nom": "Grandville - Fables de La Fontaine - 01-09 . Le Rat de ville et le Rat des champs.jpg",
+  "credit": "Grandville, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Grandville_-_Fables_de_La_Fontaine_-_01-09_._Le_Rat_de_ville_et_le_Rat_des_champs.jpg"
+ },
+ "bruegel-jeux": {
+  "nom": "Pieter Bruegel the Elder - Children’s Games - Google Art Project.jpg",
+  "credit": "Pieter Bruegel l’Ancien, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg"
+ },
+ "anderson-machine": {
+  "nom": "Underwood Standard Typewriter No. 5 (colored).jpg",
+  "credit": "Auteur inconnu, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Underwood_Standard_Typewriter_No._5_(colored).jpg"
+ },
+ "frankl-neuf-jours": {
+  "nom": "Viktor Frankl2.jpg",
+  "credit": "Prof. Dr. Franz Vesely, CC BY-SA 3.0 de",
+  "page": "https://commons.wikimedia.org/wiki/File:Viktor_Frankl2.jpg"
+ },
+ "arbres-hiroshima": {
+  "nom": "Hibakujumoku at Hiroshima peace memorial park 03.jpg",
+  "credit": "Raydann, CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hibakujumoku_at_Hiroshima_peace_memorial_park_03.jpg"
+ },
+ "matisse-bonheur": {
+  "nom": "Bonheur Matisse.jpg",
+  "credit": "Henri Matisse, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Bonheur_Matisse.jpg"
  }
 }
