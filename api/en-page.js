@@ -3,6 +3,7 @@
 //   GET  /en          → la page (visite comptée, hors robots et appareils exclus)
 //   POST /en/notify   → inscription à la liste d'attente + e-mail de confirmation
 //   GET  /en/remove   → retrait de la liste (lien de l'e-mail de confirmation)
+//   POST /en/lu       → « vraie lecture » : la personne est restée 8 s et a fait défiler la page
 // Les totaux (visites, inscrit·es) s'affichent sur psycho-intuition.fr/visites.
 
 const { countVisit, addEnWaitlist, removeEnWaitlist, normalizeEmail, underLimit, unsubscribeToken, verifyUnsubscribeToken } = require('./_db');
@@ -100,7 +101,8 @@ function page() {
 <p class="petit">Your address is used for this purpose only. You can remove it at any time with the link in the confirmation email.</p>
 </form>
 <h2>About</h2>
-<p class="apropos">The course was created by Sylviane Bauer-Motti, founder of Psycho-Intuition, based in Paris. Her approach combines intuitive practice with a careful look at how the mind works: attention, memory, emotions and the cognitive biases that can make us see what we expect to see.</p>`,
+<p class="apropos">The course was created by Sylviane Bauer-Motti, founder of Psycho-Intuition, based in Paris. Her approach combines intuitive practice with a careful look at how the mind works: attention, memory, emotions and the cognitive biases that can make us see what we expect to see.</p>
+<script>(function(){var t0=Date.now(),bouge=false,fait=false;function lu(){if(fait||!bouge||Date.now()-t0<8000)return;fait=true;try{navigator.sendBeacon('/en/lu')}catch(e){}}addEventListener('scroll',function(){if(window.scrollY>150)bouge=true;lu()},{passive:true});setInterval(lu,2000)})()</script>`,
   });
 }
 
@@ -150,6 +152,13 @@ module.exports = async function handler(req, res) {
       return await notify(req, res);
     }
     if (action === 'remove') return await remove(req, res);
+    // Vraie lecture : envoyée par la page quand la personne reste 8 s et fait défiler (voir page()).
+    if (action === 'lu') {
+      if (req.method === 'POST' && req.ua && !BOT_RE.test(req.ua) && !req.nc) {
+        try { await countVisit('en:lecture'); } catch (err) { console.log('[en] lecture:', err.message); }
+      }
+      return res.status(204).send('');
+    }
     if (action) { res.setHeader('Location', PAGE_URL); return res.status(302).send(''); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).send('');
     if (req.method === 'GET' && req.ua && !BOT_RE.test(req.ua) && !req.nc) {

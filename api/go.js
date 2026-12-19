@@ -125,6 +125,7 @@ ${ligne('↳ depuis un autre site ou une appli qui le signale', cal['oracle:autr
 </table></section>`;
   // Test d'un public anglophone : page psycho-intuition.fr/en et sa liste d'attente.
   const enVisites = await visitStats('en:visite', 31);
+  const enLectures = await visitStats('en:lecture', 31);
   let enInscrits = 0;
   let enInterets = {};
   try { enInscrits = await countEnWaitlist(); enInterets = await enWaitlistInterets(); } catch (err) { console.log('[go] liste anglaise:', err.message); }
@@ -132,6 +133,7 @@ ${ligne('↳ depuis un autre site ou une appli qui le signale', cal['oracle:autr
   const enLignes = Object.entries(EN_LIBELLES).map(([k, l]) => `<tr><td>${l}</td><td>${enInterets[k] || 0}</td></tr>`).join('');
   blocs += `<section><h2>🇬🇧 Page anglaise de la formation <span>psycho-intuition.fr/en</span></h2>
 <div class="big"><b>${sum(enVisites)}</b> visite${sum(enVisites) > 1 ? 's' : ''} sur 31 jours</div><table>
+<tr><td>Vraies lectures : restées au moins 8 secondes et ont fait défiler la page (compté depuis le 19 décembre)</td><td>${sum(enLectures)}</td></tr>
 <tr><td>Inscrit·es sur la liste d’attente (depuis le début)</td><td>${enInscrits} personne${enInscrits > 1 ? 's' : ''}</td></tr>
 ${enLignes}
 </table></section>`;

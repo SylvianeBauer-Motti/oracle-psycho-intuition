@@ -449,7 +449,7 @@ async function statistiques() {
   const familles = {}; for (const s of signes) { const f = familles[s.famille] || (familles[s.famille] = { envois: 0, aimes: 0, signes: 0 }); f.envois += s.envois; f.aimes += s.aimes; f.signes++; }
   const delais = (await redis.lrange('synchro_delais', 0, 4999)).map((x) => (typeof x === 'string' ? JSON.parse(x) : x)).map((x) => x.j).sort((a, b) => a - b);
   return { abonnes: abs.filter(Boolean).length, parRythme, envois: signes.reduce((a, s) => a + s.envois, 0), aimes: signes.reduce((a, s) => a + s.aimes, 0),
-    delaiMedianHeures: delais.length ? delais[Math.floor(delais.length / 2)] : null, familles, tonalites, meilleurs: signes.filter((s) => s.envois).sort((a, b) => b.aimes / b.envois - a.aimes / a.envois || b.aimes - a.aimes).slice(0, 10), vivier: VIVIER.length };
+    delaiMedianHeures: delais.length ? delais[Math.floor(delais.length / 2)] : null, familles, tonalites, meilleurs: signes.filter((s) => s.envois).sort((a, b) => b.aimes / b.envois - a.aimes / a.envois || b.aimes - a.aimes).slice(0, 10), vivier: VIVIER.filter((s) => !s.off).length };
 }
 
 async function handler(req, res) {
