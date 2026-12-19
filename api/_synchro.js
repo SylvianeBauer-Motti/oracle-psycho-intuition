@@ -1102,11 +1102,10 @@ module.exports = [
     question: 'Savoir qu’une chose est éphémère empêche-t-il de la pleurer ?',
     citation: { texte: 'Le monde n’est que changement, la vie n’est qu’opinion.', auteur: 'Marc Aurèle', source: 'Pensées, IV, 3' } },
   { id: 'ryokan-lune',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'poeme',
     tonalite: 'joie',
     titre: 'La lune à la fenêtre',
-    image: 'A full moon.jpg',
+    image: 'Yoshitoshi - 100 Aspects of the Moon - 74.jpg',
     texte: ['« Le voleur / a oublié de prendre / la lune à la fenêtre. »'],
     source: 'Haïku traditionnellement attribué au moine Ryōkan (1758-1831 ; traduction libre)',
     ouverture: 'La tradition associe ce poème au cambriolage de la cabane de Ryōkan. Que l’anecdote soit vraie ou non, elle oppose ce que l’on peut emporter à une beauté qui n’appartient à personne.',
