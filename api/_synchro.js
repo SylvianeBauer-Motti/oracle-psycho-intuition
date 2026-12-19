@@ -1052,7 +1052,7 @@ module.exports = [
     famille: 'poeme',
     tonalite: 'epreuve',
     titre: 'Ce qui sauve',
-    image: 'Caspar David Friedrich - Wanderer above the Sea of Fog.jpeg',
+    image: 'Ivan aivazovsky, la nona onda, 1850.JPG',
     texte: ['« Mais là où est le danger, / croît aussi ce qui sauve. »'],
     source: 'Friedrich Hölderlin, « Patmos » (1803 ; traduction libre)',
     ouverture: 'Hölderlin réunit dans une même image le danger et le salut. Ce n’est pas une promesse : c’est une invitation à envisager que des ressources puissent subsister au cœur d’une situation difficile.',
