@@ -1653,11 +1653,10 @@ module.exports = [
     question: 'Est-ce la note qui change, ou ce qui l’entoure ?',
     citation: { texte: 'La vie oscille, comme un pendule, de droite à gauche, de la souffrance à l’ennui.', auteur: 'Arthur Schopenhauer', source: 'Le Monde comme volonté et comme représentation (1819)' } },
   { id: 'cle',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'introspection',
     titre: 'La clé',
-    image: 'Bit Key by Russell & Erwin Mfg.jpg',
+    image: 'Antique Keys Pays basque.jpg',
     texte: ['On garde parfois des clés dont on a oublié la serrure. Elles restent au fond d’un tiroir, sans qu’on se décide à les jeter, au cas où.'],
     source: 'Question',
     ouverture: 'Une clé oubliée peut évoquer une possibilité ancienne, un accès devenu inutile, ou une porte qui attend encore. Toutes les clés n’ont pas vocation à retrouver leur serrure.',
