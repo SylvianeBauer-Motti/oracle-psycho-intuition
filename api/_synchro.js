@@ -792,7 +792,7 @@ module.exports = [
     famille: 'texte',
     tonalite: 'introspection',
     titre: 'Demeurer en repos',
-    image: 'Vilhelm hammershøi, interno, strandgade 30, 1901.jpg',
+    image: 'Adolph von Menzel - Interior of a Room with Balcon - WGA15044.jpg',
     texte: ['« Tout le malheur des hommes vient d’une seule chose, qui est de ne savoir pas demeurer en repos, dans une chambre. »'],
     source: 'Blaise Pascal, Pensées, « Divertissement » (publication posthume, 1670)',
     ouverture: 'Pascal ne fait pas l’éloge de l’immobilité. Dans sa réflexion sur le divertissement, il observe combien nous cherchons des occupations qui nous détournent des questions difficiles de l’existence.',

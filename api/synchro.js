@@ -57,7 +57,7 @@ const sansBalises = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nb
 async function imageDe(s, chercher = true) {
   if (!s || !s.image || s.imageEcartee) return null; // imageEcartee : image refusée, la carte part sans image
   const loc = IMAGES_LOCALES[s.id];
-  if (loc && loc.nom === s.image) return { url: adresseImage(s), credit: loc.credit, page: loc.page, nom: s.image, local: true };
+  if (loc && loc.nom === s.image) return { url: adresseImage(s), credit: loc.credit, page: loc.page, legende: loc.legende, nom: s.image, local: true };
   const x = await redis.get(cleImg(s.id));
   const memeNom = x && x.nom === s.image;
   if (memeNom && x.url) return x;
@@ -273,6 +273,7 @@ h1{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(32px,7
 .visuel .credit{position:absolute;right:0;bottom:0;max-width:70%;background:rgba(7,29,39,.62);color:#dfe9ea;border-radius:10px 0 0 0;padding:3px 9px;font-size:10.5px;text-align:right}
 .ornement{display:flex;align-items:center;gap:10px;margin:18px 0;color:#c9932f;font-size:13px;letter-spacing:.4em}
 .ornement::before,.ornement::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,147,47,.6),transparent)}
+.legende{margin:20px 0 0;font-size:13.5px;line-height:1.55;color:#5f7379;text-align:center}.legende span{display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#b07c1c;margin-bottom:4px}
 .echo{margin:16px 0 0;font-size:14px;color:#6b7f86;font-style:italic;text-align:center}
 .visuel img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#0a2230}
 .carte .corps{padding:46px 24px 26px;position:relative}.regard{font-style:italic;color:#4f7480;text-align:center;margin:0 0 16px}
@@ -345,6 +346,7 @@ async function pageSigne(jeton) {
 ${s.source && s.source !== 'Invitation' && s.source !== 'Question' && s.source !== 'Observation' ? `<p class="source">${esc(s.source)}</p>` : ''}
 <div class="ornement">✦</div>
 <p class="ouverture">${esc(s.ouverture)}</p><div class="ornement">✦ ✦ ✦</div>${s.citation ? `<div class="meditation"><small>À méditer</small><blockquote>${esc(s.citation.texte).replace(/ \/ /g, '<br>')}</blockquote><cite>${esc(s.citation.auteur)}${s.citation.source ? ', ' + esc(s.citation.source) : ''}</cite></div>` : `<p class="question">${esc(s.question)}</p>`}
+${im && im.legende ? `<p class="legende"><span>L’image</span>${esc(im.legende).replace(/\*([^*]+)\*/g, '<i>$1</i>')}</p>` : ''}
 <p class="echo">Dans les jours qui viennent, remarque si ce message trouve spontanément un écho autour de toi : une rencontre, un mot, une image, une situation. Il peut aussi n’en trouver aucun, et rester simplement une découverte à savourer pour elle-même.</p>
 <div class="parle"><button type="button" id="aime" class="${rec.aime ? 'on' : ''}">${rec.aime ? '✦ Ce message m’a parlé' : '✦ Ça m’a parlé'}</button>
 <p class="petit" id="aime-info">${rec.aime ? 'Noté le ' + esc(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'long' }).format(new Date(rec.aime))) + '.' : 'Lorsque ce message devient pour toi synchronicité, sur le moment ou plus tard, clique sur ce bouton : ce clic est horodaté et consigné dans ton carnet.'}</p>

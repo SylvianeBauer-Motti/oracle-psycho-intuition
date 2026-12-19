@@ -2,67 +2,80 @@
  "marc-aurele-chemin": {
   "nom": "Marcus Aurelius Glyptothek Munich.jpg",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Glyptothek_Munich.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Glyptothek_Munich.jpg",
+  "legende": "Buste de Marc Aurèle, Glyptothèque de Munich."
  },
  "marc-aurele-retraite": {
   "nom": "Marcus Aurelius Louvre MR561 n02.jpg",
   "credit": "Wikimedia Commons, CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Louvre_MR561_n02.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Louvre_MR561_n02.jpg",
+  "legende": "Buste de Marc Aurèle, musée du Louvre."
  },
  "epictete-depend": {
   "nom": "Epicteti Enchiridion Latinis versibus adumbratum (Oxford 1715) frontispiece.jpg",
   "credit": "William Sonmans / Michael Burghers, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece.jpg",
+  "legende": "Épictète, frontispice d’une édition du *Manuel* (Oxford, 1715)."
  },
  "seneque-differe": {
   "nom": "Seneca-berlinantikensammlung-1.jpg",
   "credit": "Calidius, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg",
+  "legende": "Buste de Sénèque, collection d’antiquités de Berlin."
  },
  "montaigne-danse": {
   "nom": "Montaigne-Dumonstier.jpg",
   "credit": "anonymous, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Montaigne-Dumonstier.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Montaigne-Dumonstier.jpg",
+  "legende": "Michel de Montaigne, portrait d’après Daniel Dumonstier."
  },
  "montaigne-condition": {
   "nom": "Essais Titelblatt (1588).png",
   "credit": "Michel de Montaigne († 1592), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Essais_Titelblatt_(1588).png"
+  "page": "https://commons.wikimedia.org/wiki/File:Essais_Titelblatt_(1588).png",
+  "legende": "Page de titre des *Essais*, édition de 1588."
  },
  "pascal-coeur": {
   "nom": "Blaise Pascal Versailles.JPG",
   "credit": "unknown; a copy of the painting of François II Quesnel, which was made for Gérar, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles.JPG",
+  "legende": "Blaise Pascal, copie d’après le portrait de François II Quesnel (château de Versailles)."
  },
  "rilke-questions": {
   "nom": "Rainer Maria Rilke, 1900.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Rainer_Maria_Rilke,_1900.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Rainer_Maria_Rilke,_1900.jpg",
+  "legende": "Rainer Maria Rilke en 1900."
  },
  "lao-tseu-pas": {
   "nom": "Lao Zi by Ikarashi Shunmei.jpg",
   "credit": "Igarashi Shunmel, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Lao_Zi_by_Ikarashi_Shunmei.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Lao_Zi_by_Ikarashi_Shunmei.jpg",
+  "legende": "Laozi, peinture d’Igarashi Shunmei."
  },
  "hugo-luttent": {
   "nom": "Victor Hugo by Étienne Carjat 1876 - full.jpg",
   "credit": "Étienne Carjat, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Victor_Hugo_by_%C3%89tienne_Carjat_1876_-_full.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Victor_Hugo_by_%C3%89tienne_Carjat_1876_-_full.jpg",
+  "legende": "Victor Hugo photographié par Étienne Carjat en 1876."
  },
  "proust-yeux": {
   "nom": "Marcel Proust 1900.jpg",
   "credit": "Otto Wegener, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Marcel_Proust_1895.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Marcel_Proust_1895.jpg",
+  "legende": "Marcel Proust vers 1900, photographie d’Otto Wegener."
  },
  "weil-attention": {
   "nom": "Simone Weil 1921.jpg",
   "credit": "Anonymous (see Simone Weil, Œuvres , Gallimard, 1999, ISBN 9782070754342 : uncop, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Simone_Weil_1921.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Simone_Weil_1921.jpg",
+  "legende": "Simone Weil en 1921."
  },
  "gibran-joie": {
   "nom": "Kahlil Gibran 1913.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Kahlil_Gibran_1913.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Kahlil_Gibran_1913.jpg",
+  "legende": "Khalil Gibran en 1913."
  },
  "dickinson-espoir": {
   "nom": "Erithacus rubecula with cocked head.jpg",
@@ -72,22 +85,26 @@
  "thoreau-bois": {
   "nom": "Looking down at the water at Walden Pond.jpg",
   "credit": "Bsadowski1, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Looking_down_at_the_water_at_Walden_Pond.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Looking_down_at_the_water_at_Walden_Pond.jpg",
+  "legende": "L’étang de Walden, dans le Massachusetts."
  },
  "heraclite-fleuve": {
   "nom": "Ribera - Heráclito, P005479.jpg",
   "credit": "Jusepe de Ribera, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Ribera_-_Her%C3%A1clito,_P005479.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Ribera_-_Her%C3%A1clito,_P005479.jpg",
+  "legende": "Jusepe de Ribera, *Héraclite*, musée du Prado, Madrid."
  },
  "nietzsche-forme": {
   "nom": "Albula Alps and Sils im Engadin.jpg",
   "credit": "Tiia Monto, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Albula_Alps_and_Sils_im_Engadin.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Albula_Alps_and_Sils_im_Engadin.jpg",
+  "legende": "Sils-Maria et les Alpes de l’Albula, où Nietzsche passait ses étés."
  },
  "jung-scarabee": {
   "nom": "Cetonia aurata take off composition 05172009.jpg",
   "credit": "Bernie, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Cetonia_aurata_take_off_composition_05172009.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Cetonia_aurata_take_off_composition_05172009.jpg",
+  "legende": "Une cétoine dorée, l’insecte de l’anecdote racontée par Jung."
  },
  "baudelaire-correspondances": {
   "nom": "-Autumn Colours- (31994303088).jpg",
@@ -97,7 +114,8 @@
  "baudelaire-invitation": {
   "nom": "Johannes Vermeer - View of Delft - 92 - Mauritshuis.jpg",
   "credit": "Johannes Vermeer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_View_of_Delft_-_92_-_Mauritshuis.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_View_of_Delft_-_92_-_Mauritshuis.jpg",
+  "legende": "Johannes Vermeer, *Vue de Delft* (vers 1660-1661), Mauritshuis, La Haye."
  },
  "rimbaud-sensation": {
   "nom": "Felsoetold Wheat field, Hungary.jpg",
@@ -117,7 +135,8 @@
  "lamartine-lac": {
   "nom": "Lac du Bourget.jpg",
   "credit": "Florian73 at English Wikipedia, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Lac_du_Bourget.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Lac_du_Bourget.jpg",
+  "legende": "Le lac du Bourget, le lac du poème."
  },
  "ronsard-rose": {
   "nom": "Redoute - Rosa gallica flore giganteo - brighter.jpg",
@@ -127,7 +146,8 @@
  "hokusai-vague": {
   "nom": "Tsunami by hokusai 19th century.jpg",
   "credit": "Katsushika Hokusai, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+  "legende": "Katsushika Hokusai, *La Grande Vague de Kanagawa*, série des *Trente-six vues du mont Fuji* (vers 1830-1832)."
  },
  "hokusai-cent-ans": {
   "nom": "Hokusai portrait.jpg",
@@ -137,57 +157,68 @@
  "friedrich-voyageur": {
   "nom": "Caspar David Friedrich - Wanderer above the sea of fog.jpg",
   "credit": "Caspar David Friedrich, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg",
+  "legende": "Caspar David Friedrich, *Le Voyageur contemplant une mer de nuages* (vers 1818), Kunsthalle de Hambourg."
  },
  "vermeer-laitiere": {
   "nom": "Johannes Vermeer - Het melkmeisje - Google Art Project.jpg",
   "credit": "Johannes Vermeer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.jpg",
+  "legende": "Johannes Vermeer, *La Laitière* (vers 1658), Rijksmuseum, Amsterdam."
  },
  "van-gogh-nuit": {
   "nom": "Van Gogh - Starry Night - Google Art Project.jpg",
   "credit": "Vincent van Gogh, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg",
+  "legende": "Vincent van Gogh, *La Nuit étoilée* (1889), Museum of Modern Art, New York."
  },
  "monet-impression": {
   "nom": "Monet - Impression, Sunrise.jpg",
   "credit": "Claude Monet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
+  "legende": "Claude Monet, *Impression, soleil levant* (1872), musée Marmottan Monet, Paris."
  },
  "icare-laboureur": {
   "nom": "Pieter Bruegel de Oude - De val van Icarus.jpg",
   "credit": "After Pieter Bruegel the Elder, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_de_Oude_-_De_val_van_Icarus.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_de_Oude_-_De_val_van_Icarus.jpg",
+  "legende": "*La Chute d’Icare*, d’après Pieter Bruegel l’Ancien, Musées royaux des beaux-arts de Belgique, Bruxelles."
  },
  "turner-lievre": {
   "nom": "Turner - Rain, Steam and Speed - National Gallery file.jpg",
   "credit": "J. M. W. Turner, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Turner_-_Rain,_Steam_and_Speed_-_National_Gallery_file.jpg",
+  "legende": "J. M. W. Turner, *Pluie, vapeur et vitesse* (1844), National Gallery, Londres."
  },
  "holbein-ambassadeurs": {
   "nom": "Hans Holbein the Younger - The Ambassadors - Google Art Project.jpg",
   "credit": "Hans Holbein the Younger, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg",
+  "legende": "Hans Holbein le Jeune, *Les Ambassadeurs* (1533), National Gallery, Londres."
  },
  "durer-lievre": {
   "nom": "Albrecht Dürer - Hare, 1502 - Google Art Project.jpg",
   "credit": "Albrecht Dürer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg",
+  "legende": "Albrecht Dürer, *Le Jeune Lièvre* (1502), Albertina, Vienne."
  },
  "seuil-porte": {
   "nom": "Interior. Strandgade 30 (SM 2402).png",
   "credit": "Vilhelm Hammershøi, PDM-owner",
-  "page": "https://commons.wikimedia.org/wiki/File:Interior._Strandgade_30_(SM_2402).png"
+  "page": "https://commons.wikimedia.org/wiki/File:Interior._Strandgade_30_(SM_2402).png",
+  "legende": "Vilhelm Hammershøi, *Intérieur, Strandgade 30* (1901), Statens Museum for Kunst, Copenhague."
  },
  "coraux-lune": {
   "nom": "FGBNMS - Coral Spawning (32330899546).jpg",
   "credit": "National Marine Sanctuaries, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:FGBNMS_-_Coral_Spawning_(32330899546).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:FGBNMS_-_Coral_Spawning_(32330899546).jpg",
+  "legende": "La ponte des coraux, dans le golfe du Mexique."
  },
  "galle-verre": {
   "nom": "Émile Gallé, Vase Angraecum.jpg",
   "credit": "Cédric Amey, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:%C3%89mile_Gall%C3%A9,_Vase_Angraecum.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:%C3%89mile_Gall%C3%A9,_Vase_Angraecum.jpg",
+  "legende": "Émile Gallé, vase *Angraecum*."
  },
  "illusion-frequence": {
   "nom": "The yellow car - geograph.org.uk - 8039367.jpg",
@@ -202,42 +233,50 @@
  "treve-noel": {
   "nom": "Christmas Truce 1914 IWM Q 50719.jpg",
   "credit": "Harold Burge Robson, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Christmas_Truce_1914_IWM_Q_50719.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Christmas_Truce_1914_IWM_Q_50719.jpg",
+  "legende": "Soldats britanniques et allemands pendant la trêve de Noël de 1914."
  },
  "escher-metamorphose": {
   "nom": "Monarch butterfly after emerging from chrysalis (27850956870).jpg",
   "credit": "USFWSmidwest, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Monarch_butterfly_after_emerging_from_chrysalis_(27850956870).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Monarch_butterfly_after_emerging_from_chrysalis_(27850956870).jpg",
+  "legende": "Un papillon monarque qui vient de sortir de sa chrysalide : les œuvres d’Escher sont encore protégées par le droit d’auteur."
  },
  "calvino-villes": {
   "nom": "Claude Monet, Le Grand Canal.jpg",
   "credit": "Claude Monet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet,_Le_Grand_Canal.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet,_Le_Grand_Canal.jpg",
+  "legende": "Claude Monet, *Le Grand Canal*, Venise (1908)."
  },
  "brancusi-oiseau": {
   "nom": "Black Headed-Gull with Sky Background (10859966613).jpg",
   "credit": "Jacob Spinks from Northamptonshire, England, CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Black_Headed-Gull_with_Sky_Background_(10859966613).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Black_Headed-Gull_with_Sky_Background_(10859966613).jpg",
+  "legende": "Une mouette en vol : les œuvres de Brancusi sont encore protégées par le droit d’auteur."
  },
  "dali-montres": {
   "nom": "Antique pocket watch (Unsplash).jpg",
   "credit": "photo-nic.co.uk nic chiro, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Antique_pocket_watch_(Unsplash).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Antique_pocket_watch_(Unsplash).jpg",
+  "legende": "Une montre de poche ancienne : les tableaux de Dalí sont encore protégés par le droit d’auteur."
  },
  "hugo-demain": {
   "nom": "(Barcelona) Between Quilleboeuf and Villequier 1834 engraved by Robert Brandard after William Turner - Tate Britain.jpg",
   "credit": "Didier Descouens, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:(Barcelona)_Between_Quilleboeuf_and_Villequier_1834_engraved_by_Robert_Brandard_after_William_Turner_-_Tate_Britain.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:(Barcelona)_Between_Quilleboeuf_and_Villequier_1834_engraved_by_Robert_Brandard_after_William_Turner_-_Tate_Britain.jpg",
+  "legende": "*Entre Quillebeuf et Villequier*, gravure de Robert Brandard d’après William Turner (1834). C’est à Villequier que repose Léopoldine, la fille de Hugo."
  },
  "borges-bibliotheque": {
   "nom": "Austria - Admont Abbey Library - 1277.jpg",
   "credit": "Jorge Royan, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Austria_-_Admont_Abbey_Library_-_1277.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Austria_-_Admont_Abbey_Library_-_1277.jpg",
+  "legende": "La bibliothèque de l’abbaye d’Admont, en Autriche."
  },
  "oppenheim-fourrure": {
   "nom": "Teacup and Saucer MET DP262453.jpg",
   "credit": "Wikimedia Commons, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Teacup_and_Saucer_MET_DP262453.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Teacup_and_Saucer_MET_DP262453.jpg",
+  "legende": "Une simple tasse et sa soucoupe (Metropolitan Museum of Art) : l’œuvre de Meret Oppenheim est encore protégée par le droit d’auteur."
  },
  "effet-mcgurk": {
   "nom": "Close up man lips.jpg",
@@ -247,12 +286,14 @@
  "hibou-chatte": {
   "nom": "Edward Lear The Owl and the Pussy Cat 1.jpg",
   "credit": "Edward Lear, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Edward_Lear_The_Owl_and_the_Pussy_Cat_1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Edward_Lear_The_Owl_and_the_Pussy_Cat_1.jpg",
+  "legende": "Edward Lear, dessin pour « The Owl and the Pussy-cat »."
  },
  "mallarme-fuir": {
   "nom": "Gisbert Combaz - Postcard of seagulls in the waves.jpg",
   "credit": "Gisbert Combaz, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Gisbert_Combaz_-_Postcard_of_seagulls_in_the_waves.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Gisbert_Combaz_-_Postcard_of_seagulls_in_the_waves.jpg",
+  "legende": "Gisbert Combaz, carte postale aux mouettes, vers 1900."
  },
  "kintsugi": {
   "nom": "Kintsugi.jpg",
@@ -262,32 +303,38 @@
  "terry-fox": {
   "nom": "TerryFoxToronto19800712.JPG",
   "credit": "Jeremy Gilbert, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:TerryFoxToronto19800712.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:TerryFoxToronto19800712.JPG",
+  "legende": "Terry Fox à Toronto, le 12 juillet 1980."
  },
  "beethoven-applaudissements": {
   "nom": "Beethoven.jpg",
   "credit": "Joseph Karl Stieler, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Beethoven.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Beethoven.jpg",
+  "legende": "Ludwig van Beethoven, portrait par Joseph Karl Stieler (1820)."
  },
  "braille": {
   "nom": "Louis Braille.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Louis_Braille.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Louis_Braille.jpg",
+  "legende": "Louis Braille."
  },
  "wilma-rudolph": {
   "nom": "Wilma Rudolph 1960.jpg",
   "credit": "Lindeboom, Henk / Anefo, CC BY-SA 3.0 nl",
-  "page": "https://commons.wikimedia.org/wiki/File:Wilma_Rudolph_1960.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Wilma_Rudolph_1960.jpg",
+  "legende": "Wilma Rudolph en 1960."
  },
  "shackleton": {
   "nom": "Ernest Shackleton and Frank Worsley watching the ice breaking up around the Endurance encased in ice 1915.jpg",
   "credit": "State Library of New South Wales, No restrictions",
-  "page": "https://commons.wikimedia.org/wiki/File:Ernest_Shackleton_and_Frank_Worsley_watching_the_ice_breaking_up_around_the_Endurance_encased_in_ice_1915.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Ernest_Shackleton_and_Frank_Worsley_watching_the_ice_breaking_up_around_the_Endurance_encased_in_ice_1915.jpg",
+  "legende": "Ernest Shackleton et Frank Worsley observant la glace autour de l’*Endurance*, en 1915."
  },
  "guttmann": {
   "nom": "Ludwig Guttmann.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Ludwig_Guttmann.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Ludwig_Guttmann.jpg",
+  "legende": "Ludwig Guttmann."
  },
  "lotus-graine": {
   "nom": "LotusBud0048a.jpg",
@@ -297,7 +344,8 @@
  "palmier-masada": {
   "nom": "Masada Israel.jpg",
   "credit": "MotherForker, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Masada_Israel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Masada_Israel.jpg",
+  "legende": "La forteresse de Masada, où l’on a retrouvé les graines anciennes de palmier dattier."
  },
  "monarques": {
   "nom": "Monarch In May.jpg",
@@ -307,7 +355,8 @@
  "pin-mathusalem": {
   "nom": "Big bristlecone pine Pinus longaeva.jpg",
   "credit": "Dcrjsr, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Big_bristlecone_pine_Pinus_longaeva.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Big_bristlecone_pine_Pinus_longaeva.jpg",
+  "legende": "Un pin Bristlecone (*Pinus longaeva*), l’espèce de Mathusalem."
  },
  "amelie-boite": {
   "nom": "Old tin box for ice cream cone.jpg",
@@ -322,17 +371,20 @@
  "alain-volonte": {
   "nom": "101 Joseph-Félix Bouchor La Pointe du Raz par gros temps.JPG",
   "credit": "Moreau.henri, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:101_Joseph-F%C3%A9lix_Bouchor_La_Pointe_du_Raz_par_gros_temps.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:101_Joseph-F%C3%A9lix_Bouchor_La_Pointe_du_Raz_par_gros_temps.JPG",
+  "legende": "Joseph-Félix Bouchor, *La Pointe du Raz par gros temps*."
  },
  "anneaux-saturne": {
   "nom": "Saturn during Equinox.jpg",
   "credit": "NASA / JPL / Space Science Institute, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg",
+  "legende": "Saturne à l’équinoxe, photographiée par la sonde Cassini."
  },
  "arbre-ecorce": {
   "nom": "Landscape with Birch by Gustav Klimt, c 1903.jpg",
   "credit": "Gustav Klimt, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Landscape_with_Birch_by_Gustav_Klimt,_c_1903.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Landscape_with_Birch_by_Gustav_Klimt,_c_1903.jpg",
+  "legende": "Gustav Klimt, *Paysage au bouleau* (vers 1903)."
  },
  "arbre-greffe": {
   "nom": "Apples on tree 2011 G1.jpg",
@@ -342,22 +394,26 @@
  "archimede-eureka": {
   "nom": "Archimedes bath.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Archimedes_bath.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Archimedes_bath.jpg",
+  "legende": "Archimède dans son bain, gravure ancienne."
  },
  "arcimboldo": {
   "nom": "Vertumnus årstidernas gud målad av Giuseppe Arcimboldo 1591 - Skoklosters slott - 91503.tiff",
   "credit": "Giuseppe Arcimboldo, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.tiff"
+  "page": "https://commons.wikimedia.org/wiki/File:Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.tiff",
+  "legende": "Giuseppe Arcimboldo, *Vertumne* (1591) : l’empereur Rodolphe II en dieu des saisons, château de Skokloster, Suède."
  },
  "argos": {
   "nom": "Flaxman Odyssey Ulysses and his dog.jpg",
   "credit": "John Flaxman Jr., Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Flaxman_Odyssey_Ulysses_and_his_dog.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Flaxman_Odyssey_Ulysses_and_his_dog.jpg",
+  "legende": "John Flaxman, Ulysse et son chien Argos, illustration de l’*Odyssée*."
  },
  "aristote-etonnement": {
   "nom": "Aristotle Altemps Inv8575.jpg",
   "credit": "After Lysippos, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Aristotle_Altemps_Inv8575.jpg",
+  "legende": "Buste d’Aristote, d’après Lysippe, Palazzo Altemps, Rome."
  },
  "aube": {
   "nom": "Blue awakening (7761416370).jpg",
@@ -372,12 +428,14 @@
  "bach-buxtehude": {
   "nom": "Buxtehude Portrait gamba.jpg",
   "credit": "Mark Fishcher, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Buxtehude_Portrait_gamba.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Buxtehude_Portrait_gamba.jpg",
+  "legende": "Portrait présumé de Dietrich Buxtehude à la viole de gambe, détail d’un tableau de Johannes Voorhout (1674)."
  },
  "bach-goldberg": {
   "nom": "Aria Autograph.jpg",
   "credit": "Anna Magdalena Bach, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Aria_Autograph.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Aria_Autograph.jpg",
+  "legende": "L’aria des *Variations Goldberg*, copiée de la main d’Anna Magdalena Bach."
  },
  "baleines-chants": {
   "nom": "Humpback whale breaching.jpg",
@@ -392,7 +450,8 @@
  "basho-grenouille": {
   "nom": "Basho Journey 1.jpg",
   "credit": "Matsuo Basho, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Basho_Journey_1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Basho_Journey_1.jpg",
+  "legende": "Peinture attribuée à Matsuo Bashō."
  },
  "bauby-paupiere": {
   "nom": "Butterfly November 2007-5.jpg",
@@ -402,27 +461,32 @@
  "baudelaire-albatros": {
   "nom": "Diomedea exulans -Southern Ocean, Drakes Passage -flying-8.jpg",
   "credit": "Lieutenant Elizabeth Crapo, NOAA Corps: NOAA Photo Library, CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Diomedea_exulans_-Southern_Ocean,_Drakes_Passage_-flying-8.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Diomedea_exulans_-Southern_Ocean,_Drakes_Passage_-flying-8.jpg",
+  "legende": "Un albatros hurleur au-dessus de l’océan Austral."
  },
  "baudelaire-harmonie": {
   "nom": "Charles Baudelaire. Photogravure.jpg",
   "credit": "author not credted, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Charles_Baudelaire._Photogravure.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Charles_Baudelaire._Photogravure.jpg",
+  "legende": "Charles Baudelaire, photogravure."
  },
  "before-sunrise": {
   "nom": "Prater riesenrad.jpg",
   "credit": "Wikimedia Commons, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Prater_riesenrad.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Prater_riesenrad.jpg",
+  "legende": "La grande roue du Prater, à Vienne."
  },
  "belle-surprise": {
   "nom": "(Albi) Confetti by Henri de Toulouse-Lautrec.jpg",
   "credit": "Henri de Toulouse-Lautrec, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:(Albi)_Confetti_by_Henri_de_Toulouse-Lautrec.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:(Albi)_Confetti_by_Henri_de_Toulouse-Lautrec.jpg",
+  "legende": "Henri de Toulouse-Lautrec, affiche *Confetti* (1894)."
  },
  "bicyclette": {
   "nom": "Elizabeth Cady Stanton and Susan B. Anthony.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Cady_Stanton_and_Susan_B._Anthony.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Cady_Stanton_and_Susan_B._Anthony.jpg",
+  "legende": "Elizabeth Cady Stanton et Susan B. Anthony, militantes des droits des femmes."
  },
  "billet-train": {
   "nom": "Railway ticket.jpg",
@@ -442,17 +506,20 @@
  "bosch-jardin": {
   "nom": "The Garden of earthly delights.jpg",
   "credit": "Hieronymus Bosch, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:The_Garden_of_earthly_delights.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:The_Garden_of_earthly_delights.jpg",
+  "legende": "Jérôme Bosch, *Le Jardin des délices* (vers 1500), musée du Prado, Madrid."
  },
  "botticelli-printemps": {
   "nom": "Botticelli-primavera.jpg",
   "credit": "Sandro Botticelli, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Botticelli-primavera.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Botticelli-primavera.jpg",
+  "legende": "Sandro Botticelli, *Le Printemps* (vers 1480), galerie des Offices, Florence."
  },
  "botticelli-venus": {
   "nom": "Sandro Botticelli - La nascita di Venere - Google Art Project - edited.jpg",
   "credit": "Sandro Botticelli, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg",
+  "legende": "Sandro Botticelli, *La Naissance de Vénus* (vers 1485), galerie des Offices, Florence."
  },
  "boussole": {
   "nom": "Baseplatecompass.jpg",
@@ -462,12 +529,14 @@
  "brahms-berceuse": {
   "nom": "Johannes Brahms 1866.jpg",
   "credit": "unknown, upload by Adrian Michael, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Brahms_1866.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Johannes_Brahms_1866.jpg",
+  "legende": "Johannes Brahms en 1866."
  },
  "browning-lettre": {
   "nom": "Elizabeth Barrett Browning.jpg",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Barrett_Browning.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Barrett_Browning.jpg",
+  "legende": "Elizabeth Barrett Browning."
  },
  "cacao": {
   "nom": "Cacao-pod-k4636-14.jpg",
@@ -477,12 +546,14 @@
  "cafe-inconnu": {
   "nom": "Cafe Central Wenen.jpg",
   "credit": "Pv at Dutch Wikipedia, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Cafe_Central_Wenen.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Cafe_Central_Wenen.jpg",
+  "legende": "Le Café Central, à Vienne."
  },
  "cage-silence": {
   "nom": "John Cage (1988).jpg",
   "credit": "Rob Bogaerts for Anefo, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:John_Cage_(1988).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:John_Cage_(1988).jpg",
+  "legende": "John Cage en 1988."
  },
  "canard-lapin": {
   "nom": "Duck-Rabbit illusion.jpg",
@@ -492,17 +563,20 @@
  "carnaval-animaux": {
   "nom": "Camille Saint-Saens b Meurisse 1921.jpg",
   "credit": "Agence de presse Meurisse, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Camille_Saint-Saens_b_Meurisse_1921.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Camille_Saint-Saens_b_Meurisse_1921.jpg",
+  "legende": "Camille Saint-Saëns en 1921."
  },
  "carroll-sourire": {
   "nom": "Alice par John Tenniel 24.png",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Alice_par_John_Tenniel_24.png"
+  "page": "https://commons.wikimedia.org/wiki/File:Alice_par_John_Tenniel_24.png",
+  "legende": "Le chat du Cheshire, illustration de John Tenniel pour *Alice au pays des merveilles* (1865)."
  },
  "carte-postale": {
   "nom": "Postcard from WWI Italian front.JPG",
   "credit": "Unknown author Unknown author, CC BY-SA 2.0 it",
-  "page": "https://commons.wikimedia.org/wiki/File:Postcard_from_WWI_Italian_front.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Postcard_from_WWI_Italian_front.JPG",
+  "legende": "Carte postale militaire italienne de la Première Guerre mondiale."
  },
  "cercle-poetes": {
   "nom": "Antique schooldesks (39796150033).jpg",
@@ -512,37 +586,44 @@
  "cezanne-montagne": {
   "nom": "Paul Cézanne 108.jpg",
   "credit": "Paul Cézanne, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Montagne_Sainte-Victoire,_par_Paul_C%C3%A9zanne_108.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Montagne_Sainte-Victoire,_par_Paul_C%C3%A9zanne_108.jpg",
+  "legende": "Paul Cézanne, *La Montagne Sainte-Victoire*."
  },
  "champollion": {
   "nom": "Rosetta Stone.JPG",
   "credit": "Hans Hillewaert, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG",
+  "legende": "La pierre de Rosette, British Museum, Londres."
  },
  "chaplin-temps-modernes": {
   "nom": "Chaplin - Modern Times.jpg",
   "credit": "United Artists, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Chaplin_-_Modern_Times.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Chaplin_-_Modern_Times.jpg",
+  "legende": "Charlie Chaplin dans *Les Temps modernes* (1936)."
  },
  "chemin-carrefour": {
   "nom": "Camille Pissarro - Un carrefour à l'Hermitage, Pontoise (1876).jpg",
   "credit": "Camille Pissarro, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Camille_Pissarro_-_Un_carrefour_%C3%A0_l%27Hermitage,_Pontoise_(1876).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Camille_Pissarro_-_Un_carrefour_%C3%A0_l%27Hermitage,_Pontoise_(1876).jpg",
+  "legende": "Camille Pissarro, *Un carrefour à l’Hermitage, Pontoise* (1876)."
  },
  "cheveux-vent": {
   "nom": "Bundesarchiv Bild 183-1990-0206-324, Berlin, Passanten im Wind.jpg",
   "credit": "Wikimedia Commons, CC BY-SA 3.0 de",
-  "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1990-0206-324,_Berlin,_Passanten_im_Wind.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1990-0206-324,_Berlin,_Passanten_im_Wind.jpg",
+  "legende": "Passants dans le vent, à Berlin, en février 1990."
  },
  "chopin-goutte": {
   "nom": "Valldemossa Klause.jpg",
   "credit": "Berthold Werner, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Valldemossa_Klause.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Valldemossa_Klause.jpg",
+  "legende": "La chartreuse de Valldemossa, à Majorque, où Chopin séjourna avec George Sand en 1838-1839."
  },
  "choristes": {
   "nom": "Ahti Sonninen johtaa lapsikuoroa 19420823 sa-kuva-32729.jpg",
   "credit": "Luutnantti Kalevi Räsänen, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Ahti_Sonninen_johtaa_lapsikuoroa_19420823_sa-kuva-32729.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Ahti_Sonninen_johtaa_lapsikuoroa_19420823_sa-kuva-32729.jpg",
+  "legende": "Un chœur d’enfants en Finlande, en 1942."
  },
  "ciel-etoile": {
   "nom": "Atacama Large Millimeter-submillimeter Array, Milky Way.jpg",
@@ -562,7 +643,8 @@
  "confucius-savoir": {
   "nom": "Confucius Tang Dynasty.jpg",
   "credit": "Wu Daozi , 685-758, Tang Dynasty., Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Confucius_Tang_Dynasty.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Confucius_Tang_Dynasty.jpg",
+  "legende": "Confucius, d’après Wu Daozi (dynastie Tang)."
  },
  "corneilles-visages": {
   "nom": "American Crow (31446426984).jpg",
@@ -572,17 +654,20 @@
  "curie-carnets": {
   "nom": "Marie Curie c1920.jpg",
   "credit": "Henri Manuel, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c1920.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c1920.jpg",
+  "legende": "Marie Curie vers 1920, photographie d’Henri Manuel."
  },
  "curie-velos": {
   "nom": "Eve, Marie, Irene Curie 1908.jpg",
   "credit": "Unknown author Unknown author, CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Eve,_Marie,_Irene_Curie_1908.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Eve,_Marie,_Irene_Curie_1908.jpg",
+  "legende": "Marie Curie et ses filles Ève et Irène, en 1908."
  },
  "cyrano-nez": {
   "nom": "COQUELIN, Constant (Coquelin Ainé) Neurdein. 38. As Cyrano de Bergerac. Photo Nadar.jpg",
   "credit": "Nadar, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:COQUELIN,_Constant_(Coquelin_Ain%C3%A9)_Neurdein._38._As_Cyrano_de_Bergerac._Photo_Nadar.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:COQUELIN,_Constant_(Coquelin_Ain%C3%A9)_Neurdein._38._As_Cyrano_de_Bergerac._Photo_Nadar.jpg",
+  "legende": "Constant Coquelin, le premier Cyrano (1897), photographié par Nadar."
  },
  "danse-abeilles": {
   "nom": "Bee dance.png",
@@ -592,12 +677,14 @@
  "darwin-mariage": {
   "nom": "Charles Darwin by G. Richmond.jpg",
   "credit": "George Richmond, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_by_G._Richmond.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_by_G._Richmond.jpg",
+  "legende": "Charles Darwin, portrait par George Richmond (1840)."
  },
  "darwin-wallace": {
   "nom": "ARWallace.jpg",
   "credit": "Linnean Society of London, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:ARWallace.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:ARWallace.jpg",
+  "legende": "Alfred Russel Wallace."
  },
  "dauphins-noms": {
   "nom": "Tursiops truncatus 01.jpg",
@@ -607,22 +694,26 @@
  "debussy-clair": {
   "nom": "Claude Debussy by Atelier Nadar.jpg",
   "credit": "Adam Cuerden, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Debussy_by_Atelier_Nadar.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Debussy_by_Atelier_Nadar.jpg",
+  "legende": "Claude Debussy photographié par l’atelier Nadar."
  },
  "debussy-joujoux": {
   "nom": "Claude Debussy by Marcel Baschet 1884.jpg",
   "credit": "Marcel Baschet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Debussy_by_Marcel_Baschet_1884.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Debussy_by_Marcel_Baschet_1884.jpg",
+  "legende": "Claude Debussy à vingt-deux ans, portrait par Marcel Baschet (1884)."
  },
  "debussy-mer": {
   "nom": "Tsunami by hokusai 19th century.jpg",
   "credit": "Katsushika Hokusai, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+  "legende": "Katsushika Hokusai, *La Grande Vague de Kanagawa* (vers 1830-1832) : Debussy en fit reproduire un détail sur la couverture de la partition de *La Mer*."
  },
  "deux-tasses": {
   "nom": "1958 CoffeeSet Masahiro-Mori.jpg",
   "credit": "森正洋デザイン研究所 (Mori Masahiro Design Studio, LLC.), CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:1958_CoffeeSet_Masahiro-Mori.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:1958_CoffeeSet_Masahiro-Mori.jpg",
+  "legende": "Service à café dessiné par Masahiro Mori (1958)."
  },
  "deux-titres": {
   "nom": "20210430 - Médiathèque de Canet pile de livres.jpg",
@@ -637,7 +728,8 @@
  "django-doigts": {
   "nom": "Django Reinhardt, Aquarium, New York, N.Y., ca. Nov. 1946 (William P. Gottlieb 07311).jpg",
   "credit": "William P. Gottlieb, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Django_Reinhardt,_Aquarium,_New_York,_N.Y.,_ca._Nov._1946_(William_P._Gottlieb_07311).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Django_Reinhardt,_Aquarium,_New_York,_N.Y.,_ca._Nov._1946_(William_P._Gottlieb_07311).jpg",
+  "legende": "Django Reinhardt à New York, vers novembre 1946, photographie de William P. Gottlieb."
  },
  "dolce-far-niente": {
   "nom": "Hammock 040522.jpg",
@@ -657,7 +749,8 @@
  "du-bellay-ulysse": {
   "nom": "Statue joachim du bellay 02.jpg",
   "credit": "Emmanuelc, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Statue_joachim_du_bellay_02.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Statue_joachim_du_bellay_02.jpg",
+  "legende": "Statue de Joachim du Bellay à Liré, son village natal, le « petit Liré » du poème."
  },
  "duo-chats": {
   "nom": "Brown and white tabby cat with green eyes-Hisashi-03.jpg",
@@ -672,7 +765,8 @@
  "effet-pauli": {
   "nom": "Pauli.jpg",
   "credit": "Nobel foundation, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Pauli.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pauli.jpg",
+  "legende": "Wolfgang Pauli."
  },
  "empire-yoda": {
   "nom": "A Swamp.jpg",
@@ -682,7 +776,8 @@
  "endurance-epave": {
   "nom": "Endurance Final Sinking.jpg",
   "credit": "Frank Hurley, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Endurance_Final_Sinking.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Endurance_Final_Sinking.jpg",
+  "legende": "L’*Endurance* broyé par les glaces, photographié par Frank Hurley en 1915."
  },
  "enthousiasme": {
   "nom": "Back-scattering crepuscular rays.jpg",
@@ -692,17 +787,20 @@
  "epictete-jugements": {
   "nom": "Epicteti Enchiridion Latinis versibus adumbratum (Oxford 1715) frontispiece.jpg",
   "credit": "William Sonmans / Michael Burghers, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Epicteti_Enchiridion_Latinis_versibus_adumbratum_(Oxford_1715)_frontispiece.jpg",
+  "legende": "Épictète, frontispice d’une édition du *Manuel* (Oxford, 1715)."
  },
  "epicure-amitie": {
   "nom": "Epikouros BM 1843.jpg",
   "credit": "Unknown artist Unknown artist, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Epikouros_BM_1843.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Epikouros_BM_1843.jpg",
+  "legende": "Buste d’Épicure, British Museum."
  },
  "escalier": {
   "nom": "Vatican Museums Spiral Staircase 2012.jpg",
   "credit": "Colin, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Vatican_Museums_Spiral_Staircase_2012.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Vatican_Museums_Spiral_Staircase_2012.jpg",
+  "legende": "L’escalier en spirale des musées du Vatican."
  },
  "etourneaux": {
   "nom": "Starling murmuration.jpg",
@@ -712,7 +810,8 @@
  "facteur-cheval": {
   "nom": "Palais idéal du facteur Cheval.jpg",
   "credit": "Bargès, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Palais_id%C3%A9al_du_facteur_Cheval.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Palais_id%C3%A9al_du_facteur_Cheval.jpg",
+  "legende": "Le Palais idéal du facteur Cheval, à Hauterives (Drôme)."
  },
  "fenetre": {
   "nom": "Ague Praha 2014 Holmstad barokk vindu - baroque window at mala Strana.JPG",
@@ -727,17 +826,20 @@
  "fil-ariane": {
   "nom": "Dannecker Ariadne.jpg",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Dannecker_Ariadne.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Dannecker_Ariadne.jpg",
+  "legende": "Johann Heinrich von Dannecker, *Ariane sur la panthère*."
  },
  "fleming-moisissure": {
   "nom": "Alexander Fleming at his desk in a white lab coat with penicillin mold in petrie dishes around him.jpg",
   "credit": "Navy Medicine, No restrictions",
-  "page": "https://commons.wikimedia.org/wiki/File:Alexander_Fleming_at_his_desk_in_a_white_lab_coat_with_penicillin_mold_in_petrie_dishes_around_him.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Alexander_Fleming_at_his_desk_in_a_white_lab_coat_with_penicillin_mold_in_petrie_dishes_around_him.jpg",
+  "legende": "Alexander Fleming dans son laboratoire, entouré de boîtes de culture."
  },
  "fond-diffus-pigeons": {
   "nom": "Horn Antenna-in Holmdel, New Jersey.jpeg",
   "credit": "NASA, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Horn_Antenna-in_Holmdel,_New_Jersey.jpeg"
+  "page": "https://commons.wikimedia.org/wiki/File:Horn_Antenna-in_Holmdel,_New_Jersey.jpeg",
+  "legende": "L’antenne cornet de Holmdel (New Jersey), qui a capté le fond diffus cosmologique."
  },
  "forrest-courir": {
   "nom": "Monument Valley road.jpg",
@@ -752,7 +854,8 @@
  "freres-lumiere": {
   "nom": "Auguste and Louis Lumière.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Auguste_and_Louis_Lumi%C3%A8re.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Auguste_and_Louis_Lumi%C3%A8re.jpg",
+  "legende": "Auguste et Louis Lumière."
  },
  "futility-titan": {
   "nom": "00 0444 Table iceberg, Antarctica.jpg",
@@ -762,7 +865,8 @@
  "goethe-italie": {
   "nom": "Johann Heinrich Wilhelm Tischbein - Goethe in the Roman Campagna - Google Art Project.jpg",
   "credit": "Johann Heinrich Wilhelm Tischbein, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Johann_Heinrich_Wilhelm_Tischbein_-_Goethe_in_the_Roman_Campagna_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Johann_Heinrich_Wilhelm_Tischbein_-_Goethe_in_the_Roman_Campagna_-_Google_Art_Project.jpg",
+  "legende": "Johann Heinrich Wilhelm Tischbein, *Goethe dans la campagne romaine* (1787), Städel Museum, Francfort."
  },
  "goethe-meurs": {
   "nom": "An unknown species of moth.jpg",
@@ -772,7 +876,8 @@
  "gogol-nez": {
   "nom": "N.Gogol by F.Moller (1840, Tretyakov gallery).jpg",
   "credit": "Otto Friedrich Theodor von Möller, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:N.Gogol_by_F.Moller_(1840,_Tretyakov_gallery).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:N.Gogol_by_F.Moller_(1840,_Tretyakov_gallery).jpg",
+  "legende": "Nicolas Gogol, portrait par Fiodor Moller (1840), galerie Tretiakov, Moscou."
  },
  "gorille-invisible": {
   "nom": "Bristol.zoo.western.lowland.gorilla.arp.jpg",
@@ -782,17 +887,20 @@
  "grandma-moses": {
   "nom": "NPG 81.8 Grandma Moses Clara Sipprell (cropped).jpg",
   "credit": "Clara Sipprell, 31 Oct 1885 - 27 Dec 1975, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:NPG_81.8_Grandma_Moses_Clara_Sipprell_(cropped).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:NPG_81.8_Grandma_Moses_Clara_Sipprell_(cropped).jpg",
+  "legende": "Grandma Moses photographiée par Clara Sipprell."
  },
  "hachiko": {
   "nom": "Hachiko.JPG",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Hachiko.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Hachiko.JPG",
+  "legende": "Hachikō."
  },
  "haendel-feu": {
   "nom": "Building for the Fireworks in the Green Park 1748.jpg",
   "credit": "Paul Angier after P. Brookes, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Building_for_the_Fireworks_in_the_Green_Park_1748.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Building_for_the_Fireworks_in_the_Green_Park_1748.jpg",
+  "legende": "Le bâtiment construit à Green Park pour le feu d’artifice royal de 1749, gravure."
  },
  "harrison-soleil": {
   "nom": "Black-Sea-sunrise.jpg",
@@ -802,12 +910,14 @@
  "haydn-adieux": {
   "nom": "Franz Joseph Haydn.jpg",
   "credit": "Edward Knapczyk, CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Franz_Joseph_Haydn.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Franz_Joseph_Haydn.jpg",
+  "legende": "Joseph Haydn, dessin d’Edward Knapczyk."
  },
  "helen-keller-eau": {
   "nom": "Helen Keller with Anne Sullivan in July 1888.jpg",
   "credit": "Famille de Thaxter P. Spencer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Helen_Keller_with_Anne_Sullivan_in_July_1888.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Helen_Keller_with_Anne_Sullivan_in_July_1888.jpg",
+  "legende": "Helen Keller et Anne Sullivan en juillet 1888."
  },
  "heraclite-cacher": {
   "nom": "Fern.jpg",
@@ -817,7 +927,8 @@
  "hiroshige-van-gogh": {
   "nom": "Hiroshige, Sudden shower over Shin-Ōhashi bridge and Atake, 1857.jpg",
   "credit": "Utagawa Hiroshige, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Hiroshige,_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake,_1857.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Hiroshige,_Sudden_shower_over_Shin-%C5%8Chashi_bridge_and_Atake,_1857.jpg",
+  "legende": "Utagawa Hiroshige, *Averse soudaine sur le pont Shin-Ōhashi à Atake* (1857)."
  },
  "horloge": {
   "nom": "Astronomical Clock (8341899828).jpg",
@@ -827,17 +938,20 @@
  "huygens-horloges": {
   "nom": "Christiaan Huygens-painting.jpeg",
   "credit": "Caspar Netscher, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Caspar_Netscher_-_Christiaan_Huygens,_the_astronomer,_1671.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Caspar_Netscher_-_Christiaan_Huygens,_the_astronomer,_1671.jpg",
+  "legende": "Christiaan Huygens, portrait par Caspar Netscher."
  },
  "ig-nobel-grenouille": {
   "nom": "Andre Geim 2013.jpg",
   "credit": "cellanr, CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Andre_Geim_2013.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Andre_Geim_2013.jpg",
+  "legende": "André Geim en 2013."
  },
  "ingres-etoffes": {
   "nom": "Madame Moitessier by Jean-Auguste-Dominique Ingres.jpg",
   "credit": "Jean-Auguste-Dominique Ingres, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Madame_Moitessier_by_Jean-Auguste-Dominique_Ingres.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Madame_Moitessier_by_Jean-Auguste-Dominique_Ingres.jpg",
+  "legende": "Jean-Auguste-Dominique Ingres, *Madame Moitessier* (1856), National Gallery, Londres."
  },
  "issa-rosee": {
   "nom": "Dew drops on spider web.jpg",
@@ -862,17 +976,20 @@
  "jefferson-adams": {
   "nom": "Declaration of Independence (1819), by John Trumbull.jpg",
   "credit": "John Trumbull, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Declaration_of_Independence_(1819),_by_John_Trumbull.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Declaration_of_Independence_(1819),_by_John_Trumbull.jpg",
+  "legende": "John Trumbull, *La Déclaration d’indépendance* (1819), Capitole des États-Unis, Washington."
  },
  "jocelyn-bell": {
   "nom": "Chart Showing Radio Signal of First Identified Pulsar.jpg",
   "credit": "Billthom, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Chart_Showing_Radio_Signal_of_First_Identified_Pulsar.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Chart_Showing_Radio_Signal_of_First_Identified_Pulsar.jpg",
+  "legende": "Le relevé du signal du premier pulsar identifié (1967)."
  },
  "joconde-vol": {
   "nom": "Leonardo da vinci, la gioconda, 1503-06 circa.jpg",
   "credit": "Sailko, CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Leonardo_da_vinci,_la_gioconda,_1503-06_circa.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Leonardo_da_vinci,_la_gioconda,_1503-06_circa.jpg",
+  "legende": "Léonard de Vinci, *La Joconde* (vers 1503-1506), musée du Louvre."
  },
  "jour-de-fete": {
   "nom": "- A New Year's fireworks in central Stockholm, Sweden.jpg",
@@ -887,32 +1004,38 @@
  "jourdain-prose": {
   "nom": "Oeuvres de Molière -Le Bourgeois gentilhomme - Bret - François Denis Née.jpg",
   "credit": "François Denis Née / After Jean-Michel Moreau, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Oeuvres_de_Moli%C3%A8re_-Le_Bourgeois_gentilhomme_-_Bret_-_Fran%C3%A7ois_Denis_N%C3%A9e.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Oeuvres_de_Moli%C3%A8re_-Le_Bourgeois_gentilhomme_-_Bret_-_Fran%C3%A7ois_Denis_N%C3%A9e.jpg",
+  "legende": "Gravure pour *Le Bourgeois gentilhomme* de Molière, d’après Jean-Michel Moreau."
  },
  "kafka-hache": {
   "nom": "Franz Kafka, 1923.jpg",
   "credit": "Unknown photographer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Franz_Kafka,_1923.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Franz_Kafka,_1923.jpg",
+  "legende": "Franz Kafka en 1923."
  },
  "kahlo-miroir": {
   "nom": "Block Kahlo Rivera 1932.jpg",
   "credit": "Carl Van Vechten, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Block_Kahlo_Rivera_1932.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Block_Kahlo_Rivera_1932.jpg",
+  "legende": "Frida Kahlo et Diego Rivera en 1932, avec l’artiste Lucienne Bloch."
  },
  "kammerer-series": {
   "nom": "Paul Kammerer.jpg",
   "credit": "George Grantham Bain Collection (Library of Congress), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Paul_Kammerer.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Paul_Kammerer.jpg",
+  "legende": "Paul Kammerer."
  },
  "kekule-serpent": {
   "nom": "26.11c Ouroboros Herder.png",
   "credit": "Kharmacher, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:26.11c_Ouroboros_Herder.png"
+  "page": "https://commons.wikimedia.org/wiki/File:26.11c_Ouroboros_Herder.png",
+  "legende": "L’ouroboros, le serpent qui se mord la queue, gravure ancienne."
  },
  "kierkegaard-avant": {
   "nom": "Kierkegaard.jpg",
   "credit": "Neils Christian Kierkegaard, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Kierkegaard.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Kierkegaard.jpg",
+  "legende": "Søren Kierkegaard, dessin de Niels Christian Kierkegaard."
  },
  "komorebi": {
   "nom": "2026-01-15 Sunshine through pine plantations west of Tsqneti.jpg",
@@ -927,22 +1050,26 @@
  "la-fontaine-tresor": {
   "nom": "Agriculture (Plowing) CNE-v1-p58-H.jpg",
   "credit": "Ewing Galloway, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Agriculture_(Plowing)_CNE-v1-p58-H.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Agriculture_(Plowing)_CNE-v1-p58-H.jpg",
+  "legende": "Labour aux champs, photographie ancienne."
  },
  "la-rochefoucauld": {
   "nom": "François de La Rochefoucauld.jpg",
   "credit": "Théodore Chassériau, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_de_La_Rochefoucauld.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Fran%C3%A7ois_de_La_Rochefoucauld.jpg",
+  "legende": "François de La Rochefoucauld, portrait par Théodore Chassériau."
  },
  "la-vie-est-belle": {
   "nom": "It's a Wonderful Life (1946 poster).jpeg",
   "credit": "RKO Radio Pictures (1946), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:It%27s_a_Wonderful_Life_(1946_poster).jpeg"
+  "page": "https://commons.wikimedia.org/wiki/File:It%27s_a_Wonderful_Life_(1946_poster).jpeg",
+  "legende": "Affiche du film *La vie est belle* de Frank Capra (1946)."
  },
  "labe-contraires": {
   "nom": "Louise Labé.png",
   "credit": "Pierre Woeiriot, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Louise_Lab%C3%A9.png"
+  "page": "https://commons.wikimedia.org/wiki/File:Louise_Lab%C3%A9.png",
+  "legende": "Louise Labé, gravure de Pierre Woeiriot (1555)."
  },
  "lamartine-isolement": {
   "nom": "0510 Lac du Bourget 1.JPG",
@@ -962,7 +1089,8 @@
  "lascaux": {
   "nom": "Lascaux painting.jpg",
   "credit": "EU, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg",
+  "legende": "Peintures de la grotte de Lascaux."
  },
  "lettre-inconnue": {
   "nom": "A Pelikan Nib.jpg",
@@ -972,7 +1100,8 @@
  "livre-dedicace": {
   "nom": "Anna Marie Wirth Beim Antiquar.jpg",
   "credit": "Anna Marie Wirth, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Anna_Marie_Wirth_Beim_Antiquar.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Anna_Marie_Wirth_Beim_Antiquar.jpg",
+  "legende": "Anna Marie Wirth, *Chez le bouquiniste*."
  },
  "livre-hasard": {
   "nom": "Americanstudbookvolume2open.jpg",
@@ -982,7 +1111,8 @@
  "livre-paragraphe": {
   "nom": "Bibliothèque du chateau de Barante.jpg",
   "credit": "Unknown early 20th-century photographer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Biblioth%C3%A8que_du_chateau_de_Barante.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Biblioth%C3%A8que_du_chateau_de_Barante.jpg",
+  "legende": "La bibliothèque du château de Barante, au début du XXe siècle."
  },
  "livre-titres": {
   "nom": "A bibliophile's favourite spot in a shop.jpg",
@@ -992,7 +1122,8 @@
  "loewi-reve": {
   "nom": "Otto Loewi nobel.jpg",
   "credit": "Albert Hilscher, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Otto_Loewi_nobel.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Otto_Loewi_nobel.jpg",
+  "legende": "Otto Loewi."
  },
  "loi-littlewood": {
   "nom": "Four leaf clover.jpg",
@@ -1017,32 +1148,38 @@
  "machado-chemin": {
   "nom": "Antonio Machado 1910 Museo Nacional del Teatro. Almagro.jpg",
   "credit": "Auteur inconnu, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Antonio_Machado_1910_Museo_Nacional_del_Teatro._Almagro.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Antonio_Machado_1910_Museo_Nacional_del_Teatro._Almagro.jpg",
+  "legende": "Antonio Machado en 1910."
  },
  "mains-negatives": {
   "nom": "SantaCruz-CuevaManos-P2210651b.jpg",
   "credit": "Mariano, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg",
+  "legende": "La Cueva de las Manos, en Patagonie argentine : des mains peintes il y a plusieurs milliers d’années."
  },
  "manhattanhenge": {
   "nom": "Manhattanhenge Workers head out of Penn Station into the sunrise on 2020-01-21 on W 32nd St IMG 7727 FRD.jpg",
   "credit": "Fred Hsu, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Manhattanhenge_Workers_head_out_of_Penn_Station_into_the_sunrise_on_2020-01-21_on_W_32nd_St_IMG_7727_FRD.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Manhattanhenge_Workers_head_out_of_Penn_Station_into_the_sunrise_on_2020-01-21_on_W_32nd_St_IMG_7727_FRD.jpg",
+  "legende": "Le phénomène du matin : le 21 janvier 2020, le soleil levant dans l’axe de la 32e Rue, à la sortie de Penn Station. Le soir, fin mai et mi-juillet, il se couche dans l’axe opposé."
  },
  "marc-aurele-aube": {
   "nom": "0 Marcus Aurelius - Piazza del Campidoglio (1).JPG",
   "credit": "Jean-Pol GRANDMONT, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:0_Marcus_Aurelius_-_Piazza_del_Campidoglio_(1).JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:0_Marcus_Aurelius_-_Piazza_del_Campidoglio_(1).JPG",
+  "legende": "Statue équestre de Marc Aurèle, place du Capitole, à Rome."
  },
  "matisse-ciseaux": {
   "nom": "Paris 8e Grand Palais Matisse 765.jpg",
   "credit": "Henri Matisse ; photo GFreihalter, CC BY-SA 4.0 (recadrée)",
-  "page": "https://commons.wikimedia.org/wiki/File:Paris_8e_Grand_Palais_Matisse_765.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Paris_8e_Grand_Palais_Matisse_765.jpg",
+  "legende": "Henri Matisse, *Nu bleu II* (1952), gouache découpée, Centre Pompidou ; photographié lors d’une exposition."
  },
  "matisse-danse": {
   "nom": "La danse (I) by Matisse.jpg",
   "credit": "Henri Matisse （存活時間：1954）, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:La_danse_(I)_by_Matisse.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:La_danse_(I)_by_Matisse.jpg",
+  "legende": "Henri Matisse, *La Danse (I)* (1909), Museum of Modern Art, New York."
  },
  "mccartney-reve": {
   "nom": "Avocado Scrambled egg.jpg",
@@ -1057,42 +1194,50 @@
  "millet-angelus": {
   "nom": "JEAN-FRANÇOIS MILLET - El Ángelus (Museo de Orsay, 1857-1859. Óleo sobre lienzo, 55.5 x 66 cm).jpg",
   "credit": "Jean-François Millet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_(Museo_de_Orsay,_1857-1859._%C3%93leo_sobre_lienzo,_55.5_x_66_cm).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_(Museo_de_Orsay,_1857-1859._%C3%93leo_sobre_lienzo,_55.5_x_66_cm).jpg",
+  "legende": "Jean-François Millet, *L’Angélus* (1857-1859), musée d’Orsay, Paris."
  },
  "moitessier": {
   "nom": "Bernard Moitessier and William Rodarmor on Moitissier's boat Joshua in Tahiti in 1971.jpg",
   "credit": "William.Rodarmor, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Bernard_Moitessier_and_William_Rodarmor_on_Moitissier%27s_boat_Joshua_in_Tahiti_in_1971.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Bernard_Moitessier_and_William_Rodarmor_on_Moitissier%27s_boat_Joshua_in_Tahiti_in_1971.jpg",
+  "legende": "Bernard Moitessier à bord de son voilier *Joshua*, à Tahiti, en 1971, avec William Rodarmor."
  },
  "monet-femmes-jardin": {
   "nom": "Claude Monet 024.jpg",
   "credit": "Claude Monet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_024.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_024.jpg",
+  "legende": "Claude Monet, *Femmes au jardin* (1866-1867), musée d’Orsay, Paris."
  },
  "monet-nympheas": {
   "nom": "Claude Monet - Water Lilies - 1906, Ryerson.jpg",
   "credit": "Claude Monet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg",
+  "legende": "Claude Monet, *Nymphéas* (1906), Art Institute of Chicago."
  },
  "montaigne-amitie": {
   "nom": "Statue d'Étienne de La Boétie.JPG",
   "credit": "Tommy-Boy, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Statue_d%27%C3%89tienne_de_La_Bo%C3%A9tie.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Statue_d%27%C3%89tienne_de_La_Bo%C3%A9tie.JPG",
+  "legende": "Statue d’Étienne de La Boétie, l’ami de Montaigne, à Sarlat."
  },
  "montaigne-vie": {
   "nom": "Michel de Montaigne 1.jpg",
   "credit": "Antoine Maurin / François-Séraphin Delpech, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Michel_de_Montaigne_1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Michel_de_Montaigne_1.jpg",
+  "legende": "Michel de Montaigne, lithographie d’Antoine Maurin."
  },
  "montgolfiere": {
   "nom": "Early flight 02562u (2).jpg",
   "credit": "Romanet & Cie (Paris), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Early_flight_02562u_(2).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Early_flight_02562u_(2).jpg",
+  "legende": "La première expérience publique des frères Montgolfier, à Annonay, en juin 1783 (image ancienne)."
  },
  "mot-orange": {
   "nom": "Francisco de Zurbarán - Still Life with Lemons, Oranges and a Rose.jpg",
   "credit": "Francisco de Zurbarán, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Francisco_de_Zurbar%C3%A1n_-_Still_Life_with_Lemons,_Oranges_and_a_Rose.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Francisco_de_Zurbar%C3%A1n_-_Still_Life_with_Lemons,_Oranges_and_a_Rose.jpg",
+  "legende": "Francisco de Zurbarán, *Nature morte aux citrons, oranges et rose* (1633), Norton Simon Museum, Pasadena."
  },
  "mozart-etourneau": {
   "nom": "Sturnus vulgaris -England-8.jpg",
@@ -1102,7 +1247,8 @@
  "mozart-nachtmusik": {
   "nom": "Wolfgang-amadeus-mozart 1.jpg",
   "credit": "Barbara Krafft, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Wolfgang-amadeus-mozart_1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Wolfgang-amadeus-mozart_1.jpg",
+  "legende": "Wolfgang Amadeus Mozart, portrait posthume par Barbara Krafft (1819)."
  },
  "mpemba": {
   "nom": "Aglamesis ice cream.jpg",
@@ -1112,22 +1258,26 @@
  "munchhausen": {
   "nom": "Münchhausen-Sumpf-Hosemann.png",
   "credit": "Theodor Hosemann (1807-1875), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchhausen-Sumpf-Hosemann.png"
+  "page": "https://commons.wikimedia.org/wiki/File:M%C3%BCnchhausen-Sumpf-Hosemann.png",
+  "legende": "Le baron de Münchhausen se tire du marais par les cheveux, illustration de Theodor Hosemann."
  },
  "musee-impossible": {
   "nom": "Apollo Gallery, Louvre.JPG",
   "credit": "Rob Bendall (Highfields), CC BY",
-  "page": "https://commons.wikimedia.org/wiki/File:Apollo_Gallery,_Louvre.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Apollo_Gallery,_Louvre.JPG",
+  "legende": "La galerie d’Apollon, au musée du Louvre."
  },
  "musset-desesperes": {
   "nom": "Alfred de Musset.jpg",
   "credit": "Charles Landelle, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Alfred_de_Musset.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Alfred_de_Musset.jpg",
+  "legende": "Alfred de Musset, portrait par Charles Landelle."
  },
  "mycorhizes": {
   "nom": "Boletus satanas habitat diorama with mycorrhiza and beech tree by Sebastian Brandt (Reco-Brandt).jpg",
   "credit": "TB0815, CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Boletus_satanas_habitat_diorama_with_mycorrhiza_and_beech_tree_by_Sebastian_Brandt_(Reco-Brandt).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Boletus_satanas_habitat_diorama_with_mycorrhiza_and_beech_tree_by_Sebastian_Brandt_(Reco-Brandt).jpg",
+  "legende": "Diorama de Sebastian Brandt montrant l’alliance souterraine entre les racines d’un hêtre et un champignon."
  },
  "neptune-calcul": {
   "nom": "Neptune Full.jpg",
@@ -1137,7 +1287,8 @@
  "nerval-desdichado": {
   "nom": "377-Italian-Lute,-about-1580-q75-867x3361.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:377-Italian-Lute,-about-1580-q75-867x3361.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:377-Italian-Lute,-about-1580-q75-867x3361.jpg",
+  "legende": "Luth italien, vers 1580."
  },
  "newton-prisme": {
   "nom": "Light dispersion of a mercury-vapor lamp with a flint glass prism IPNr°0125.jpg",
@@ -1147,7 +1298,8 @@
  "notre-dame-abeilles": {
   "nom": "060806-France-Paris-Notre Dame.jpg",
   "credit": "jerome Dumonteil, CC BY 2.5",
-  "page": "https://commons.wikimedia.org/wiki/File:060806-France-Paris-Notre_Dame.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:060806-France-Paris-Notre_Dame.jpg",
+  "legende": "Notre-Dame de Paris."
  },
  "nuages": {
   "nom": "Cumulus clouds in fair weather.jpeg",
@@ -1167,7 +1319,8 @@
  "ombres-soir": {
   "nom": "Abbey of Mont Saint-Michel shadow on the beach, France (3).jpg",
   "credit": "Ibex73, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Abbey_of_Mont_Saint-Michel_shadow_on_the_beach,_France_(3).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Abbey_of_Mont_Saint-Michel_shadow_on_the_beach,_France_(3).jpg",
+  "legende": "L’ombre de l’abbaye du Mont-Saint-Michel sur la grève."
  },
  "oz-souliers": {
   "nom": "Dorothy's Ruby Slippers.jpg",
@@ -1185,14 +1338,16 @@
   "page": "https://commons.wikimedia.org/wiki/File:Basalt-Face.JPG"
  },
  "pascal-chambre": {
-  "nom": "Vilhelm hammershøi, interno, strandgade 30, 1901.jpg",
-  "credit": "Francesco Bini, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Vilhelm_hammersh%C3%B8i,_interno,_strandgade_30,_1901.jpg"
+  "nom": "Adolph von Menzel - Interior of a Room with Balcon - WGA15044.jpg",
+  "credit": "Adolph von Menzel, Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Adolph_von_Menzel_-_Interior_of_a_Room_with_Balcon_-_WGA15044.jpg",
+  "legende": "Adolph von Menzel, *La Chambre au balcon* (1845), Alte Nationalgalerie, Berlin."
  },
  "penelope": {
   "nom": "Penelope-Homer-Odyssey-Project Gutenberg eText.jpg",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Penelope-Homer-Odyssey-Project_Gutenberg_eText.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Penelope-Homer-Odyssey-Project_Gutenberg_eText.jpg",
+  "legende": "Pénélope, illustration d’une édition de l’*Odyssée*."
  },
  "perce-neige": {
   "nom": "Galanthus nivalis.jpg",
@@ -1217,7 +1372,8 @@
  "philemon-baucis": {
   "nom": "Wonder Book-1-251.jpg",
   "credit": "Arthur Rackham, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Wonder_Book-1-251.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Wonder_Book-1-251.jpg",
+  "legende": "Arthur Rackham, Philémon et Baucis changés en arbres, illustration pour *A Wonder Book* de Nathaniel Hawthorne (1922)."
  },
  "pieds-nus": {
   "nom": "Footprints in the sand.jpg",
@@ -1227,7 +1383,8 @@
  "pierre": {
   "nom": "Guo Xu album dated 1503 (9).jpg",
   "credit": "Guo Xu (1503), musée de Shanghai, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Guo_Xu_album_dated_1503_(9).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Guo_Xu_album_dated_1503_(9).jpg",
+  "legende": "Guo Xu, page d’album (1503), musée de Shanghai. Selon l’inscription, un lettré a revêtu sa tenue de cérémonie pour saluer un rocher : c’est l’histoire de Mi Fu (XIe siècle), qui appelait une pierre « mon frère aîné »."
  },
  "pluie-ecouter": {
   "nom": "Heavy Rain.jpg",
@@ -1237,7 +1394,8 @@
  "pluton-venetia": {
   "nom": "Pluto in True Color - High-Res.jpg",
   "credit": "NASA / JHUAPL / SwRI, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pluto_in_True_Color_-_High-Res.jpg",
+  "legende": "Pluton photographiée par la sonde New Horizons (2015)."
  },
  "pont": {
   "nom": "2014 - Cahors - Pont Valentré - 01.JPG",
@@ -1262,32 +1420,38 @@
  "qumran": {
   "nom": "Qumran caves.jpg",
   "credit": "PMATAS, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Qumran_caves.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Qumran_caves.jpg",
+  "legende": "Les grottes de Qumrân."
  },
  "rabelais-rire": {
   "nom": "Francois Rabelais - Portrait.jpg",
   "credit": "anonymous / Unidentified painter, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Francois_Rabelais_-_Portrait.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Francois_Rabelais_-_Portrait.jpg",
+  "legende": "François Rabelais, portrait anonyme."
  },
  "rachmaninov-vocalise": {
   "nom": "Rachmaninoff playing Steinway grand piano.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Rachmaninoff_playing_Steinway_grand_piano.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Rachmaninoff_playing_Steinway_grand_piano.jpg",
+  "legende": "Sergueï Rachmaninov au piano."
  },
  "ramanujan-1729": {
   "nom": "Srinivasa Ramanujan - OPC - 1.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_-_OPC_-_1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_-_OPC_-_1.jpg",
+  "legende": "Srinivasa Ramanujan."
  },
  "ravel-bolero": {
   "nom": "Maurice Ravel 1925.jpg",
   "credit": "Auteur inconnu (Bibliothèque nationale de France), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Maurice_Ravel_1925.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Maurice_Ravel_1925.jpg",
+  "legende": "Maurice Ravel en 1925."
  },
  "rembrandt-autoportraits": {
   "nom": "Rembrandt van Rijn - Self-Portrait - Google Art Project.jpg",
   "credit": "Rembrandt, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg",
+  "legende": "Rembrandt, *Autoportrait*."
  },
  "renard-histoires": {
   "nom": "Butterfly on flower.jpg",
@@ -1297,7 +1461,8 @@
  "renoir-galette": {
   "nom": "Pierre-Auguste Renoir, Le Moulin de la Galette.jpg",
   "credit": "Pierre-Auguste Renoir, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir,_Le_Moulin_de_la_Galette.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir,_Le_Moulin_de_la_Galette.jpg",
+  "legende": "Pierre-Auguste Renoir, *Bal du moulin de la Galette* (1876), musée d’Orsay, Paris."
  },
  "rimbaud-aube": {
   "nom": "April dawn.jpg",
@@ -1312,7 +1477,8 @@
  "rodin-penseur": {
   "nom": "The Thinker, Rodin.jpg",
   "credit": "AndrewHorne ( talk ), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:The_Thinker,_Rodin.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:The_Thinker,_Rodin.jpg",
+  "legende": "Auguste Rodin, *Le Penseur*, fonte en bronze."
  },
  "roi-lion-reflet": {
   "nom": "002 The lion king Snyggve in the Serengeti National Park Photo by Giles Laurent.jpg",
@@ -1322,7 +1488,8 @@
  "rossini-cuisine": {
   "nom": "Composer Rossini G 1865 by Carjat - Restoration.jpg",
   "credit": "Étienne Carjat / Adam Cuerden, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Composer_Rossini_G_1865_by_Carjat_-_Restoration.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Composer_Rossini_G_1865_by_Carjat_-_Restoration.jpg",
+  "legende": "Gioachino Rossini photographié par Étienne Carjat (1865)."
  },
  "rousseau-barque": {
   "nom": "Blick vom Erlacher Schloss zur Petersinsel (2017).jpg",
@@ -1332,12 +1499,14 @@
  "sable-etoile": {
   "nom": "Star sand from Okinawa, Japan.jpg",
   "credit": "labormikro from Deutschland, CC BY-SA 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Star_sand_from_Okinawa,_Japan.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Star_sand_from_Okinawa,_Japan.jpg",
+  "legende": "Du sable étoilé d’Okinawa : chaque grain est la coquille d’un minuscule organisme marin."
  },
  "satie-gymnopedie": {
   "nom": "Erik Satie - BNF1.jpeg",
   "credit": "Unattributed, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_BNF1.jpeg"
+  "page": "https://commons.wikimedia.org/wiki/File:Erik_Satie_-_BNF1.jpeg",
+  "legende": "Erik Satie."
  },
  "saumon-retour": {
   "nom": "Atlantischer Lachs.jpg",
@@ -1347,12 +1516,14 @@
  "seneque-temps": {
   "nom": "Seneca-berlinantikensammlung-1.jpg",
   "credit": "Calidius, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Duble_herma_of_Socrates_and_Seneca_Antikensammlung_Berlin_07.jpg",
+  "legende": "Buste de Sénèque, collection d’antiquités de Berlin."
  },
  "serendipite": {
   "nom": "Horace Walpole.jpg",
   "credit": "Joshua Reynolds, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Horace_Walpole.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Horace_Walpole.jpg",
+  "legende": "Horace Walpole, l’inventeur du mot « serendipity », portrait par Joshua Reynolds."
  },
  "seuil": {
   "nom": "A doorway onto the past (16015944821).jpg",
@@ -1362,27 +1533,32 @@
  "seurat-cirque": {
   "nom": "Georges Seurat, 1891, Le Cirque (The Circus), oil on canvas, 185 x 152 cm, Musée d'Orsay.jpg",
   "credit": "Georges Seurat, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Georges_Seurat,_1891,_Le_Cirque_(The_Circus),_oil_on_canvas,_185_x_152_cm,_Mus%C3%A9e_d%27Orsay.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Georges_Seurat,_1891,_Le_Cirque_(The_Circus),_oil_on_canvas,_185_x_152_cm,_Mus%C3%A9e_d%27Orsay.jpg",
+  "legende": "Georges Seurat, *Le Cirque* (1891), musée d’Orsay, Paris."
  },
  "seurat-points": {
   "nom": "A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg",
   "credit": "Georges Seurat, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg",
+  "legende": "Georges Seurat, *Un dimanche après-midi à l’île de la Grande Jatte* (1884-1886), Art Institute of Chicago."
  },
  "shelley-tambora": {
   "nom": "Villa Diodati.jpg",
   "credit": "Robertgrassi, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Villa_Diodati.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Villa_Diodati.jpg",
+  "legende": "La villa Diodati, au bord du lac Léman."
  },
  "signal-wow": {
   "nom": "Wow signal.jpg",
   "credit": "Big Ear Radio Observatory / NAAPO, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Wow_signal.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Wow_signal.jpg",
+  "legende": "Le relevé du signal « Wow! », annoté à la main par Jerry Ehman (1977)."
  },
  "socrate-examen": {
   "nom": "Socrates Louvre.jpg",
   "credit": "Copy of Lysippos (?), Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Socrates_Louvre.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Socrates_Louvre.jpg",
+  "legende": "Buste de Socrate, copie romaine, musée du Louvre."
  },
  "spencer-chocolat": {
   "nom": "Chocolate.jpg",
@@ -1392,12 +1568,14 @@
  "spinoza-comprendre": {
   "nom": "Spinoza.jpg",
   "credit": "anonymous, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Spinoza.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Spinoza.jpg",
+  "legende": "Baruch Spinoza, portrait anonyme."
  },
  "strauss-champagne": {
   "nom": "Monumento a Johann Strauss, Stadtpark, Viena, Austria, 2020-01-31, DD 102-104 HDR.jpg",
   "credit": "Diego Delso, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Monumento_a_Johann_Strauss,_Stadtpark,_Viena,_Austria,_2020-01-31,_DD_102-104_HDR.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Monumento_a_Johann_Strauss,_Stadtpark,_Viena,_Austria,_2020-01-31,_DD_102-104_HDR.jpg",
+  "legende": "Le monument à Johann Strauss fils, dans le Stadtpark de Vienne."
  },
  "table-ideale": {
   "nom": "2016-07-18 19-00. Ужин прямо на траве.jpg",
@@ -1417,22 +1595,26 @@
  "tati-playtime": {
   "nom": "Jacques-Tati-1969-a.jpg",
   "credit": "Kari Santala / Lehtikuva, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Jacques-Tati-1969-a.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Jacques-Tati-1969-a.jpg",
+  "legende": "Jacques Tati en 1969."
  },
  "telephone-meme-jour": {
   "nom": "A Bell drawing showing a liquid transmitter from March 8, 1876.jpg",
   "credit": "Alexander Graham Bell, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:A_Bell_drawing_showing_a_liquid_transmitter_from_March_8,_1876.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:A_Bell_drawing_showing_a_liquid_transmitter_from_March_8,_1876.jpg",
+  "legende": "Croquis d’Alexander Graham Bell du 8 mars 1876 : un transmetteur à liquide."
  },
  "tour-eiffel-provisoire": {
   "nom": "Construction tour eiffel3.JPG",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Construction_tour_eiffel3.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Construction_tour_eiffel3.JPG",
+  "legende": "La tour Eiffel en construction (1888)."
  },
  "trois-hommes-bateau": {
   "nom": "Cover Jerome Three Men in a Boat First edition 1889.jpg",
   "credit": "ReijiYamashina777, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Cover_Jerome_Three_Men_in_a_Boat_First_edition_1889.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Cover_Jerome_Three_Men_in_a_Boat_First_edition_1889.jpg",
+  "legende": "Couverture de la première édition de *Trois hommes dans un bateau* (1889)."
  },
  "trois-objets": {
   "nom": "Brocante Plomion.jpg",
@@ -1442,12 +1624,14 @@
  "twain-halley": {
   "nom": "Mark Twain by AF Bradley.jpg",
   "credit": "A.F. Bradley, New York, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Mark_Twain_by_AF_Bradley.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Mark_Twain_by_AF_Bradley.jpg",
+  "legende": "Mark Twain photographié par A. F. Bradley."
  },
  "vacances-romaines": {
   "nom": "Trevi Fountain, Rome, Italy 2 - May 2007.jpg",
   "credit": "Diliff, CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain,_Rome,_Italy_2_-_May_2007.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Trevi_Fountain,_Rome,_Italy_2_-_May_2007.jpg",
+  "legende": "La fontaine de Trevi, à Rome."
  },
  "valery-grenades": {
   "nom": "A Punica granatum.JPG",
@@ -1457,17 +1641,20 @@
  "van-gogh-chambre": {
   "nom": "Vincent van Gogh - De slaapkamer - Google Art Project.jpg",
   "credit": "Wikimedia Commons, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg",
+  "legende": "Vincent van Gogh, *La Chambre à Arles* (1888), Van Gogh Museum, Amsterdam."
  },
  "vanille-albius": {
   "nom": "Vanilla.jpg",
   "credit": "Editor William Kerr Higley, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Vanilla.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Vanilla.jpg",
+  "legende": "Planche botanique de la vanille."
  },
  "velazquez-menines": {
   "nom": "Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg",
   "credit": "Diego Velázquez, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg",
+  "legende": "Diego Velázquez, *Les Ménines* (1656), musée du Prado, Madrid."
  },
  "velcro": {
   "nom": "ArctiumLappa1.jpg",
@@ -1487,17 +1674,20 @@
  "verlaine-reve": {
   "nom": "Frédéric Bazille - Paul Verlaine.jpg",
   "credit": "Frédéric Bazille, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Fr%C3%A9d%C3%A9ric_Bazille_-_Paul_Verlaine.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Fr%C3%A9d%C3%A9ric_Bazille_-_Paul_Verlaine.jpg",
+  "legende": "Paul Verlaine peint par Frédéric Bazille."
  },
  "vermeer-lettre": {
   "nom": "Vermeer, Johannes - Woman reading a letter - ca. 1662-1663.jpg",
   "credit": "Johannes Vermeer, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Vermeer,_Johannes_-_Woman_reading_a_letter_-_ca._1662-1663.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Vermeer,_Johannes_-_Woman_reading_a_letter_-_ca._1662-1663.jpg",
+  "legende": "Johannes Vermeer, *La Liseuse en bleu* (vers 1662-1663), Rijksmuseum, Amsterdam."
  },
  "verne-pari": {
   "nom": "Around the World in Eighty Days (1873) front cover.png",
   "credit": "Jules Verne, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Around_the_World_in_Eighty_Days_(1873)_front_cover.png"
+  "page": "https://commons.wikimedia.org/wiki/File:Around_the_World_in_Eighty_Days_(1873)_front_cover.png",
+  "legende": "Couverture d’une édition anglaise du *Tour du monde en quatre-vingts jours* (1873)."
  },
  "vigny-silence": {
   "nom": "Arctic Wolf in Montebello, Québec, Canada.jpg",
@@ -1507,17 +1697,20 @@
  "vinci-listes": {
   "nom": "Codex Atlanticus - 000R-1.jpg",
   "credit": "Leonardo da Vinci, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Codex_Atlanticus_-_000R-1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Codex_Atlanticus_-_000R-1.jpg",
+  "legende": "Une page du *Codex Atlanticus* de Léonard de Vinci."
  },
  "violet-jessop": {
   "nom": "Violet Jessop in Voluntary Aid Detachment Uniform.jpg",
   "credit": "Anonymous Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Violet_Jessop_in_Voluntary_Aid_Detachment_Uniform.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Violet_Jessop_in_Voluntary_Aid_Detachment_Uniform.jpg",
+  "legende": "Violet Jessop en uniforme d’infirmière volontaire."
  },
  "vivaldi-saisons": {
   "nom": "Il cimento dell'armonia e delle inventione . Concerti a 4 e 5 consacrati all'illustrissimo signore il Signor Venceslao conte di Marzin... da Antonio Vivaldi... Opera ottava. Libro primo - bpt6k320397r (06 of 40).jpg",
   "credit": "Vivaldi, Antonio (1678-1741). Compositeur, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Il_cimento_dell%27armonia_e_delle_inventione_._Concerti_a_4_e_5_consacrati_all%27illustrissimo_signore_il_Signor_Venceslao_conte_di_Marzin..._da_Antonio_Vivaldi..._Opera_ottava._Libro_primo_-_bpt6k320397r_(06_of_40).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Il_cimento_dell%27armonia_e_delle_inventione_._Concerti_a_4_e_5_consacrati_all%27illustrissimo_signore_il_Signor_Venceslao_conte_di_Marzin..._da_Antonio_Vivaldi..._Opera_ottava._Libro_primo_-_bpt6k320397r_(06_of_40).jpg",
+  "legende": "Page de titre d’*Il cimento dell’armonia e dell’inventione* (1725), le recueil qui contient *Les Quatre Saisons*."
  },
  "vol-bourdon": {
   "nom": "Bumblebee in flight.jpg",
@@ -1532,117 +1725,140 @@
  "voyager-disque": {
   "nom": "The Sounds of Earth Record Cover - GPN-2000-001978.jpg",
   "credit": "NASA/JPL, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:The_Sounds_of_Earth_Record_Cover_-_GPN-2000-001978.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:The_Sounds_of_Earth_Record_Cover_-_GPN-2000-001978.jpg",
+  "legende": "Le disque d’or embarqué sur les sondes Voyager (1977)."
  },
  "wegener-continents": {
   "nom": "Alfred Wegener ca.1924-30.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg",
+  "legende": "Alfred Wegener, vers 1924-1930."
  },
  "whitman-multitudes": {
   "nom": "Walt Whitman - George Collins Cox.jpg",
   "credit": "George Collins Cox / Adam Cuerden, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Walt_Whitman_-_George_Collins_Cox.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Walt_Whitman_-_George_Collins_Cox.jpg",
+  "legende": "Walt Whitman photographié par George C. Cox."
  },
  "wilde-constant": {
   "nom": "Merrion Park Oscar Wilde A.JPG",
   "credit": "Photo: Arbol01 Sculpture: Danny Osborne [ 1 ], CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Merrion_Park_Oscar_Wilde_A.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Merrion_Park_Oscar_Wilde_A.JPG",
+  "legende": "Statue d’Oscar Wilde par Danny Osborne, Merrion Square, Dublin."
  },
  "woolf-chambre": {
   "nom": "George Charles Beresford - Virginia Woolf in 1902 - Restoration.jpg",
   "credit": "George Charles Beresford / Adam Cuerden, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:George_Charles_Beresford_-_Virginia_Woolf_in_1902_-_Restoration.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:George_Charles_Beresford_-_Virginia_Woolf_in_1902_-_Restoration.jpg",
+  "legende": "Virginia Woolf en 1902, photographie de George Charles Beresford."
  },
  "xian-puits": {
   "nom": "Terracotta Army, View of Pit 1.jpg",
   "credit": "Jmhullot, CC BY 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Terracotta_Army,_View_of_Pit_1.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Terracotta_Army,_View_of_Pit_1.jpg",
+  "legende": "L’armée de terre cuite, fosse n° 1, près de Xi’an."
  },
  "zhuangzi-papillon": {
   "nom": "Zhangzi in front of waterfalls.jpg",
   "credit": "Unknown author Unknown author, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Zhangzi_in_front_of_waterfalls.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Zhangzi_in_front_of_waterfalls.jpg",
+  "legende": "Zhuangzi devant une cascade, peinture chinoise."
  },
  "shop-corner": {
   "nom": "Gerard ter Borch - Woman Writing a Letter - 797 - Mauritshuis.jpg",
   "credit": "Gerard ter Borch, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Gerard_ter_Borch_-_Woman_Writing_a_Letter_-_797_-_Mauritshuis.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Gerard_ter_Borch_-_Woman_Writing_a_Letter_-_797_-_Mauritshuis.jpg",
+  "legende": "Gerard ter Borch, *Femme écrivant une lettre* (vers 1655), Mauritshuis, La Haye."
  },
  "kepler-neige": {
   "nom": "Wilson A. Bentley, Snowflake, c. 1905, Gelatin silver printing-out-paper print, 10.1 x 7.6 cm, MoMA, 393.2006.png",
   "credit": "Wilson A. Bentley, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Wilson_A._Bentley,_Snowflake,_c._1905,_Gelatin_silver_printing-out-paper_print,_10.1_x_7.6_cm,_MoMA,_393.2006.png"
+  "page": "https://commons.wikimedia.org/wiki/File:Wilson_A._Bentley,_Snowflake,_c._1905,_Gelatin_silver_printing-out-paper_print,_10.1_x_7.6_cm,_MoMA,_393.2006.png",
+  "legende": "Un flocon de neige photographié par Wilson A. Bentley vers 1905, Museum of Modern Art, New York."
  },
  "hopkins-petrovka": {
   "nom": "Unidentified boy, seated on park bench, probably in Washington, D.C., holding book LCCN94506123.jpg",
   "credit": "National Photo Company, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Unidentified_boy,_seated_on_park_bench,_probably_in_Washington,_D.C.,_holding_book_LCCN94506123.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Unidentified_boy,_seated_on_park_bench,_probably_in_Washington,_D.C.,_holding_book_LCCN94506123.jpg",
+  "legende": "Un garçon qui lit sur un banc, sans doute à Washington (National Photo Company)."
  },
  "miroir": {
   "nom": "The Psyche mirror by Berthe Morisot jpg.jpg",
   "credit": "Berthe Morisot, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:The_Psyche_mirror_by_Berthe_Morisot_jpg.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:The_Psyche_mirror_by_Berthe_Morisot_jpg.jpg",
+  "legende": "Berthe Morisot, *Psyché* (1876), musée Thyssen-Bornemisza, Madrid."
  },
  "palette-saveurs": {
   "nom": "Jean Siméon Chardin - 'La Brioche' (Cake) - WGA04779.jpg",
   "credit": "Jean-Baptiste-Siméon Chardin, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Jean_Sim%C3%A9on_Chardin_-_%27La_Brioche%27_(Cake)_-_WGA04779.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Jean_Sim%C3%A9on_Chardin_-_%27La_Brioche%27_(Cake)_-_WGA04779.jpg",
+  "legende": "Jean Siméon Chardin, *La Brioche* (1763), musée du Louvre."
  },
  "palindrome": {
   "nom": "Sator Square at Oppède.jpg",
   "credit": "M Disdero, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Sator_Square_at_Opp%C3%A8de.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Sator_Square_at_Opp%C3%A8de.jpg",
+  "legende": "Le carré SATOR, un palindrome latin gravé dans la pierre, à Oppède (Vaucluse)."
  },
  "personnage-invite": {
   "nom": "Jean Honoré Fragonard, Young Girl Reading, c. 1769, NGA 46303.jpg",
   "credit": "Jean Honoré Fragonard, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Jean_Honor%C3%A9_Fragonard,_Young_Girl_Reading,_c._1769,_NGA_46303.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Jean_Honor%C3%A9_Fragonard,_Young_Girl_Reading,_c._1769,_NGA_46303.jpg",
+  "legende": "Jean-Honoré Fragonard, *Jeune fille lisant* (vers 1769), National Gallery of Art, Washington."
  },
  "porte-fermee": {
   "nom": "The White Door and the Golden Cupboard).jpg",
   "credit": "Vilhelm Hammershøi, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:The_White_Door_and_the_Golden_Cupboard).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:The_White_Door_and_the_Golden_Cupboard).jpg",
+  "legende": "Vilhelm Hammershøi, *La Porte blanche et l’Armoire dorée*."
  },
  "renoir-parapluies": {
   "nom": "Pierre-Auguste Renoir, The Umbrellas, ca. 1881-86.jpg",
   "credit": "Pierre-Auguste Renoir, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir,_The_Umbrellas,_ca._1881-86.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir,_The_Umbrellas,_ca._1881-86.jpg",
+  "legende": "Pierre-Auguste Renoir, *Les Parapluies* (vers 1881-1886), National Gallery, Londres."
  },
  "vangogh-tournesols": {
   "nom": "Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg",
   "credit": "Vincent van Gogh, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Sunflowers_(1888,_National_Gallery_London).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Sunflowers_(1888,_National_Gallery_London).jpg",
+  "legende": "Vincent van Gogh, *Tournesols* (août 1888), National Gallery, Londres."
  },
  "la-tour-madeleine": {
   "nom": "0 La Madeleine à la veilleuse - Georges de La Tour - Louvre RF 1949-11 (1).JPG",
   "credit": "Georges de La Tour, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:0_La_Madeleine_%C3%A0_la_veilleuse_-_Georges_de_La_Tour_-_Louvre_RF_1949-11_(1).JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:0_La_Madeleine_%C3%A0_la_veilleuse_-_Georges_de_La_Tour_-_Louvre_RF_1949-11_(1).JPG",
+  "legende": "Georges de La Tour, *La Madeleine à la veilleuse* (vers 1640-1645), musée du Louvre."
  },
  "bain-lumiere": {
   "nom": "Hammershøi Dust motes dancing.jpg",
   "credit": "Vilhelm Hammershøi, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Hammersh%C3%B8i_Dust_motes_dancing.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Hammersh%C3%B8i_Dust_motes_dancing.jpg",
+  "legende": "Vilhelm Hammershøi, *Rayons de soleil* (1900), Ordrupgaard, Copenhague."
  },
  "allais-monochrome": {
   "nom": "Allais Alphonse 1883 Carre albi.jpg",
   "credit": "Alphonse Allais, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Allais_Alphonse_1883_Carre_albi.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Allais_Alphonse_1883_Carre_albi.jpg",
+  "legende": "Alphonse Allais, *Première communion de jeunes filles chlorotiques par un temps de neige* (1883), reproduit dans l’*Album primo-avrilesque* (1897)."
  },
  "aquarelle-mouillee": {
   "nom": "John Singer Sargent - Rio dei Mendicanti, Venice - Google Art Project.jpg",
   "credit": "John Singer Sargent, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Rio_dei_Mendicanti,_Venice_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Rio_dei_Mendicanti,_Venice_-_Google_Art_Project.jpg",
+  "legende": "John Singer Sargent, *Rio dei Mendicanti, Venise*, aquarelle."
  },
  "holderlin-sauve": {
   "nom": "Caspar David Friedrich - Wanderer above the Sea of Fog.jpeg",
   "credit": "Caspar David Friedrich, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg"
+  "page": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_Sea_of_Fog.jpeg",
+  "legende": "Caspar David Friedrich, *Le Voyageur contemplant une mer de nuages* (vers 1818), Kunsthalle de Hambourg."
  },
  "evades-marteau": {
   "nom": "Geological hammer.jpg",
   "credit": "Chmee2, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Geological_hammer.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Geological_hammer.jpg",
+  "legende": "Un marteau de géologue, l’outil du film."
  },
  "gautier-merle": {
   "nom": "Turdus merula snow.jpg",
@@ -1652,82 +1868,98 @@
  "apollinaire-dromadaire": {
   "nom": "Le Dromadaire (Apollinaire - Le Bestiaire, ou Cortège d'Orphée).jpg",
   "credit": "Raoul Dufy, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Le_Dromadaire_(Apollinaire_-_Le_Bestiaire,_ou_Cort%C3%A8ge_d%27Orph%C3%A9e).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Le_Dromadaire_(Apollinaire_-_Le_Bestiaire,_ou_Cort%C3%A8ge_d%27Orph%C3%A9e).jpg",
+  "legende": "Raoul Dufy, *Le Dromadaire*, gravure sur bois pour *Le Bestiaire* d’Apollinaire (1911)."
  },
  "lafontaine-rats": {
   "nom": "Grandville - Fables de La Fontaine - 01-09 . Le Rat de ville et le Rat des champs.jpg",
   "credit": "Grandville, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Grandville_-_Fables_de_La_Fontaine_-_01-09_._Le_Rat_de_ville_et_le_Rat_des_champs.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Grandville_-_Fables_de_La_Fontaine_-_01-09_._Le_Rat_de_ville_et_le_Rat_des_champs.jpg",
+  "legende": "Grandville, illustration du « Rat de ville et le Rat des champs » (1838)."
  },
  "bruegel-jeux": {
   "nom": "Pieter Bruegel the Elder - Children’s Games - Google Art Project.jpg",
   "credit": "Pieter Bruegel l’Ancien, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg",
+  "legende": "Pieter Bruegel l’Ancien, *Jeux d’enfants* (1560), Kunsthistorisches Museum, Vienne."
  },
  "anderson-machine": {
   "nom": "Underwood Standard Typewriter No. 5 (colored).jpg",
   "credit": "Auteur inconnu, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Underwood_Standard_Typewriter_No._5_(colored).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Underwood_Standard_Typewriter_No._5_(colored).jpg",
+  "legende": "Une machine à écrire Underwood n° 5."
  },
  "frankl-neuf-jours": {
   "nom": "Viktor Frankl2.jpg",
   "credit": "Prof. Dr. Franz Vesely, CC BY-SA 3.0 de",
-  "page": "https://commons.wikimedia.org/wiki/File:Viktor_Frankl2.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Viktor_Frankl2.jpg",
+  "legende": "Viktor Frankl."
  },
  "arbres-hiroshima": {
   "nom": "Hibakujumoku at Hiroshima peace memorial park 03.jpg",
   "credit": "Raydann, CC BY-SA 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Hibakujumoku_at_Hiroshima_peace_memorial_park_03.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Hibakujumoku_at_Hiroshima_peace_memorial_park_03.jpg",
+  "legende": "Un arbre qui a survécu à la bombe atomique, dans le parc du Mémorial de la paix d’Hiroshima."
  },
  "matisse-bonheur": {
   "nom": "Bonheur Matisse.jpg",
   "credit": "Henri Matisse, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Bonheur_Matisse.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Bonheur_Matisse.jpg",
+  "legende": "Henri Matisse, *Le Bonheur de vivre* (1905-1906), Fondation Barnes, Philadelphie."
  },
  "orleans-printemps": {
   "nom": "Vincent van Gogh - Almond blossom - Google Art Project.jpg",
   "credit": "Vincent van Gogh, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_blossom_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_blossom_-_Google_Art_Project.jpg",
+  "legende": "Vincent van Gogh, *Amandier en fleurs* (1890), Van Gogh Museum, Amsterdam."
  },
  "augustin-temps": {
   "nom": "Claude Monet - Haystacks - Google Art Project.jpg",
   "credit": "Claude Monet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Haystacks_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Haystacks_-_Google_Art_Project.jpg",
+  "legende": "Claude Monet, *Meules*, l’une des nombreuses versions où il a peint le même motif à différentes heures et saisons."
  },
  "tagore-etoiles": {
   "nom": "Starry Night Over the Rhone.jpg",
   "credit": "Vincent van Gogh, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Starry_Night_Over_the_Rhone.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Starry_Night_Over_the_Rhone.jpg",
+  "legende": "Vincent van Gogh, *La Nuit étoilée sur le Rhône* (1888), musée d’Orsay, Paris."
  },
  "constellations": {
   "nom": "Planisphaerium coeleste - secundum restitutionem Hevelianam et Hallejanam LOC 2012589701.jpg",
   "credit": "Tobias Conrad Lotter, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Planisphaerium_coeleste_-_secundum_restitutionem_Hevelianam_et_Hallejanam_LOC_2012589701.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Planisphaerium_coeleste_-_secundum_restitutionem_Hevelianam_et_Hallejanam_LOC_2012589701.jpg",
+  "legende": "Planisphère céleste de Tobias Conrad Lotter (XVIIIe siècle), d’après Hevelius et Halley."
  },
  "totoro-pluie": {
   "nom": "東海道五十三次之内 庄野 白雨-Sudden Shower in Shōno MET DP122226.jpg",
   "credit": "Utagawa Hiroshige, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%BA%84%E9%87%8E_%E7%99%BD%E9%9B%A8-Sudden_Shower_in_Sh%C5%8Dno_MET_DP122226.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:%E6%9D%B1%E6%B5%B7%E9%81%93%E4%BA%94%E5%8D%81%E4%B8%89%E6%AC%A1%E4%B9%8B%E5%86%85_%E5%BA%84%E9%87%8E_%E7%99%BD%E9%9B%A8-Sudden_Shower_in_Sh%C5%8Dno_MET_DP122226.jpg",
+  "legende": "Utagawa Hiroshige, *Shōno, averse soudaine*, série des *Cinquante-trois relais du Tōkaidō* (vers 1833-1834)."
  },
  "petrichor": {
   "nom": "Gustave Caillebotte - Paris Street; Rainy Day - Google Art Project.jpg",
   "credit": "Gustave Caillebotte, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg",
+  "legende": "Gustave Caillebotte, *Rue de Paris, temps de pluie* (1877), Art Institute of Chicago."
  },
  "haendel-water": {
   "nom": "The Thames at Westminster Bridge - the Lord Mayor's Procession, Canaletto, 1747.png",
   "credit": "Canaletto, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:The_Thames_at_Westminster_Bridge_-_the_Lord_Mayor%27s_Procession,_Canaletto,_1747.png"
+  "page": "https://commons.wikimedia.org/wiki/File:The_Thames_at_Westminster_Bridge_-_the_Lord_Mayor%27s_Procession,_Canaletto,_1747.png",
+  "legende": "Canaletto, *La Tamise au pont de Westminster, le jour du Lord-maire* (1747)."
  },
  "franklin-vertus": {
   "nom": "Joseph Siffrein Duplessis - Benjamin Franklin - Google Art Project.jpg",
   "credit": "Joseph-Siffred Duplessis, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg",
+  "legende": "Joseph-Siffred Duplessis, *Benjamin Franklin* (vers 1785)."
  },
  "fortgibu": {
   "nom": "Making Plum Pudding - McLoughlin Bros - circa 1890s.jpg",
   "credit": "McLoughlin Bros., Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Making_Plum_Pudding_-_McLoughlin_Bros_-_circa_1890s.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Making_Plum_Pudding_-_McLoughlin_Bros_-_circa_1890s.jpg",
+  "legende": "*Making Plum Pudding*, image de McLoughlin Bros., vers 1890."
  },
  "cohen-fissure": {
   "nom": "Kintsugi art.jpg",
@@ -1742,7 +1974,8 @@
  "chihiro-nom": {
   "nom": "Itsukushima Shrine great torii in mist Miyajima.jpg",
   "credit": "Lianguanlun, CC BY 4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Itsukushima_Shrine_great_torii_in_mist_Miyajima.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Itsukushima_Shrine_great_torii_in_mist_Miyajima.jpg",
+  "legende": "Le grand torii du sanctuaire d’Itsukushima, à Miyajima, dans la brume."
  },
  "glennie-vibrations": {
   "nom": "Evelyn-glennie.jpg",
@@ -1777,47 +2010,56 @@
  "cousteau": {
   "nom": "Scuba Diving Samaesan Island.jpg",
   "credit": "Ryland.cairns, CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:Scuba_Diving_Samaesan_Island.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Scuba_Diving_Samaesan_Island.jpg",
+  "legende": "Un plongeur équipé d’un scaphandre autonome, face à un poisson-globe, en Thaïlande."
  },
  "horace-carpe": {
   "nom": "Claude Monet - Poppy Field - adjusted.jpg",
   "credit": "Claude Monet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Poppy_Field_-_adjusted.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Poppy_Field_-_adjusted.jpg",
+  "legende": "Claude Monet, *Les Coquelicots* (1873), musée d’Orsay, Paris."
  },
  "ryokan-lune": {
   "nom": "Yoshitoshi - 100 Aspects of the Moon - 74.jpg",
   "credit": "Tsukioka Yoshitoshi, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Yoshitoshi_-_100_Aspects_of_the_Moon_-_74.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Yoshitoshi_-_100_Aspects_of_the_Moon_-_74.jpg",
+  "legende": "Tsukioka Yoshitoshi, *Cent aspects de la lune* (1885-1892) : la poétesse Chiyo-ni et son seau brisé. L’eau s’est enfuie avec le reflet de la lune, mais la lune est restée dans le ciel."
  },
  "livre-mot": {
   "nom": "Logotype de Larousse par E. Grasset.jpg",
   "credit": "Eugène Grasset (photo : Codex), CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Logotype_de_Larousse_par_E._Grasset.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Logotype_de_Larousse_par_E._Grasset.jpg",
+  "legende": "La semeuse dessinée par Eugène Grasset, emblème des éditions Larousse."
  },
  "cle": {
   "nom": "Antique Keys Pays basque.jpg",
   "credit": "Alexmar983, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Antique_Keys_Pays_basque.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Antique_Keys_Pays_basque.jpg",
+  "legende": "Vieilles clés, au Pays basque."
  },
  "marley-redemption": {
   "nom": "Edouard Manet - Le chanteur espagnol.jpg",
   "credit": "Édouard Manet, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Le_chanteur_espagnol.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Edouard_Manet_-_Le_chanteur_espagnol.jpg",
+  "legende": "Édouard Manet, *Le Chanteur espagnol* (1860), Metropolitan Museum of Art, New York."
  },
  "valise-imaginaire": {
   "nom": "Alfons Mucha - Monaco Monte Carlo.jpg",
   "credit": "Alphonse Mucha, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_Monaco_Monte_Carlo.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Alfons_Mucha_-_Monaco_Monte_Carlo.jpg",
+  "legende": "Alphonse Mucha, affiche *Monaco Monte-Carlo* pour la compagnie de chemins de fer PLM (1897)."
  },
  "bagage": {
   "nom": "(Le Douanier) - C'est bien Monsieur.-Pardon Madame auriez vous l'obligeance de vous asseoir sur ma malle.6. G.21986(6) (2 of 2).jpg",
   "credit": "Cham (Amédée de Noé), CC0",
-  "page": "https://commons.wikimedia.org/wiki/File:(Le_Douanier)_-_C%27est_bien_Monsieur.-Pardon_Madame_auriez_vous_l%27obligeance_de_vous_asseoir_sur_ma_malle.6._G.21986(6)_(2_of_2).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:(Le_Douanier)_-_C%27est_bien_Monsieur.-Pardon_Madame_auriez_vous_l%27obligeance_de_vous_asseoir_sur_ma_malle.6._G.21986(6)_(2_of_2).jpg",
+  "legende": "Cham, lithographie (1855) : « Pardon Madame ! auriez-vous l’obligeance de vous asseoir sur ma malle que je puisse la refermer ? – Impertinent ! »"
  },
  "pozzo-coupole": {
   "nom": "Andrea Pozzo Rome-SantIgnazio-DomeTrompeOeil Kuppel 1688-94.jpg",
   "credit": "Jean-Christophe Benoist, CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Andrea_Pozzo_Rome-SantIgnazio-DomeTrompeOeil_Kuppel_1688-94.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Andrea_Pozzo_Rome-SantIgnazio-DomeTrompeOeil_Kuppel_1688-94.jpg",
+  "legende": "La fausse coupole peinte par Andrea Pozzo (1685) dans l’église Saint-Ignace, à Rome : le plafond est plat."
  },
  "poisson-globe": {
   "nom": "Torquigener albomaculosus.jpg",
@@ -1827,6 +2069,7 @@
  "gulliver": {
   "nom": "Szene aus Gulliver's Reisen - Gulliver in Brobdingnag.jpg",
   "credit": "Richard Redgrave, Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:Szene_aus_Gulliver%27s_Reisen_-_Gulliver_in_Brobdingnag.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Szene_aus_Gulliver%27s_Reisen_-_Gulliver_in_Brobdingnag.jpg",
+  "legende": "Richard Redgrave, *Gulliver à Brobdingnag*."
  }
 }
