@@ -199,7 +199,7 @@
   }
   const TONALITES = { joie: 'Joie et épanouissement (visé : 30 %)', curiosite: 'Curiosité et contemplation (30 %)', introspection: 'Introspection et évolution (25 %)', epreuve: 'Épreuves et réparation (15 %)' };
   const FAMILLES = { texte: 'Textes', poeme: 'Poèmes', art: 'Art', histoire: 'Histoires vraies', vivant: 'Le vivant', livre: 'Livre au hasard', ecran: 'Cinéma', musique: 'Musique', question: 'Questions', science: 'Sciences' };
-  const RYTHMES = { semaine: 'environ 1 par semaine', quinzaine: 'environ 2 par mois', mois: 'environ 1 par mois', jour: 'ancien rythme quotidien' };
+  const RYTHMES = { semaine: 'environ 1 par semaine', quinzaine: 'environ 2 par mois', mois: 'environ 1 par mois', jour: 'ancien rythme quotidien', quotidien: 'chaque jour, heure surprise' };
   async function chargerSynchro() {
     try {
       const { synchro: s } = await appel({ action: 'synchro' });

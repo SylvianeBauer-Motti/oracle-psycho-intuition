@@ -8,6 +8,7 @@
 //   GET|POST /scarabee/reglages?e=&t=  → changer de rythme, ou se désinscrire
 //   tic()                                   → appelé chaque heure par la tâche planifiée : envoie les signes dus
 // Les moments d'envoi sont tirés au hasard (entre 9 h et 21 h, heure de Paris), selon le rythme choisi.
+// Quand tous les messages ont été reçus : e-mail « repartir pour un tour ? » (GET /scarabee/nouveau-tour) ; si oui, Sylviane est prévenue.
 // Données gardées : adresse, prénom facultatif, rythme, signes reçus et ceux qui ont parlé.
 const crypto = require('crypto');
 const { Redis } = require('@upstash/redis');
@@ -31,7 +32,9 @@ const JOUR = 86400000;
 // Rythmes : durée moyenne entre deux signes. L'intervalle suit une loi exponentielle (on ne sait
 // jamais quand le prochain arrive), bornée pour éviter deux signes trop rapprochés ou un trop long silence.
 const RYTHMES = {
-  // Rare et irrégulier, pour que chaque message reste un petit événement (l’Oracle du jour occupe déjà le quotidien).
+  // Un par jour, à une heure tirée au hasard (une anecdote quotidienne : la surprise est dans l’heure).
+  quotidien: { nom: 'Chaque jour, à une heure surprise', quotidien: true }, // (« jour » était l’ancien rythme, retiré le 17 déc. 2026 : ne pas réutiliser)
+  // Rare et irrégulier, pour que chaque message reste un petit événement.
   semaine: { nom: 'Environ une fois par semaine', moyenne: 7 * JOUR, min: 3 * JOUR, max: 12 * JOUR },
   quinzaine: { nom: 'Environ deux fois par mois', moyenne: 15 * JOUR, min: 7 * JOUR, max: 24 * JOUR },
   mois: { nom: 'Environ une fois par mois', moyenne: 30 * JOUR, min: 14 * JOUR, max: 42 * JOUR },
@@ -85,6 +88,11 @@ function heureParis(ms) {
 const hasard = () => crypto.randomInt(0, 1e9) / 1e9;
 function prochainEnvoi(rythme, depuis = Date.now()) {
   const r = RYTHMES[rythme] || RYTHMES.semaine;
+  if (r.quotidien) { // le lendemain, entre 9 h et 21 h (heure de Paris), à un moment tiré au hasard
+    let t = depuis + JOUR; t -= t % 3600000;
+    for (let i = 0; i < 30 && heureParis(t) !== 9; i++) t -= 3600000;
+    return Math.max(t + crypto.randomInt(0, 12 * 60) * 60000, depuis + 6 * 3600000);
+  }
   let delai = -Math.log(1 - hasard()) * r.moyenne;
   delai = Math.min(r.max, Math.max(r.min, delai));
   return dansLaJournee(depuis + delai);
@@ -174,6 +182,41 @@ ${GENRE[s.famille] ? `<div style="font-style:italic;font-size:14px;color:#17806b
   return true;
 }
 
+// ---------- Fin d’un tour ----------
+// Quand une personne a reçu tous les messages, on ne recommence pas en silence : on lui demande si elle
+// veut repartir pour un tour. Si elle dit oui, Sylviane est prévenue (pour préparer un nouveau lot).
+const NOTIFIER = process.env.BREVO_REPLY_TO_EMAIL;
+const nbActifs = () => VIVIER.filter((x) => !x.off).length;
+async function annoncerFinTour(ab) {
+  const lien = lienPerso('nouveau-tour', ab.email);
+  const r = await sendEmail({ to: ab.email, senderName: 'Psycho-Intuition', subject: '✦ Tu as reçu tous les messages du Scarabée', fond: '#0c2c3a',
+    html: `<div style="background:#0c2c3a;padding:0 0 30px;font-family:Georgia,'Times New Roman',serif"><div style="max-width:520px;margin:0 auto">
+<img src="${IMAGES}bandeau.jpg" width="520" alt="" style="display:block;width:100%;max-width:520px;height:auto;border:0">
+<div style="margin:16px 12px 0;background:#fbf6ea;border:1px solid #d9b45a;border-radius:20px;padding:26px 24px;text-align:center;color:#12384a">
+<div style="font-size:26px;line-height:1.25;margin:0 0 12px">Un tour complet${ab.prenom ? ', ' + esc(ab.prenom) : ''} !</div>
+<p style="font-size:16px;line-height:1.6;margin:0 0 18px">Le Scarabée t’a apporté ses ${nbActifs()} messages : poèmes, œuvres, histoires vraies, curiosités… Ils restent tous dans ton carnet.</p>
+<p style="font-size:16px;line-height:1.6;margin:0 0 20px">Veux-tu repartir pour un tour ? Les messages reviendront dans un autre ordre, au même rythme.</p>
+<a href="${lien}" style="display:inline-block;background:#17806b;color:#fffaf0;text-decoration:none;font-family:Arial,sans-serif;font-weight:bold;font-size:15px;padding:14px 30px;border-radius:999px">Oui, je repars pour un tour</a>
+<p style="font-family:Arial,sans-serif;font-size:13px;color:#6f6a5c;margin:18px 0 0">Sinon, tu n’as rien à faire : le Scarabée se met en pause.</p></div>
+<p style="margin:18px auto 0;font-family:Arial,sans-serif;font-size:11.5px;color:#8fa8ae;text-align:center;line-height:1.6;padding:0 12px"><a href="${lienPerso('carnet', ab.email)}" style="color:#cfe3e4">Mon carnet</a> · <a href="${lienPerso('reglages', ab.email)}" style="color:#cfe3e4">Mes réglages</a></p>
+</div></div>` });
+  return r.ok;
+}
+async function nouveauTour(email) {
+  const ab = await redis.get(cleAb(email));
+  if (!ab || ab.statut !== 'actif') return pageReglages(email, ab || { statut: 'aucun' }, 'Tu n’es pas inscrit·e (ou plus).');
+  if (!ab.finTour) return pageReglages(email, ab, 'C’est noté : le Scarabée continue de t’apporter ses messages.');
+  ab.envoyes = []; ab.tours = (ab.tours || 1) + 1; delete ab.finTour;
+  ab.prochain = prochainEnvoi(ab.rythme); await redis.set(cleAb(email), ab); await redis.sadd('synchro_actifs', email);
+  if (NOTIFIER) {
+    try {
+      await sendEmail({ to: NOTIFIER, senderName: 'Le Scarabée', subject: 'Le Scarabée : un·e abonné·e repart pour un tour',
+        html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:520px"><p>${esc(ab.prenom || 'Un·e abonné·e')} (${esc(email)}) a reçu les ${nbActifs()} messages du Scarabée et a choisi de repartir pour un tour (tour n° ${ab.tours}, rythme : ${esc((RYTHMES[ab.rythme] || RYTHMES.semaine).nom.toLowerCase())}).</p><p>C’est peut-être le moment de préparer un nouveau lot de messages.</p></div>` });
+    } catch (err) { console.log('[synchro] notification nouveau tour:', err.message); }
+  }
+  return pageReglages(email, ab, 'C’est reparti ! Le Scarabée t’apportera de nouveau ses messages, dans un autre ordre.');
+}
+
 // Appelé chaque heure : envoie les signes arrivés à échéance (dans la limite du plafond quotidien).
 async function tic(maintenant = Date.now()) {
   const h = heureParis(maintenant);
@@ -185,7 +228,11 @@ async function tic(maintenant = Date.now()) {
     if (envoyes >= PAR_TIC) break;
     const ab = await redis.get(cleAb(email));
     if (!ab || ab.statut !== 'actif') { await redis.srem('synchro_actifs', email); continue; }
-    if (ab.prochain > maintenant) continue;
+    if (ab.prochain > maintenant || ab.finTour) continue;
+    if (!VIVIER.some((x) => !x.off && !(ab.envoyes || []).includes(x.id))) { // tous les messages reçus
+      if (await annoncerFinTour(ab)) { ab.finTour = Date.now(); await redis.set(cleAb(email), ab); }
+      continue;
+    }
     const deja = Number(await redis.get('synchro_jour:' + jour)) || 0;
     if (deja >= PLAFOND_JOUR) { ab.prochain = maintenant + crypto.randomInt(3, 9) * 3600000; await redis.set(cleAb(email), ab); continue; }
     if (await envoyerSigne(ab)) {
@@ -333,6 +380,7 @@ function pageReglages(email, ab, message = '') {
   const options = Object.entries(RYTHMES).map(([k, r]) => `<label><input type="radio" name="frequence" value="${k}"${(RYTHMES[ab.rythme] ? ab.rythme : 'semaine') === k ? ' checked' : ''}> ${r.nom}</label>`).join('');
   return gabarit('Mes réglages | Psycho-Intuition', `<p class="centre petit" style="margin:0 0 14px"><a href="${BASE}">← Le Scarabée</a></p><p class="kicker">Le Scarabée</p><h1>Mes réglages</h1>${ab.statut === 'aucun' ? `<script>try{localStorage.removeItem('scarabee_carnet')}catch(e){}</script>` : ''}
 ${message ? `<div class="bloc centre">${message}</div>` : ''}
+${ab.statut === 'actif' && ab.finTour ? `<div class="bloc centre"><p class="clair" style="margin:0 0 12px">Tu as reçu tous les messages : le Scarabée est en pause.</p><a href="${lienPerso('nouveau-tour', email)}">Repartir pour un tour</a></div>` : ''}
 ${ab.statut === 'actif' ? `<form method="post" class="bloc"><div class="choix"><b style="font-size:14px">Rythme des messages</b>${options}</div>
 <div class="centre" style="margin-top:12px"><button type="submit" name="action" value="rythme">Enregistrer</button></div></form>
 <form method="post" class="bloc centre"><p class="clair" style="margin:0 0 12px">Ne plus recevoir de messages. Ton carnet sera effacé.</p><button type="submit" name="action" value="desinscrire" style="background:transparent;border:1px solid rgba(255,255,255,.3);color:#efe9f7">Me désinscrire</button></form>
@@ -495,6 +543,7 @@ async function handler(req, res) {
     if (chemin.startsWith('signe/')) return res.status(200).send(await pageSigne(chemin.slice(6)));
     if (chemin === 'aime') { if (req.method !== 'POST') return res.status(405).send(''); const r = await aimer(b); res.setHeader('Content-Type', 'application/json'); return res.status(r.status).send(JSON.stringify(r.json)); }
     if (chemin === 'carnet') { const e = verifier(q); return e ? res.status(200).send(await pageCarnet(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
+    if (chemin === 'nouveau-tour') { const e = verifier(q); return e ? res.status(200).send(await nouveauTour(e)) : res.status(400).send(pageAccueil('Ce lien n’est pas valide.')); }
     if (chemin === 'reglages') {
       const e = verifier(q); if (!e) return res.status(400).send(pageAccueil('Ce lien n’est pas valide.'));
       const ab = await redis.get(cleAb(e));
