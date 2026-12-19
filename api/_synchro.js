@@ -2602,11 +2602,10 @@ module.exports = [
     question: 'Que manquons-nous de voir, faute d’avoir les bons yeux ?',
     citation: { texte: 'Il n’y a pas de faits, seulement des interprétations.', auteur: 'Friedrich Nietzsche', source: 'Fragments posthumes (1886-1887)' } },
   { id: 'poisson-globe',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'vivant',
     tonalite: 'joie',
     titre: 'Le poisson qui dessine',
-    image: 'Mystery-circle-constructed-by-a-white-spotted-pufferfish-Torquigener-albomaculosus.png',
+    image: 'Torquigener albomaculosus.jpg',
     texte: ['Au large du Japon, un petit poisson-globe mâle de quelques centimètres passe une semaine à creuser le sable avec ses nageoires. Il y trace une rosace de près de deux mètres, ornée de sillons parfaitement réguliers. La femelle choisit son partenaire en visitant ces œuvres.'],
     source: 'Torquigener albomaculosus, découvert près de l’île d’Amami-Ōshima',
     ouverture: 'Au fond de l’océan, la séduction prend la forme d’un dessin géométrique.',
