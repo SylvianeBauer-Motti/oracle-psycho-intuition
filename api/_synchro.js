@@ -700,7 +700,7 @@ module.exports = [
     famille: 'question',
     tonalite: 'introspection',
     titre: 'Le carrefour',
-    image: 'Aghafad Crossroads - geograph.org.uk - 2729527.jpg',
+    image: 'Camille Pissarro - Un carrefour à l\'Hermitage, Pontoise (1876).jpg',
     texte: ['Au carrefour, chaque direction ouvre un paysage et en laisse d’autres hors de portée, du moins pour un temps. Certains chemins permettent de revenir sur ses pas ; d’autres changent durablement la suite du voyage.'],
     source: 'Question',
     ouverture: 'Choisir un chemin, c’est aussi accepter de ne pas savoir tout de suite ce qu’auraient offert les autres. L’hésitation peut révéler plusieurs désirs légitimes, dont aucun ne mérite forcément d’être ignoré.',
