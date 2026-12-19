@@ -2291,11 +2291,10 @@ module.exports = [
     question: 'Nos apparences finissent-elles par vivre sans nous ?',
     citation: { texte: 'Le moi est haïssable.', auteur: 'Blaise Pascal', source: 'Pensées (1670)' } },
   { id: 'gulliver',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'texte',
     tonalite: 'curiosite',
     titre: 'Géant puis minuscule',
-    image: 'Gulliver in Lilliput.jpg',
+    image: 'Szene aus Gulliver\'s Reisen - Gulliver in Brobdingnag.jpg',
     texte: ['Dans Les Voyages de Gulliver, le héros échoue d’abord chez les Lilliputiens, hauts comme un pouce, qui le prennent pour un géant. Puis il débarque chez des géants, où il devient un jouet qu’on promène dans une boîte.'],
     source: 'Jonathan Swift, Les Voyages de Gulliver (1726)',
     ouverture: 'Il suffit de changer les proportions du monde pour bousculer ses évidences.',
