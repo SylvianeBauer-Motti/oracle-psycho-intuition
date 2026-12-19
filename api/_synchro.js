@@ -760,12 +760,11 @@ module.exports = [
     question: 'Quel rapprochement pourrais-tu faire entre cette phrase et ce que tu vis en ce moment ? Qu’est-ce qui y résonne, ou au contraire lui résiste ?',
     citation: { texte: 'Je n’ai jamais eu de chagrin qu’une heure de lecture ne m’ait ôté.', auteur: 'Montesquieu', source: 'Mes pensées' } },
   { id: 'livre-mot',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'livre',
     tonalite: 'curiosite',
     titre: 'Un mot pour aujourd’hui',
     variable: 'livre',
-    image: 'Albina Library in Portland.jpg',
+    image: 'Logotype de Larousse par E. Grasset.jpg',
     texte: ['{livre} Ouvre-le {partie}, pose le doigt sur la page sans regarder, et lis le mot qui se trouve sous ton doigt.'],
     source: 'Invitation',
     ouverture: 'Un mot rencontré au hasard peut orienter un moment ton attention. Il peut réveiller un souvenir, susciter une association inattendue, ou ne trouver aucun écho particulier : observe librement ce qu’il fait émerger.',
