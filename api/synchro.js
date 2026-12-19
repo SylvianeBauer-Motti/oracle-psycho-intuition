@@ -55,7 +55,7 @@ const cleImg = (id) => 'synchro_img:' + id;
 const UA_IMAGES = 'Mozilla/5.0 (compatible; ImageFetcher/1.0)';
 const sansBalises = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 async function imageDe(s, chercher = true) {
-  if (!s || !s.image) return null;
+  if (!s || !s.image || s.imageEcartee) return null; // imageEcartee : image refusée, la carte part sans image
   const loc = IMAGES_LOCALES[s.id];
   if (loc && loc.nom === s.image) return { url: adresseImage(s), credit: loc.credit, page: loc.page, nom: s.image, local: true };
   const x = await redis.get(cleImg(s.id));

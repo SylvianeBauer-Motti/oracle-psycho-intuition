@@ -605,6 +605,7 @@ module.exports = [
     question: 'Une journée qui recommence est-elle vraiment la même, si la personne qui la vit a changé ?',
     citation: { texte: 'Cette vie, telle que tu la vis et l’as vécue, il te faudra la vivre encore une fois et d’innombrables fois.', auteur: 'Friedrich Nietzsche', source: 'Le Gai Savoir, § 341 (1882)' } },
   { id: 'evades-marteau',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'ecran',
     tonalite: 'epreuve',
     titre: 'Un petit marteau',
@@ -655,6 +656,7 @@ module.exports = [
     question: 'De quelle salle de réunion, réelle ou intérieure, aurais-tu besoin de t’échapper une matinée ?',
     citation: { texte: 'La plus perdue de toutes les journées est celle où l’on n’a pas ri.', auteur: 'Chamfort', source: 'Maximes et pensées (1795)' } },
   { id: 'cohen-fissure',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'musique',
     tonalite: 'introspection',
     titre: 'L’inachevé',
@@ -665,6 +667,7 @@ module.exports = [
     question: 'Faut-il qu’une chose soit achevée pour être offerte ?',
     citation: { texte: 'Le mieux est l’ennemi du bien.', auteur: 'Voltaire', source: '« La Bégueule » (1772)' } },
   { id: 'marley-redemption',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'musique',
     tonalite: 'introspection',
     titre: 'Une guitare seule',
@@ -685,6 +688,7 @@ module.exports = [
     question: 'Une musique triste peut-elle consoler ?',
     citation: { texte: 'Sans la musique, la vie serait une erreur.', auteur: 'Friedrich Nietzsche', source: 'Crépuscule des idoles (1888)' } },
   { id: 'porte-fermee',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'introspection',
     titre: 'Une porte',
@@ -735,6 +739,7 @@ module.exports = [
     question: 'Le repos fait-il partie de la croissance ?',
     citation: { texte: 'Être artiste, c’est mûrir comme l’arbre qui ne presse pas sa sève et qui résiste, confiant, aux grands vents du printemps, sans craindre que l’été ne vienne pas.', auteur: 'Rainer Maria Rilke', source: 'Lettres à un jeune poète, 3 (1903)' } },
   { id: 'bagage',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'introspection',
     titre: 'Le bagage',
@@ -756,6 +761,7 @@ module.exports = [
     question: 'Quel rapprochement pourrais-tu faire entre cette phrase et ce que tu vis en ce moment ? Qu’est-ce qui y résonne, ou au contraire lui résiste ?',
     citation: { texte: 'Je n’ai jamais eu de chagrin qu’une heure de lecture ne m’ait ôté.', auteur: 'Montesquieu', source: 'Mes pensées' } },
   { id: 'livre-mot',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'livre',
     tonalite: 'curiosite',
     titre: 'Un mot pour aujourd’hui',
@@ -827,6 +833,7 @@ module.exports = [
     question: 'Faut-il comprendre sa vie pour la vivre ?',
     citation: { texte: 'On ne reçoit pas la sagesse, il faut la découvrir soi-même après un trajet que personne ne peut faire pour nous.', auteur: 'Marcel Proust', source: 'À l’ombre des jeunes filles en fleurs (1919)' } },
   { id: 'tagore-etoiles',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'texte',
     tonalite: 'epreuve',
     titre: 'Les étoiles',
@@ -957,6 +964,7 @@ module.exports = [
     question: 'Peut-on créer sans un lieu à soi ?',
     citation: { texte: 'Il se faut réserver une arrière-boutique toute nôtre, toute franche, en laquelle nous établissions notre vraie liberté.', auteur: 'Michel de Montaigne', source: 'Essais, I, 39 (1580)' } },
   { id: 'augustin-temps',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'texte',
     tonalite: 'curiosite',
     titre: 'Qu’est-ce que le temps ?',
@@ -1047,6 +1055,7 @@ module.exports = [
     question: 'Faut-il avoir souffert pour toucher les autres ?',
     citation: { texte: 'Le bonheur est salutaire pour les corps, mais c’est le chagrin qui développe les forces de l’esprit.', auteur: 'Marcel Proust', source: 'Le Temps retrouvé (1927)' } },
   { id: 'holderlin-sauve',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'poeme',
     tonalite: 'epreuve',
     titre: 'Ce qui sauve',
@@ -1067,6 +1076,7 @@ module.exports = [
     question: 'Que faut-il laisser mourir pour devenir ?',
     citation: { texte: 'Tout change, rien ne périt.', auteur: 'Ovide', source: 'Les Métamorphoses, XV' } },
   { id: 'blake-grain',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'poeme',
     tonalite: 'curiosite',
     titre: 'Un monde dans un grain de sable',
@@ -1097,6 +1107,7 @@ module.exports = [
     question: 'Savoir qu’une chose est éphémère empêche-t-il de la pleurer ?',
     citation: { texte: 'Le monde n’est que changement, la vie n’est qu’opinion.', auteur: 'Marc Aurèle', source: 'Pensées, IV, 3' } },
   { id: 'ryokan-lune',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'poeme',
     tonalite: 'joie',
     titre: 'La lune à la fenêtre',
@@ -1209,6 +1220,7 @@ module.exports = [
     question: 'Que devient ce que l’on reçoit, quand on le transmet ?',
     citation: { texte: 'Celui qui ne connaît pas les langues étrangères ne sait rien de la sienne.', auteur: 'Johann Wolfgang von Goethe', source: 'Maximes et réflexions' } },
   { id: 'la-tour-madeleine',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'art',
     tonalite: 'joie',
     titre: 'La veilleuse',
@@ -1299,6 +1311,7 @@ module.exports = [
     question: 'Perdre un outil, est-ce perdre son art ?',
     citation: { texte: 'L’art ne reproduit pas le visible ; il rend visible.', auteur: 'Paul Klee', source: 'Credo du créateur (1920)' } },
   { id: 'glennie-vibrations',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'histoire',
     tonalite: 'curiosite',
     titre: 'Entendre avec le corps',
@@ -1529,6 +1542,7 @@ module.exports = [
     question: 'Que reste-t-il de nous dans les vies que nous avons traversées ?',
     citation: { texte: 'Le bien croissant du monde dépend en partie d’actes qui n’ont rien d’historique.', auteur: 'George Eliot', source: 'Middlemarch (1872)' } },
   { id: 'chihiro-nom',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'ecran',
     tonalite: 'introspection',
     titre: 'Se souvenir de son nom',
@@ -1539,6 +1553,7 @@ module.exports = [
     question: 'Que reste-t-il de nous, si l’on oublie son nom ?',
     citation: { texte: 'Qu’y a-t-il dans un nom ? Ce que nous appelons rose, sous tout autre nom, sentirait aussi bon.', auteur: 'William Shakespeare', source: 'Roméo et Juliette, II, 2 (1597)' } },
   { id: 'totoro-pluie',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'ecran',
     tonalite: 'joie',
     titre: 'L’arrêt de bus sous la pluie',
@@ -1649,6 +1664,7 @@ module.exports = [
     question: 'Est-ce la note qui change, ou ce qui l’entoure ?',
     citation: { texte: 'La vie oscille, comme un pendule, de droite à gauche, de la souffrance à l’ennui.', auteur: 'Arthur Schopenhauer', source: 'Le Monde comme volonté et comme représentation (1819)' } },
   { id: 'cle',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'introspection',
     titre: 'La clé',
@@ -1679,6 +1695,7 @@ module.exports = [
     question: 'Voit-on le monde, ou seulement sa fenêtre ?',
     citation: { texte: 'Celui qui regarde du dehors à travers une fenêtre ouverte ne voit jamais autant de choses que celui qui regarde une fenêtre fermée.', auteur: 'Charles Baudelaire', source: '« Les Fenêtres », Le Spleen de Paris (1869)' } },
   { id: 'miroir',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'introspection',
     titre: 'Le miroir',
@@ -1781,6 +1798,7 @@ module.exports = [
     question: 'Que fait naître ce mot en toi : une image, un souvenir, une idée, une curiosité, ou aucune association particulière ?',
     citation: { texte: 'Un dictionnaire sans citations est un squelette.', auteur: 'Voltaire', source: 'lettre à Charles Duclos (1760)' } },
   { id: 'kepler-neige',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'science',
     tonalite: 'curiosite',
     titre: 'Les six branches',
@@ -1842,6 +1860,7 @@ module.exports = [
     question: 'Quelques mots peuvent-ils changer tout un paysage ?',
     citation: { texte: 'Je n’ai fait celle-ci plus longue que parce que je n’ai pas eu le loisir de la faire plus courte.', auteur: 'Blaise Pascal', source: 'Les Provinciales, XVI (1656)' } },
   { id: 'constellations',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'science',
     tonalite: 'curiosite',
     titre: 'Des étoiles qui ne se connaissent pas',
@@ -1862,6 +1881,7 @@ module.exports = [
     question: 'À quoi bon toutes les réponses, si l’on n’a pas la bonne question ?',
     citation: { texte: 'Plutôt la tête bien faite que bien pleine.', auteur: 'Michel de Montaigne', source: 'Essais, I, 26 (1580)' } },
   { id: 'poulpe-couleur',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'vivant',
     tonalite: 'introspection',
     titre: 'L’art d’apparaître',
@@ -2043,6 +2063,7 @@ module.exports = [
     question: 'Peut-on entendre deux fois la même musique ?',
     citation: { texte: 'En ma fin gît mon commencement.', auteur: 'Marie Stuart', source: 'devise brodée (XVIe siècle)' } },
   { id: 'aquarelle-mouillee',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'art',
     tonalite: 'joie',
     titre: 'Ce qui échappe au pinceau',
@@ -2083,6 +2104,7 @@ module.exports = [
     question: 'Pourquoi le rire nous rend-il si humains ?',
     citation: { texte: 'Je me presse de rire de tout, de peur d’être obligé d’en pleurer.', auteur: 'Beaumarchais', source: 'Le Barbier de Séville (1775)' } },
   { id: 'horace-carpe',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'poeme',
     tonalite: 'joie',
     titre: 'Cueille le jour',
@@ -2239,6 +2261,7 @@ module.exports = [
     question: 'Une seule nuit peut-elle suffire pour connaître quelqu’un ?',
     citation: { texte: 'On n’est pas sérieux, quand on a dix-sept ans.', auteur: 'Arthur Rimbaud', source: '« Roman » (1870)' } },
   { id: 'shop-corner',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'ecran',
     tonalite: 'joie',
     titre: 'Les lettres anonymes',
@@ -2289,6 +2312,7 @@ module.exports = [
     question: 'Nos apparences finissent-elles par vivre sans nous ?',
     citation: { texte: 'Le moi est haïssable.', auteur: 'Blaise Pascal', source: 'Pensées (1670)' } },
   { id: 'gulliver',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'texte',
     tonalite: 'curiosite',
     titre: 'Géant puis minuscule',
@@ -2409,6 +2433,7 @@ module.exports = [
     question: 'Peut-on toucher avec les yeux ?',
     citation: { texte: 'Le plus profond, c’est la peau.', auteur: 'Paul Valéry', source: 'L’Idée fixe (1932)' } },
   { id: 'petrichor',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'science',
     tonalite: 'curiosite',
     titre: 'L’odeur de la pluie',
@@ -2429,6 +2454,7 @@ module.exports = [
     question: 'Combien d’histoires oubliées tiennent dans une saveur familière ?',
     citation: { texte: 'Il faut manger pour vivre, et non pas vivre pour manger.', auteur: 'Molière', source: 'L’Avare (1668)' } },
   { id: 'palette-saveurs',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'joie',
     titre: 'Le dessert du jour',
@@ -2439,6 +2465,7 @@ module.exports = [
     question: 'Le goût peut-il raconter une humeur ?',
     citation: { texte: 'La couleur est le lieu où notre cerveau et l’univers se rejoignent.', auteur: 'Paul Cézanne', source: 'propos rapportés par Joachim Gasquet (1921)' } },
   { id: 'bain-lumiere',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'joie',
     titre: 'Un bain de lumière',
@@ -2579,6 +2606,7 @@ module.exports = [
     question: 'Une couleur existe-t-elle sans lumière ?',
     citation: { texte: 'Plus le bleu est profond, plus il appelle l’homme vers l’infini.', auteur: 'Vassily Kandinsky', source: 'Du spirituel dans l’art (1911)' } },
   { id: 'bioluminescence',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'science',
     tonalite: 'curiosite',
     titre: 'La lumière des profondeurs',
@@ -2599,6 +2627,7 @@ module.exports = [
     question: 'Que manquons-nous de voir, faute d’avoir les bons yeux ?',
     citation: { texte: 'Il n’y a pas de faits, seulement des interprétations.', auteur: 'Friedrich Nietzsche', source: 'Fragments posthumes (1886-1887)' } },
   { id: 'poisson-globe',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'vivant',
     tonalite: 'joie',
     titre: 'Le poisson qui dessine',
@@ -2609,6 +2638,7 @@ module.exports = [
     question: 'Séduire, est-ce créer ?',
     citation: { texte: 'Il y a de la grandeur dans cette manière d’envisager la vie : […] d’un si simple commencement, des formes sans nombre, les plus belles et les plus merveilleuses, ont évolué.', auteur: 'Charles Darwin', source: 'L’Origine des espèces (1859)' } },
   { id: 'jardinier-satin',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'vivant',
     tonalite: 'joie',
     titre: 'L’oiseau décorateur',
@@ -2619,6 +2649,7 @@ module.exports = [
     question: 'Faire beau pour l’autre, est-ce se montrer, ou donner ?',
     citation: { texte: 'Il faut ou bien être une œuvre d’art, ou bien en porter une.', auteur: 'Oscar Wilde', source: 'Formules et maximes à l’usage des jeunes gens (1894)' } },
   { id: 'jasmin-nuit',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'vivant',
     tonalite: 'joie',
     titre: 'Le parfum de la nuit',
@@ -2669,6 +2700,7 @@ module.exports = [
     question: 'L’immense et le minuscule se ressemblent-ils ?',
     citation: { texte: 'Chaque portion de la matière peut être conçue comme un jardin plein de plantes, et comme un étang plein de poissons.', auteur: 'Gottfried Wilhelm Leibniz', source: 'Monadologie (1714)' } },
   { id: 'renoir-parapluies',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'art',
     tonalite: 'joie',
     titre: 'Les Parapluies',
@@ -2720,6 +2752,7 @@ module.exports = [
     question: 'L’imaginaire est-il une autre manière de voir le réel ?',
     citation: { texte: 'L’imagination dispose de tout ; elle fait la beauté, la justice et le bonheur, qui est le tout du monde.', auteur: 'Blaise Pascal', source: 'Pensées (1670)' } },
   { id: 'pozzo-coupole',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'art',
     tonalite: 'curiosite',
     titre: 'La coupole qui n’existe pas',
@@ -2810,6 +2843,7 @@ module.exports = [
     question: 'Les objets de notre enfance ont-ils une âme ?',
     citation: { texte: 'Le joujou est la première initiation de l’enfant à l’art.', auteur: 'Charles Baudelaire', source: '« Morale du joujou » (1853)' } },
   { id: 'haendel-water',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'musique',
     tonalite: 'joie',
     titre: 'Musique sur l’eau',
@@ -2860,6 +2894,7 @@ module.exports = [
     question: 'Que voit-on de sa vie quand on prend de la hauteur ?',
     citation: { texte: 'Envole-toi bien loin de ces miasmes morbides ; / Va te purifier dans l’air supérieur.', auteur: 'Charles Baudelaire', source: '« Élévation », Les Fleurs du mal (1857)' } },
   { id: 'cousteau',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'histoire',
     tonalite: 'joie',
     titre: 'Respirer sous l’eau',
@@ -2900,6 +2935,7 @@ module.exports = [
     question: 'Que savons-nous vraiment de ce que nous goûtons ?',
     citation: { texte: 'La faim est la meilleure sauce du monde.', auteur: 'Miguel de Cervantès', source: 'Don Quichotte, II, 5 (1615)' } },
   { id: 'valise-imaginaire',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'joie',
     titre: 'La valise imaginaire',
@@ -2960,6 +2996,7 @@ module.exports = [
     question: 'Trouve-t-on ce que l’on cherche, ou ce que l’on est en mesure de voir ?',
     citation: { texte: 'Si l’on n’espère pas l’inespéré, on ne le trouvera pas.', auteur: 'Héraclite', source: 'fragment 18' } },
   { id: 'palindrome',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'texte',
     tonalite: 'joie',
     titre: 'Ésope reste ici',
@@ -3010,6 +3047,7 @@ module.exports = [
     question: 'Quel troisième vers inventerais-tu pour prolonger ce poème ?',
     citation: { texte: 'Donner un sens plus pur aux mots de la tribu.', auteur: 'Stéphane Mallarmé', source: '« Le Tombeau d’Edgar Poe » (1877)' } },
   { id: 'personnage-invite',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'livre',
     tonalite: 'joie',
     titre: 'Le personnage invité',
@@ -3090,6 +3128,7 @@ module.exports = [
     question: 'Les objets savent-ils retrouver leur chemin ?',
     citation: { texte: 'Les livres ont leur destin.', auteur: 'Terentianus Maurus', source: 'De litteris, syllabis et metris (IIe siècle)' } },
   { id: 'fortgibu',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'histoire',
     tonalite: 'curiosite',
     titre: 'Le plum-pudding de M. de Fortgibu',
@@ -3360,6 +3399,7 @@ module.exports = [
     question: 'Que change le fait de savoir que nous sommes faits d’étoiles ?',
     citation: { texte: 'Tu es poussière, et tu retourneras à la poussière.', auteur: 'La Genèse', source: '3, 19' } },
   { id: 'tournesol-spirales',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'science',
     tonalite: 'curiosite',
     titre: 'Les spirales du tournesol',
@@ -3511,6 +3551,7 @@ module.exports = [
     question: 'Rire de soi, est-ce une faiblesse ou une force ?',
     citation: { texte: 'Notre propre et péculière condition est autant ridicule que risible.', auteur: 'Michel de Montaigne', source: 'Essais, I, 50 (1580)' } },
   { id: 'allais-monochrome',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'art',
     tonalite: 'joie',
     titre: 'Des jeunes filles dans la neige',
@@ -3611,6 +3652,7 @@ module.exports = [
     question: 'Faut-il parfois disparaître pour renaître ?',
     citation: { texte: 'La vraie vie est absente.', auteur: 'Arthur Rimbaud', source: 'Une saison en enfer (1873)' } },
   { id: 'franklin-vertus',
+    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'texte',
     tonalite: 'introspection',
     titre: 'Le petit carnet de Franklin',
