@@ -2564,7 +2564,7 @@ module.exports = [
     famille: 'science',
     tonalite: 'curiosite',
     titre: 'Quand le soleil se couche dans la rue',
-    image: 'Manhattanhenge.jpg',
+    image: 'Manhattanhenge Workers head out of Penn Station into the sunrise on 2020-01-21 on W 32nd St IMG 7727 FRD.jpg',
     texte: ['Quelques soirs par an, fin mai et mi-juillet, le soleil couchant s’aligne exactement avec les rues de Manhattan. Il apparaît alors au bout des avenues, entre les gratte-ciel, et des milliers de personnes s’arrêtent pour le photographier.'],
     source: 'Manhattanhenge (nom donné par l’astrophysicien Neil deGrasse Tyson)',
     ouverture: 'La rencontre d’un plan de ville et du mouvement du soleil compose un spectacle que personne n’avait prévu.',
