@@ -772,7 +772,7 @@ module.exports = [
     famille: 'texte',
     tonalite: 'introspection',
     titre: 'Le temps que l’on perd',
-    image: 'Seneca-berlinantikensammlung-1.jpg',
+    image: 'Tour des voleurs - cadran solaire (Ammerschwihr).jpg',
     texte: ['« Nous n’avons pas peu de temps : c’est nous qui en perdons beaucoup. »'],
     source: 'Sénèque, De la brièveté de la vie, I (vers 49 ; traduction libre)',
     ouverture: 'Sénèque ne réclame pas davantage de temps. Il interroge ce que nous en faisons, et la part que nous laissons d’autres décider à notre place.',
