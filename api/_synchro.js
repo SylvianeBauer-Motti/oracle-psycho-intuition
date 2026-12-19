@@ -737,11 +737,10 @@ module.exports = [
     question: 'Le repos fait-il partie de la croissance ?',
     citation: { texte: 'Être artiste, c’est mûrir comme l’arbre qui ne presse pas sa sève et qui résiste, confiant, aux grands vents du printemps, sans craindre que l’été ne vienne pas.', auteur: 'Rainer Maria Rilke', source: 'Lettres à un jeune poète, 3 (1903)' } },
   { id: 'bagage',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'question',
     tonalite: 'introspection',
     titre: 'Le bagage',
-    image: 'Belber Striped Suitcase.jpg',
+    image: '(Le Douanier) - C\'est bien Monsieur.-Pardon Madame auriez vous l\'obligeance de vous asseoir sur ma malle.6. G.21986(6) (2 of 2).jpg',
     texte: ['Avant un long voyage, on fait le tri : ce qui est nécessaire, ce qui est précieux, ce qu’on emporte par habitude ou par peur de manquer.'],
     source: 'Question',
     ouverture: 'Un bagage en dit autant sur les besoins du voyageur que sur l’idée qu’il se fait du lieu où il va. Ce que l’on emporte peut témoigner d’une crainte, d’un attachement, d’une expérience passée, ou d’un désir pour la suite.',
