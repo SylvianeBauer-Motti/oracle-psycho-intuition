@@ -580,7 +580,7 @@ module.exports = [
     famille: 'vivant',
     tonalite: 'epreuve',
     titre: 'Une pierre',
-    image: 'Pebbles on beach.jpg',
+    image: 'Guo Xu album dated 1503 (9).jpg',
     texte: ['Si tu croises aujourd’hui une pierre qui t’attire, observe-la de près : ses contours, ses aspérités, ses couleurs. Sa forme peut venir d’une cassure, de l’érosion, de l’eau, du gel, ou d’autres transformations survenues au cours de son histoire.'],
     source: 'Invitation',
     ouverture: 'La forme d’une pierre garde parfois les traces de processus très différents : une rupture, une lente usure, une pression, un déplacement. Certaines de ces traces se superposent ; d’autres restent reconnaissables.',
