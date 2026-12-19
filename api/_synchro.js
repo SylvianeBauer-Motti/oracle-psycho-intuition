@@ -2724,11 +2724,10 @@ module.exports = [
     question: 'L’imaginaire est-il une autre manière de voir le réel ?',
     citation: { texte: 'L’imagination dispose de tout ; elle fait la beauté, la justice et le bonheur, qui est le tout du monde.', auteur: 'Blaise Pascal', source: 'Pensées (1670)' } },
   { id: 'pozzo-coupole',
-    imageEcartee: true, // image refusée à la vérification (déc. 2026) : remplaçante à trouver
     famille: 'art',
     tonalite: 'curiosite',
     titre: 'La coupole qui n’existe pas',
-    image: 'Church of Sant\'Ignazio di Loyola - interno.jpg',
+    image: 'Andrea Pozzo Rome-SantIgnazio-DomeTrompeOeil Kuppel 1688-94.jpg',
     texte: ['À Rome, l’église Saint-Ignace devait avoir une coupole, mais l’argent a manqué. En 1685, le peintre Andrea Pozzo en peint une sur une toile plate. Vue depuis un disque de marbre placé dans le sol, l’illusion est parfaite : on croit lever les yeux vers un dôme.'],
     source: 'Andrea Pozzo, église Sant’Ignazio, Rome (1685-1694)',
     ouverture: 'Quand la pierre manque, la peinture peut ouvrir le ciel. Le trompe-l’œil ne fonctionne que d’un point précis : il faut trouver où se placer.',
